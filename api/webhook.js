@@ -1,10 +1,13 @@
 'use strict';
 /*
- * Webhook oficial da WhatsApp Cloud API (Meta) na Vercel.
- * - GET: validação de URL (hub.verify_token + hub.challenge)
- * - POST: recebe mensagens de texto, áudio e imagem, garante idempotência,
- *         interpreta via Gemini 2.5 Flash, calcula via motor.js determinístico,
- *         salva no Supabase e responde ao cliente no WhatsApp.
+ * Webhook unificado de WhatsApp na Vercel.
+ * Aceita automaticamente:
+ * - Evolution API v2 (POST com event: "messages.upsert")
+ * - Meta WhatsApp Cloud API (GET de verificação + POST com entry[].changes[])
+ *
+ * Fluxo comum: garante idempotência, interpreta texto/áudio/foto via Gemini 3.5 Flash-Lite
+ * (com fallback regex), calcula preço determinístico via motor.js, grava no Supabase
+ * e devolve a resposta no WhatsApp pelo provedor ativo (WHATSAPP_PROVIDER).
  */
 const DB = require('../lib/supabase.js');
 const WA = require('../lib/whatsapp.js');
@@ -23,6 +26,53 @@ async function lerBodyBruto(req) {
   });
 }
 
+function ehPayloadEvolution(payload) {
+  return Boolean(payload && (payload.event || (payload.instance && payload.data)));
+}
+
+function extrairMensagemEvolution(payload) {
+  const evento = String(payload?.event || '').trim().toLowerCase().replace(/_/g, '.');
+  if (evento !== 'messages.upsert') {
+    return { tipo: 'ignorar', evento };
+  }
+
+  const data = Array.isArray(payload?.data) ? payload.data[0] : payload?.data;
+  if (!data?.key) return { tipo: 'ignorar' };
+
+  // Proteção contra loop: nunca responde às próprias mensagens enviadas pelo número.
+  if (data.key.fromMe === true) return { tipo: 'fromMe' };
+
+  const jidOriginal = String(data.key.remoteJid || '');
+  // Ignora grupos, transmissões e canais.
+  if (jidOriginal.endsWith('@g.us') || jidOriginal.endsWith('@broadcast') || jidOriginal.endsWith('@newsletter')) {
+    return { tipo: 'grupo_ou_status' };
+  }
+
+  const jidTelefone = String(data.key.remoteJidAlt || jidOriginal);
+  const telefone = jidTelefone.replace(/@.*/, '').replace(/\D/g, '');
+  if (!telefone) return { tipo: 'ignorar' };
+
+  const msg = data.message || {};
+  const texto =
+    msg.conversation
+    || msg.extendedTextMessage?.text
+    || msg.imageMessage?.caption
+    || '';
+
+  const msgType = msg.audioMessage ? 'audio' : msg.imageMessage ? 'image' : 'text';
+
+  return {
+    origem: 'evolution',
+    tipo: 'mensagem',
+    waMessageId: data.key.id || null,
+    telefone,
+    nomeCliente: data.pushName || `Cliente ${telefone.slice(-4)}`,
+    msgType,
+    texto,
+    rawEvolutionData: data
+  };
+}
+
 function extrairMensagemMeta(payload) {
   const entry = payload?.entry?.[0];
   const change = entry?.changes?.[0];
@@ -35,6 +85,7 @@ function extrairMensagemMeta(payload) {
 
   const contato = value.contacts?.[0];
   return {
+    origem: 'meta',
     tipo: 'mensagem',
     waMessageId: msg.id,
     telefone: msg.from,
@@ -45,8 +96,20 @@ function extrairMensagemMeta(payload) {
   };
 }
 
+function validarSegredoEvolution(req) {
+  const esperado = String(process.env.EVOLUTION_WEBHOOK_SECRET || '').trim();
+  if (!esperado) return true; // Opcional no teste inicial.
+  const recebido = String(
+    req.query?.secret
+    || req.headers?.['x-webhook-secret']
+    || req.headers?.apikey
+    || ''
+  ).trim();
+  return recebido === esperado;
+}
+
 module.exports = async function handler(req, res) {
-  // 1) Validação GET exigida pela Meta ao cadastrar o webhook.
+  // 1) Validação GET exigida pela Meta ao cadastrar o webhook (ou healthcheck simples).
   if (req.method === 'GET') {
     const mode = req.query?.['hub.mode'];
     const token = req.query?.['hub.verify_token'];
@@ -55,6 +118,9 @@ module.exports = async function handler(req, res) {
 
     if (mode === 'subscribe' && verifyEsperado && token === verifyEsperado) {
       return res.status(200).send(String(challenge || ''));
+    }
+    if (!mode) {
+      return res.status(200).json({ ok: true, provedor: WA.getProvider() });
     }
     return res.status(403).json({ erro: 'Token de verificação inválido.' });
   }
@@ -65,14 +131,21 @@ module.exports = async function handler(req, res) {
 
   try {
     const rawBody = await lerBodyBruto(req);
+    const payload = rawBody ? JSON.parse(rawBody) : {};
+    const isEvolution = ehPayloadEvolution(payload);
 
-    // Validação HMAC opcional (recomendada quando WHATSAPP_APP_SECRET estiver configurada).
-    if (!WA.validarAssinatura(rawBody, req.headers?.['x-hub-signature-256'])) {
+    if (isEvolution) {
+      if (!validarSegredoEvolution(req)) {
+        return res.status(401).json({ erro: 'Segredo do webhook Evolution inválido.' });
+      }
+    } else if (!WA.validarAssinatura(rawBody, req.headers?.['x-hub-signature-256'])) {
       return res.status(401).json({ erro: 'Assinatura HMAC inválida.' });
     }
 
-    const payload = rawBody ? JSON.parse(rawBody) : {};
-    const extraido = extrairMensagemMeta(payload);
+    const extraido = isEvolution
+      ? extrairMensagemEvolution(payload)
+      : extrairMensagemMeta(payload);
+
     if (extraido.tipo !== 'mensagem') {
       if (extraido.tipo === 'status' && Array.isArray(extraido.statuses)) {
         for (const st of extraido.statuses) {
@@ -92,7 +165,7 @@ module.exports = async function handler(req, res) {
       return res.status(500).json({ erro: 'Loja não encontrada no Supabase. Execute o script 001_schema_inicial.sql.' });
     }
 
-    // Idempotência: evita responder duas vezes caso a Meta reenvie o webhook.
+    // Idempotência: evita responder duas vezes caso o provedor reenvie o webhook.
     const duplicada = await DB.mensagemJaProcessada(loja.id, extraido.waMessageId);
     if (duplicada) {
       return res.status(200).json({ ok: true, duplicada: true });
@@ -107,9 +180,11 @@ module.exports = async function handler(req, res) {
 
     // Se for áudio ou foto de caderno/planilha, baixa em base64 para enviar ao Gemini.
     let midia = null;
-    if (extraido.mediaId) {
+    if (extraido.msgType === 'audio' || extraido.msgType === 'image') {
       try {
-        midia = await WA.baixarMidiaBase64(extraido.mediaId);
+        midia = isEvolution
+          ? await WA.baixarMidiaEvolution(extraido.rawEvolutionData)
+          : await WA.baixarMidiaBase64(extraido.mediaId);
       } catch (err) {
         console.error('Erro ao baixar mídia do WhatsApp:', err.message);
       }
@@ -184,7 +259,7 @@ module.exports = async function handler(req, res) {
 
     for (const respTexto of resultado.respostas) {
       const waResp = await WA.enviarTexto(extraido.telefone, respTexto);
-      console.log('WhatsApp enviado:', JSON.stringify({ para: extraido.telefone, waResp }));
+      console.log('WhatsApp enviado:', JSON.stringify({ provedor: WA.getProvider(), para: extraido.telefone, waResp }));
       await DB.registrarMensagem(loja.id, {
         telefone: extraido.telefone,
         autor: 'bot',
@@ -193,11 +268,9 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    return res.status(200).json({ ok: true, respostas: resultado.respostas.length });
+    return res.status(200).json({ ok: true, provedor: WA.getProvider(), respostas: resultado.respostas.length });
   } catch (err) {
     console.error('Erro no webhook WhatsApp:', err);
-    // Retornar 200 evita enxurrada de retries infinitos da Meta enquanto depuramos;
-    // os detalhes ficam nos logs da Vercel.
     return res.status(200).json({ ok: false, erro: err.message });
   }
 };
