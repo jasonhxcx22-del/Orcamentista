@@ -28,7 +28,7 @@ function extrairMensagemMeta(payload) {
   const change = entry?.changes?.[0];
   const value = change?.value;
   if (!value) return { tipo: 'ignorar' };
-  if (value.statuses && !value.messages) return { tipo: 'status' };
+  if (value.statuses && !value.messages) return { tipo: 'status', statuses: value.statuses };
 
   const msg = value.messages?.[0];
   if (!msg) return { tipo: 'ignorar' };
@@ -74,6 +74,15 @@ module.exports = async function handler(req, res) {
     const payload = rawBody ? JSON.parse(rawBody) : {};
     const extraido = extrairMensagemMeta(payload);
     if (extraido.tipo !== 'mensagem') {
+      if (extraido.tipo === 'status' && Array.isArray(extraido.statuses)) {
+        for (const st of extraido.statuses) {
+          if (st.status === 'failed' || (Array.isArray(st.errors) && st.errors.length)) {
+            console.error('WhatsApp entrega falhou:', JSON.stringify(st));
+          } else {
+            console.log('WhatsApp status:', JSON.stringify({ id: st.id, status: st.status, recipient_id: st.recipient_id }));
+          }
+        }
+      }
       return res.status(200).json({ ok: true, ignorado: extraido.tipo });
     }
 
@@ -174,7 +183,8 @@ module.exports = async function handler(req, res) {
     }
 
     for (const respTexto of resultado.respostas) {
-      await WA.enviarTexto(extraido.telefone, respTexto);
+      const waResp = await WA.enviarTexto(extraido.telefone, respTexto);
+      console.log('WhatsApp enviado:', JSON.stringify({ para: extraido.telefone, waResp }));
       await DB.registrarMensagem(loja.id, {
         telefone: extraido.telefone,
         autor: 'bot',
