@@ -42,14 +42,28 @@ function extrairMensagemEvolution(payload) {
   // Proteção contra loop: nunca responde às próprias mensagens enviadas pelo número.
   if (data.key.fromMe === true) return { tipo: 'fromMe' };
 
-  const jidOriginal = String(data.key.remoteJid || '');
+  const jidOriginal = String(data.key.remoteJid || '').trim();
   // Ignora grupos, transmissões e canais.
   if (jidOriginal.endsWith('@g.us') || jidOriginal.endsWith('@broadcast') || jidOriginal.endsWith('@newsletter')) {
     return { tipo: 'grupo_ou_status' };
   }
 
-  const jidTelefone = String(data.key.remoteJidAlt || jidOriginal);
-  const telefone = jidTelefone.replace(/@.*/, '').replace(/\D/g, '');
+  // Na Evolution v2.4.0, remoteJid pode vir com o número real (@s.whatsapp.net) e remoteJidAlt com @lid (ou vice-versa).
+  // Priorizamos sempre o número real (@s.whatsapp.net / @c.us); se só houver @lid, preservamos o sufixo para envio correto.
+  const candidatosJid = [data.key.remoteJid, data.key.remoteJidAlt, data.key.senderPn]
+    .map((v) => String(v || '').trim())
+    .filter(Boolean);
+  const jidNumero = candidatosJid.find((j) => j.endsWith('@s.whatsapp.net') || j.endsWith('@c.us'));
+  const jidLid = candidatosJid.find((j) => j.endsWith('@lid'));
+
+  let telefone = '';
+  if (jidNumero) {
+    telefone = jidNumero.replace(/@.*/, '').replace(/\D/g, '');
+  } else if (jidLid) {
+    telefone = jidLid;
+  } else {
+    telefone = jidOriginal.replace(/@.*/, '').replace(/\D/g, '');
+  }
   if (!telefone) return { tipo: 'ignorar' };
 
   const msg = data.message || {};
@@ -66,7 +80,7 @@ function extrairMensagemEvolution(payload) {
     tipo: 'mensagem',
     waMessageId: data.key.id || null,
     telefone,
-    nomeCliente: data.pushName || `Cliente ${telefone.slice(-4)}`,
+    nomeCliente: data.pushName || `Cliente ${telefone.replace(/\D/g, '').slice(-4)}`,
     msgType,
     texto,
     rawEvolutionData: data
