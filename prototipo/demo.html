@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Orçamentista JC · Demo WhatsApp + Painel</title>
+  <meta name="theme-color" content="#14235c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <span class="selo" aria-hidden="true">JC</span>
+      <div>
+        <strong>Orçamentista JC</strong>
+        <span class="sub">Protótipo de demonstração · dados de exemplo</span>
+      </div>
+    </div>
+    <div class="alternar" role="tablist" aria-label="Escolher visão">
+      <button role="tab" aria-selected="true" data-visao="cliente">WhatsApp do cliente</button>
+      <button role="tab" aria-selected="false" data-visao="dono">Painel do dono</button>
+    </div>
+    <button class="btn-fantasma" id="btn-reiniciar" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Reiniciar demo
+    </button>
+  </header>
+
+  <main class="palco" data-visao="cliente">
+    <!-- =============== WHATSAPP SIMULADO =============== -->
+    <section class="lado-cliente" aria-label="Conversa no WhatsApp">
+      <div class="fone">
+        <div class="wa-topo">
+          <span class="wa-avatar" aria-hidden="true">JC</span>
+          <div class="wa-contato">
+            <strong>Ferro e Aço JC</strong>
+            <span id="wa-status">online</span>
+          </div>
+        </div>
+        <div class="wa-msgs" id="msgs" aria-live="polite"></div>
+        <div class="wa-sugestoes" id="sugestoes" aria-label="Mensagens de teste"></div>
+        <form class="wa-entrada" id="form-msg" autocomplete="off">
+          <input id="campo-msg" type="text" placeholder="Mensagem" aria-label="Digite sua mensagem">
+          <button type="button" class="wa-btn-icone" id="btn-audio" aria-label="Enviar áudio">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+          </button>
+          <button type="submit" class="wa-enviar" aria-label="Enviar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+          </button>
+        </form>
+      </div>
+      <p class="nota-demo">Nesta demo o robô entende o pedido por regras fixas. Na versão com IA (Gemini), ele entende qualquer jeito de escrever e também áudio.</p>
+    </section>
+
+    <!-- =============== PAINEL DO DONO =============== -->
+    <section class="lado-dono" aria-label="Painel do dono">
+      <nav class="abas" role="tablist" aria-label="Seções do painel">
+        <button role="tab" aria-selected="true" data-aba="resumo">Resumo</button>
+        <button role="tab" aria-selected="false" data-aba="orcamentos">Orçamentos <span class="contador" id="cont-atencao" hidden></span></button>
+        <button role="tab" aria-selected="false" data-aba="precos">Preços</button>
+        <button role="tab" aria-selected="false" data-aba="config">Configurações</button>
+      </nav>
+      <div class="vista" id="vista"></div>
+    </section>
+  </main>
+
+  <div class="aviso" id="aviso" role="status" hidden></div>
+
+  <script src="catalogo.js"></script>
+  <script src="motor.js"></script>
+  <script src="bot.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

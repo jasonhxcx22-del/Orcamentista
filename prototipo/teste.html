@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Teste do robô</title></head>
+<body>
+<pre id="saida"></pre>
+<script src="catalogo.js"></script>
+<script src="motor.js"></script>
+<script src="bot.js"></script>
+<script>
+  // Teste rápido dos cenários do robô: abra este arquivo no navegador.
+  const conversas = [
+    ['Bom dia', 'preciso de 14 colunas de 9x14 de 3.20 metros', 'Qual valor e quando entrega ?'],
+    ['12 colunas 9x15 , 3 metros estribos a cada 20cm', 'Preciso de 2 sapatas 50x50'],
+    ['Preciso de 15 sapatas 50x50\nE 15 colunas 9x15 de 3 metros estribos a cada 20 cm', 'Parcela em quantas vezes?'],
+    ['Quanto fica 50 metros de baldrame 10x20', 'estribo 20', '1'],
+    ['5 colunas 9x15 de 1 metro', '10 colunas 9x14', '3,5', 'quero 4 kg de arame e 10 barras de ferro 3/8'],
+    ['6 lambril, 6 tubo 50x30, 4 roldanas, 2 fechaduras, 1 tubo 80x80, 2 cantoneiras', '3'],
+    ['10 sacos de cimento e 3 colunas 9x14 de 3m', 'ferro 5/16'],
+    ['sapata', '60x60', 'arame', '5']
+  ];
+  const out = [];
+  for (const c of conversas) {
+    const estado = { catalogo: JSON.parse(JSON.stringify(CATALOGO_PADRAO)), config: Object.assign({}, CONFIG_PADRAO), sessao: Bot.novaSessao(), seq: 287306 };
+    out.push('\n==================================================');
+    for (const msg of c) {
+      try {
+        const r = Bot.processar(estado, msg);
+        out.push('\n> CLIENTE: ' + msg.replace(/\n/g, ' | '));
+        for (const resp of r.respostas) out.push('< ROBÔ:\n' + resp);
+        for (const e of r.eventos) out.push('  [evento] ' + e.tipo + (e.calc ? ' subtotal=' + e.calc.subtotal : ''));
+      } catch (err) { out.push('ERRO: ' + err.stack); }
+    }
+  }
+  document.getElementById('saida').textContent = out.join('\n');
+</script>
+</body>
+</html>

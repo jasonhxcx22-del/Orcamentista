@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "prototipo",
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 30
+    }
+  }
+}

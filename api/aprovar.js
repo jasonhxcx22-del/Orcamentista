@@ -1,0 +1,54 @@
+'use strict';
+/*
+ * Aprovação do Modo Copiloto: envia o orçamento pronto pelo WhatsApp oficial
+ * e atualiza o status no Supabase para "Enviado".
+ */
+const DB = require('../lib/supabase.js');
+const WA = require('../lib/whatsapp.js');
+
+module.exports = async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ erro: 'Método não permitido.' });
+  }
+  if (!DB.verificarPinPainel(req)) {
+    return res.status(401).json({ erro: 'PIN do painel inválido ou ausente.' });
+  }
+
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const numero = Number(body.numero);
+    if (!numero) return res.status(400).json({ erro: 'Informe o número do orçamento.' });
+
+    const loja = await DB.obterLoja();
+    if (!loja) return res.status(503).json({ erro: 'Loja não configurada.' });
+
+    const orc = await DB.obterOrcamentoPorNumero(loja.id, numero);
+    if (!orc) return res.status(404).json({ erro: 'Orçamento não encontrado.' });
+
+    if (orc.telefone_cliente && orc.texto_whatsapp) {
+      await WA.enviarTexto(orc.telefone_cliente, orc.texto_whatsapp);
+      await DB.registrarMensagem(loja.id, {
+        telefone: orc.telefone_cliente,
+        autor: 'atendente',
+        tipo: 'text',
+        texto: orc.texto_whatsapp
+      });
+    }
+
+    const tempoAprovacao = Math.max(
+      10,
+      Math.round((Date.now() - new Date(orc.created_at).getTime()) / 1000)
+    );
+
+    await DB.atualizarOrcamento(loja.id, numero, {
+      status: 'Enviado',
+      aprovado: true,
+      tempo_resposta: orc.tempo_resposta > 0 ? orc.tempo_resposta : tempoAprovacao
+    });
+
+    return res.status(200).json({ ok: true, numero });
+  } catch (err) {
+    console.error('Erro em /api/aprovar:', err);
+    return res.status(500).json({ erro: err.message });
+  }
+};

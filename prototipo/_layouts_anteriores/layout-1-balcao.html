@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Layout 1 · Balcão Ágil — Ferro e Aço JC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --surface-alt: #f9fafb;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --text-soft: #6b7280;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #0f766e;
+      --ok-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --chat-bg: #eef2f5;
+      --bubble-in: #ffffff;
+      --bubble-out: #d9f2ec;
+      --bubble-staff: #e0e7ff;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --radius: 8px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection { background: #dbeafe; color: #1e3a8a; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* Barra superior fixa */
+    .topbar {
+      height: 54px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+      white-space: nowrap;
+    }
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+    .delivery-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .delivery-chip strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+    /* Switch Automático / Copiloto */
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    .mode-btn.is-active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
+    }
+    .mode-btn.is-active.copiloto { color: var(--warn); }
+    .mode-btn.is-active.auto { color: var(--ok); }
+
+    /* Seletor de layouts */
+    .jc-sw-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+    }
+    .jc-sw-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    .jc-sw-link:hover { background: var(--border); color: var(--text); }
+    .jc-sw-link.is-active { background: var(--accent); color: #fff; font-weight: 600; }
+    .jc-sw-short { display: none; }
+
+    /* Navegação mobile */
+    .mobile-tabs {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .mobile-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 6px;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+    .mobile-tab.is-active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Grade principal de 3 colunas */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 296px minmax(0, 1fr) 356px;
+      background: var(--border);
+      gap: 1px;
+    }
+
+    .col {
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Coluna 1: Fila */
+    .queue-head {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .queue-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .queue-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .queue-count {
+      font-size: 12px;
+      color: var(--text-soft);
+      font-variant-numeric: tabular-nums;
+    }
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      color: var(--text-soft);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px 8px 32px;
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-alt);
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+      outline: none;
+    }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+    }
+    .filter-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 150ms ease;
+      white-space: nowrap;
+    }
+    .filter-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .filter-btn.is-active {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .queue-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .queue-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: background 150ms ease, border-color 150ms ease;
+      font-family: var(--font);
+    }
+    .queue-item:hover { background: var(--surface-alt); }
+    .queue-item.is-selected {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+    }
+    .qi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .qi-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      font-family: var(--mono);
+    }
+    .qi-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .qi-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .qi-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    /* Badges de status */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .b-enviado { background: var(--accent-soft); color: var(--accent); border-color: #dbeafe; }
+    .b-fechado { background: var(--ok-soft); color: var(--ok); border-color: #ccfbf1; }
+    .b-aguardando { background: var(--warn-soft); color: var(--warn); border-color: #fde68a; }
+    .b-atendente { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .b-perdido { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+
+    /* Coluna 2: Conversa WhatsApp */
+    .chat-head {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+    }
+    .chat-peer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .chat-peer > div:last-child {
+      min-width: 0;
+      flex: 1;
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      border: 1px solid #99f6e4;
+      color: var(--ok);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .chat-peer-name {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-peer-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--ok);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.warn { background: var(--warn); }
+    .chat-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Botões padrão */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+    .btn-ok:hover { background: #115e59; }
+    .btn-warn {
+      background: var(--warn-soft);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    .btn-warn:hover { background: #fef3c7; }
+
+    /* Banner de aprovação copiloto */
+    .copiloto-banner {
+      padding: 10px 16px;
+      background: var(--warn-soft);
+      border-bottom: 1px solid #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: #78350f;
+    }
+    .copiloto-banner-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Corpo do chat */
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      background: var(--chat-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: min(78%, 540px);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      border: 1px solid rgba(17, 24, 39, 0.08);
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+      word-break: break-word;
+    }
+    .msg-bot {
+      align-self: flex-start;
+      background: var(--bubble-in);
+      border-top-left-radius: 3px;
+    }
+    .msg-cliente {
+      align-self: flex-end;
+      background: var(--bubble-out);
+      border-color: rgba(15, 118, 110, 0.16);
+      border-top-right-radius: 3px;
+    }
+    .msg-atendente {
+      align-self: flex-start;
+      background: var(--bubble-staff);
+      border-color: rgba(29, 78, 216, 0.18);
+      border-top-left-radius: 3px;
+    }
+    .msg-sistema {
+      align-self: center;
+      max-width: 90%;
+      background: #e5e7eb;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      box-shadow: none;
+      border: none;
+    }
+    .msg-author {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .msg-time {
+      font-size: 11px;
+      color: var(--text-soft);
+      text-align: right;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Chips de testes rápidos */
+    .quick-bar {
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .quick-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+    }
+    .quick-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Área de envio */
+    .composer {
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .composer-role {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+    .role-toggle {
+      display: inline-flex;
+      gap: 4px;
+    }
+    .role-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .role-btn.is-active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #fff;
+    }
+    .composer-form {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .composer-input {
+      flex: 1;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: var(--font);
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--surface);
+      resize: none;
+      min-height: 40px;
+      max-height: 96px;
+      line-height: 1.4;
+    }
+    .composer-input:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    /* Coluna 3: Inspetor */
+    .inspector-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+      padding: 0 8px;
+    }
+    .insp-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 12px 6px;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+    .insp-tab:hover { color: var(--text); }
+    .insp-tab.is-active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .insp-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-num {
+      font-size: 16px;
+      font-weight: 700;
+      font-family: var(--mono);
+      margin: 0 0 3px;
+    }
+    .detail-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin: 0;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .input, .select {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+    }
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    .items-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .item-row {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-row-desc { color: var(--text); line-height: 1.35; }
+    .item-row-sub { color: var(--text-soft); font-size: 11px; margin-top: 2px; }
+    .item-row-val { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    .totals-box {
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .totals-row { display: flex; justify-content: space-between; color: var(--text-muted); }
+    .totals-row.final {
+      border-top: 1px solid var(--border-strong);
+      padding-top: 8px;
+      margin-top: 2px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .notice-box {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1.4;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+    .notice-box.warn {
+      background: var(--warn-soft);
+      border-color: #fde68a;
+      color: #78350f;
+    }
+
+    /* Lista de preços no inspetor */
+    .price-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .price-row:last-child { border-bottom: none; }
+    .price-name { font-size: 12.5px; font-weight: 500; line-height: 1.3; }
+    .price-meta { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+    .price-input {
+      width: 100%;
+      text-align: right;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .price-input:focus { border-color: var(--accent); outline: none; }
+
+    .empty-state {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-soft);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #111827;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.22);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 50;
+    }
+    .toast.is-visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1180px) {
+      .jc-sw-full { display: none; }
+      .jc-sw-short { display: inline; }
+      .brand-sub { display: none; }
+      .workspace { grid-template-columns: 260px minmax(0, 1fr) 310px; }
+    }
+    @media (max-width: 900px) {
+      body { overflow: hidden; }
+      .delivery-chip { display: none; }
+      .mobile-tabs { display: flex; }
+      .workspace {
+        display: block;
+        position: relative;
+        background: var(--surface);
+      }
+      .col {
+        display: none;
+        height: 100%;
+        width: 100%;
+      }
+      .col.is-mobile-active { display: flex; }
+      .msg { max-width: 88%; }
+    }
+    @media (max-width: 600px) {
+      .topbar {
+        height: auto;
+        padding: 8px 10px;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .topbar-controls {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .jc-sw-nav {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .jc-sw-link {
+        flex: 1;
+        text-align: center;
+        padding: 5px 4px;
+        font-size: 11px;
+      }
+      .brand-title { font-size: 13px; }
+      .mode-btn { padding: 4px 8px; font-size: 11px; }
+      .chat-head { padding: 9px 10px; gap: 8px; }
+      .chat-peer-name { font-size: 13px; }
+      .chat-actions .btn { padding: 5px 8px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">JC</div>
+      <div>
+        <div class="brand-title">Balcão Ágil</div>
+        <div class="brand-sub" id="brandLoja">Ferro e Aço JC</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="delivery-chip" id="topEntrega">
+        <span data-icon="truck"></span>
+        <span>Entrega: <strong id="topEntregaVal">06/01</strong></span>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Modo de atendimento">
+        <button type="button" class="mode-btn auto" id="btnModoAuto">Automático</button>
+        <button type="button" class="mode-btn copiloto" id="btnModoCopiloto">Copiloto</button>
+      </div>
+
+      <div id="layoutSwitcher"></div>
+    </div>
+  </header>
+
+  <nav class="mobile-tabs" aria-label="Áreas do painel">
+    <button type="button" class="mobile-tab" data-mobile="queue">Fila</button>
+    <button type="button" class="mobile-tab is-active" data-mobile="chat">Conversa</button>
+    <button type="button" class="mobile-tab" data-mobile="inspector">Detalhes</button>
+  </nav>
+
+  <main class="workspace">
+    <!-- Coluna 1: Fila de Orçamentos -->
+    <section class="col" id="colQueue" aria-label="Fila de orçamentos">
+      <div class="queue-head">
+        <div class="queue-title-row">
+          <h1 class="queue-title">Fila de orçamentos</h1>
+          <span class="queue-count" id="queueCount">0</span>
+        </div>
+        <div class="search-wrap">
+          <span data-icon="search"></span>
+          <input type="search" class="search-input" id="queueSearch" placeholder="Buscar número ou item">
+        </div>
+        <div class="filter-row">
+          <button type="button" class="filter-btn is-active" data-filter="todos">Todos</button>
+          <button type="button" class="filter-btn" data-filter="pendentes">Pendentes</button>
+          <button type="button" class="filter-btn" data-filter="fechados">Fechados</button>
+        </div>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+    </section>
+
+    <!-- Coluna 2: Conversa WhatsApp -->
+    <section class="col is-mobile-active" id="colChat" aria-label="Conversa WhatsApp">
+      <div class="chat-head">
+        <div class="chat-peer">
+          <div class="avatar" data-icon="message"></div>
+          <div>
+            <div class="chat-peer-name">Cliente WhatsApp (Simulação)</div>
+            <div class="chat-peer-sub" id="chatStatusSub">
+              <span class="dot"></span> Assistente automático ativo
+            </div>
+          </div>
+        </div>
+        <div class="chat-actions">
+          <button type="button" class="btn" id="btnToggleHumano">Assumir</button>
+          <button type="button" class="btn" id="btnResetChat" title="Reiniciar conversa">
+            <span data-icon="refresh"></span>
+            <span>Nova</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="copilotoBannerWrap"></div>
+
+      <div class="chat-body" id="chatBody"></div>
+
+      <div class="quick-bar" id="quickBar" aria-label="Pedidos de teste rápido"></div>
+
+      <div class="composer">
+        <div class="composer-role">
+          <span>Enviando como:</span>
+          <div class="role-toggle">
+            <button type="button" class="role-btn is-active" id="roleCliente">Cliente (teste)</button>
+            <button type="button" class="role-btn" id="roleAtendente">Atendente</button>
+          </div>
+        </div>
+        <form class="composer-form" id="chatForm">
+          <textarea class="composer-input" id="chatInput" rows="1" placeholder="Ex.: 14 colunas 9x14 de 3,20 m"></textarea>
+          <button type="submit" class="btn btn-primary" style="height:40px;padding:0 14px;">
+            <span data-icon="send"></span>
+            <span>Enviar</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Coluna 3: Inspetor Lateral -->
+    <aside class="col" id="colInspector" aria-label="Inspetor de orçamento, preços e loja">
+      <div class="inspector-tabs">
+        <button type="button" class="insp-tab is-active" data-tab="orcamento">
+          <span data-icon="fileText"></span><span>Orçamento</span>
+        </button>
+        <button type="button" class="insp-tab" data-tab="precos">
+          <span data-icon="tag"></span><span>Preços</span>
+        </button>
+        <button type="button" class="insp-tab" data-tab="loja">
+          <span data-icon="sliders"></span><span>Loja</span>
+        </button>
+      </div>
+      <div class="insp-body" id="inspBody"></div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="catalogo.js"></script>
+  <script src="motor.js"></script>
+  <script src="bot.js"></script>
+  <script src="app-core.js"></script>
+  <script>
+    (function () {
+      const ui = {
+        filtroFila: 'todos',
+        buscaFila: '',
+        abaInspetor: 'orcamento',
+        buscaPreco: '',
+        enviandoComo: 'cliente',
+        abaMobile: 'chat'
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      let toastTimer;
+      function mostrarToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2200);
+      }
+
+      function badgeClass(status) {
+        if (status === 'Fechado') return 'b-fechado';
+        if (status === 'Aguardando aprovação') return 'b-aguardando';
+        if (status === 'Com atendente') return 'b-atendente';
+        if (status === 'Perdido') return 'b-perdido';
+        return 'b-enviado';
+      }
+
+      function renderIcons() {
+        document.querySelectorAll('[data-icon]').forEach((el) => {
+          const name = el.getAttribute('data-icon');
+          if (AppCore.ICONS[name]) el.innerHTML = AppCore.ICONS[name];
+        });
+      }
+
+      function renderHeader(st) {
+        $('brandLoja').textContent = st.config.loja;
+        $('topEntregaVal').textContent = st.config.proximaEntrega;
+        $('btnModoAuto').classList.toggle('is-active', !st.config.copiloto);
+        $('btnModoCopiloto').classList.toggle('is-active', Boolean(st.config.copiloto));
+      }
+
+      function renderFila(st) {
+        const q = ui.buscaFila.trim().toLowerCase();
+        const lista = st.orcamentos.filter((o) => {
+          if (ui.filtroFila === 'pendentes' && o.status !== 'Aguardando aprovação' && o.status !== 'Com atendente') return false;
+          if (ui.filtroFila === 'fechados' && o.status !== 'Fechado') return false;
+          if (!q) return true;
+          return String(o.numero).includes(q) || (o.resumo || '').toLowerCase().includes(q) || (o.cliente || '').toLowerCase().includes(q);
+        });
+
+        $('queueCount').textContent = `${lista.length} de ${st.orcamentos.length}`;
+        const wrap = $('queueList');
+
+        if (!lista.length) {
+          wrap.innerHTML = '<div class="empty-state">Nenhum orçamento nesse filtro.<br>Envie um pedido de teste no chat ao lado para gerar um orçamento real.</div>';
+          return;
+        }
+
+        wrap.innerHTML = lista.map((o) => {
+          const sel = o.numero === st.ultimoOrcamentoSelecionado;
+          return `<button type="button" class="queue-item${sel ? ' is-selected' : ''}" data-orc="${o.numero}">
+            <div class="qi-top">
+              <span class="qi-num">#${AppCore.escapeHtml(o.numero)}</span>
+              <span class="qi-val">${AppCore.escapeHtml(AppCore.brl(o.total))}</span>
+            </div>
+            <div class="qi-desc">${AppCore.escapeHtml(o.resumo)}</div>
+            <div class="qi-meta">
+              <span class="badge ${badgeClass(o.status)}">${AppCore.escapeHtml(o.status)}</span>
+              <span class="num">${o.tempoResposta > 0 ? AppCore.formatarTempo(o.tempoResposta) : 'Aguardando'}</span>
+            </div>
+          </button>`;
+        }).join('');
+
+        wrap.querySelectorAll('[data-orc]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            AppCore.selecionarOrcamento(btn.getAttribute('data-orc'));
+            ui.abaInspetor = 'orcamento';
+            atualizarAbasInspetor();
+            if (window.innerWidth <= 900) setMobileTab('inspector');
+          });
+        });
+      }
+
+      function renderChat(st) {
+        const sub = $('chatStatusSub');
+        const btnH = $('btnToggleHumano');
+        if (st.sessao.comAtendente) {
+          sub.innerHTML = '<span class="dot warn"></span> Atendente humano assumiu';
+          btnH.textContent = 'Devolver ao assistente';
+        } else if (st.config.copiloto) {
+          sub.innerHTML = '<span class="dot warn"></span> Modo Copiloto (revisar antes de enviar)';
+          btnH.textContent = 'Assumir';
+        } else {
+          sub.innerHTML = '<span class="dot"></span> Assistente automático ativo';
+          btnH.textContent = 'Assumir';
+        }
+
+        // Banner se existir orçamento aguardando aprovação.
+        const pendente = st.orcamentos.find((o) => o.status === 'Aguardando aprovação');
+        const bannerWrap = $('copilotoBannerWrap');
+        if (pendente) {
+          bannerWrap.innerHTML = `<div class="copiloto-banner">
+            <div class="copiloto-banner-text">
+              ${AppCore.ICONS.alert}
+              <span>Orçamento <strong>#${AppCore.escapeHtml(pendente.numero)}</strong> (${AppCore.escapeHtml(AppCore.brl(pendente.total))}) aguardando aprovação para envio.</span>
+            </div>
+            <button type="button" class="btn btn-ok" id="btnBannerAprovar">
+              ${AppCore.ICONS.check}<span>Aprovar e enviar</span>
+            </button>
+          </div>`;
+          $('btnBannerAprovar').addEventListener('click', () => {
+            AppCore.aprovarOrcamentoCopiloto(pendente.numero);
+            mostrarToast(`Orçamento #${pendente.numero} enviado ao cliente.`);
+          });
+        } else {
+          bannerWrap.innerHTML = '';
+        }
+
+        const body = $('chatBody');
+        body.innerHTML = st.mensagens.map((m) => {
+          if (m.autor === 'sistema') {
+            return `<div class="msg msg-sistema">${AppCore.escapeHtml(m.texto)}</div>`;
+          }
+          const cls = m.autor === 'cliente' ? 'msg-cliente' : m.autor === 'atendente' ? 'msg-atendente' : 'msg-bot';
+          const label = m.autor === 'atendente' ? '<div class="msg-author">Atendente</div>' : '';
+          return `<div class="msg ${cls}">
+            ${label}
+            <div>${AppCore.formatarWhatsApp(m.texto)}</div>
+            <div class="msg-time">${AppCore.escapeHtml(m.hora)}</div>
+          </div>`;
+        }).join('');
+        body.scrollTop = body.scrollHeight;
+      }
+
+      function renderQuickBar() {
+        $('quickBar').innerHTML = AppCore.CENARIOS_RAPIDOS.map((c, i) =>
+          `<button type="button" class="quick-chip" data-cenario="${i}" title="${AppCore.escapeHtml(c.nota)}">${AppCore.escapeHtml(c.label)}</button>`
+        ).join('');
+        $('quickBar').querySelectorAll('[data-cenario]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const c = AppCore.CENARIOS_RAPIDOS[Number(btn.getAttribute('data-cenario'))];
+            ui.enviandoComo = 'cliente';
+            atualizarRoleButtons();
+            AppCore.enviarMensagemCliente(c.texto);
+            if (window.innerWidth <= 900) setMobileTab('chat');
+          });
+        });
+      }
+
+      function renderInspetor(st) {
+        const body = $('inspBody');
+        if (ui.abaInspetor === 'orcamento') {
+          const orc = st.orcamentos.find((o) => o.numero === st.ultimoOrcamentoSelecionado) || st.orcamentos[0];
+          if (!orc) {
+            body.innerHTML = '<div class="empty-state">Selecione um orçamento na fila ou envie um pedido no chat para visualizar os detalhes aqui.</div>';
+            return;
+          }
+          const itensHtml = (orc.linhas && orc.linhas.length)
+            ? `<div class="items-list">${orc.linhas.map((l) => `
+                <div class="item-row">
+                  <div>
+                    <div class="item-row-desc">${AppCore.escapeHtml(l.descricao)}</div>
+                    <div class="item-row-sub num">${AppCore.escapeHtml(String(l.qtd).replace('.', ','))} ${AppCore.escapeHtml(l.unidade)} × ${AppCore.escapeHtml(AppCore.brl(l.unit))}</div>
+                  </div>
+                  <div class="item-row-val">${AppCore.escapeHtml(AppCore.brl(l.total))}</div>
+                </div>`).join('')}</div>`
+            : `<div class="notice-box">Registro histórico dos prints: <strong>${AppCore.escapeHtml(orc.resumo)}</strong>. Envie um pedido pelo chat para ver o detalhamento linha a linha.</div>`;
+
+          const avisosHtml = (orc.avisos && orc.avisos.length)
+            ? `<div class="notice-box"><strong>Regra aplicada:</strong> ${AppCore.escapeHtml(orc.avisos.join('; '))}.</div>` : '';
+          const semPrecoHtml = (orc.semPreco && orc.semPreco.length)
+            ? `<div class="notice-box warn"><strong>Sem preço no catálogo:</strong> ${AppCore.escapeHtml(orc.semPreco.join('; '))}.</div>` : '';
+          const btnAprovar = orc.status === 'Aguardando aprovação'
+            ? `<button type="button" class="btn btn-ok" id="btnInspAprovar" style="width:100%;">${AppCore.ICONS.check}<span>Aprovar e enviar no WhatsApp</span></button>` : '';
+
+          body.innerHTML = `
+            <div class="detail-head">
+              <div>
+                <h2 class="detail-num">#${AppCore.escapeHtml(orc.numero)}</h2>
+                <p class="detail-sub">${AppCore.escapeHtml(orc.cliente)} · ${AppCore.escapeHtml(orc.quando)}</p>
+              </div>
+              <span class="badge ${badgeClass(orc.status)}">${AppCore.escapeHtml(orc.status)}</span>
+            </div>
+
+            ${btnAprovar}
+
+            <div class="field-group">
+              <label class="field-label" for="inspStatusSel">Atualizar status</label>
+              <select class="select" id="inspStatusSel">
+                ${AppCore.STATUS_OPCOES.map((s) => `<option value="${AppCore.escapeHtml(s)}"${s === orc.status ? ' selected' : ''}>${AppCore.escapeHtml(s)}</option>`).join('')}
+              </select>
+            </div>
+
+            ${itensHtml}
+
+            <div class="totals-box">
+              <div class="totals-row"><span>Subtotal</span><span>${AppCore.escapeHtml(AppCore.brl(orc.subtotal || orc.total))}</span></div>
+              ${(orc.desconto > 0) ? `<div class="totals-row"><span>Desconto PIX</span><span>−${AppCore.escapeHtml(AppCore.brl(orc.desconto))}</span></div>` : ''}
+              <div class="totals-row final"><span>Total</span><span>${AppCore.escapeHtml(AppCore.brl(orc.total))}</span></div>
+              <div class="totals-row" style="font-size:12px;"><span>Tempo de resposta</span><span>${orc.tempoResposta > 0 ? AppCore.formatarTempo(orc.tempoResposta) : 'Aguardando'}</span></div>
+            </div>
+
+            ${avisosHtml}
+            ${semPrecoHtml}
+
+            <button type="button" class="btn btn-primary" id="btnImprimirPdf" style="width:100%;">
+              ${AppCore.ICONS.printer}<span>Imprimir / Gerar PDF</span>
+            </button>
+          `;
+
+          if ($('btnInspAprovar')) {
+            $('btnInspAprovar').addEventListener('click', () => {
+              AppCore.aprovarOrcamentoCopiloto(orc.numero);
+              mostrarToast(`Orçamento #${orc.numero} enviado.`);
+            });
+          }
+          $('inspStatusSel').addEventListener('change', (e) => {
+            AppCore.atualizarStatusOrcamento(orc.numero, e.target.value);
+            mostrarToast('Status atualizado.');
+          });
+          $('btnImprimirPdf').addEventListener('click', () => AppCore.abrirImpressaoOrcamento(orc, st.config));
+          return;
+        }
+
+        if (ui.abaInspetor === 'precos') {
+          const q = ui.buscaPreco.trim().toLowerCase();
+          const itens = st.catalogo.filter((p) => !q || AppCore.nomeProduto(p).toLowerCase().includes(q) || p.cat.toLowerCase().includes(q));
+          body.innerHTML = `
+            <div class="search-wrap">
+              ${AppCore.ICONS.search}
+              <input type="search" class="search-input" id="inspPrecoBusca" placeholder="Filtrar produto" value="${AppCore.escapeHtml(ui.buscaPreco)}">
+            </div>
+            <div class="notice-box">Alterou um valor? O próximo orçamento no WhatsApp já usa o preço novo imediatamente.</div>
+            <div>
+              ${itens.map((p) => `
+                <div class="price-row">
+                  <div>
+                    <div class="price-name">${AppCore.escapeHtml(AppCore.nomeProduto(p))}</div>
+                    <div class="price-meta">${AppCore.escapeHtml(AppCore.labelUnidadePreco(p))} · ${AppCore.escapeHtml(p.fonte === 'print' ? 'Print real JC' : p.fonte === 'editado' ? 'Editado agora' : 'Estimado')}</div>
+                  </div>
+                  <input type="number" step="0.01" min="0" class="price-input" data-prod="${AppCore.escapeHtml(p.id)}" value="${AppCore.precoProduto(p).toFixed(2)}" aria-label="Preço de ${AppCore.escapeHtml(AppCore.nomeProduto(p))}">
+                </div>`).join('')}
+            </div>
+          `;
+          const buscaEl = $('inspPrecoBusca');
+          buscaEl.addEventListener('input', (e) => {
+            ui.buscaPreco = e.target.value;
+            renderInspetor(AppCore.getEstado());
+            const novo = $('inspPrecoBusca');
+            novo.focus();
+            novo.setSelectionRange(novo.value.length, novo.value.length);
+          });
+          body.querySelectorAll('[data-prod]').forEach((inp) => {
+            inp.addEventListener('change', (e) => {
+              AppCore.atualizarPrecoProduto(e.target.getAttribute('data-prod'), e.target.value);
+              mostrarToast('Preço salvo no catálogo.');
+            });
+          });
+          return;
+        }
+
+        // Aba Loja
+        const c = st.config;
+        body.innerHTML = `
+          <div class="field-group">
+            <label class="field-label" for="cfgEntrega">Próxima data de entrega</label>
+            <input type="text" class="input" id="cfgEntrega" value="${AppCore.escapeHtml(c.proximaEntrega)}">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="cfgPix">Desconto à vista / PIX (%)</label>
+            <input type="number" step="0.5" min="0" max="50" class="input num" id="cfgPix" value="${AppCore.escapeHtml(c.descontoVista)}">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="cfgEsp">Estribo padrão (quando cliente não informa)</label>
+            <select class="select" id="cfgEsp">
+              <option value="25"${Number(c.espPadrao) === 25 ? ' selected' : ''}>A cada 25 cm</option>
+              <option value="20"${Number(c.espPadrao) === 20 ? ' selected' : ''}>A cada 20 cm</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="cfgValidade">Validade do orçamento (dias)</label>
+            <input type="number" min="1" max="30" class="input num" id="cfgValidade" value="${AppCore.escapeHtml(c.validadeDias)}">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="cfgParcela">Texto de parcelamento</label>
+            <textarea class="input" id="cfgParcela" rows="2">${AppCore.escapeHtml(c.parcelamento)}</textarea>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="cfgHorario">Horário de atendimento</label>
+            <input type="text" class="input" id="cfgHorario" value="${AppCore.escapeHtml(c.horario)}">
+          </div>
+          <button type="button" class="btn btn-primary" id="btnSalvarCfg" style="width:100%;">Salvar configurações</button>
+          <button type="button" class="btn" id="btnResetDemo" style="width:100%;">Restaurar dados da demonstração</button>
+        `;
+        $('btnSalvarCfg').addEventListener('click', () => {
+          AppCore.atualizarConfig({
+            proximaEntrega: $('cfgEntrega').value.trim() || c.proximaEntrega,
+            descontoVista: Math.max(0, Number($('cfgPix').value) || 0),
+            espPadrao: Number($('cfgEsp').value) || 25,
+            validadeDias: Math.max(1, Number($('cfgValidade').value) || 5),
+            parcelamento: $('cfgParcela').value.trim() || c.parcelamento,
+            horario: $('cfgHorario').value.trim() || c.horario
+          });
+          mostrarToast('Regras da loja atualizadas.');
+        });
+        $('btnResetDemo').addEventListener('click', () => {
+          AppCore.resetarDemoCompleta();
+          mostrarToast('Demonstração restaurada.');
+        });
+      }
+
+      function atualizarAbasInspetor() {
+        document.querySelectorAll('.insp-tab').forEach((t) => {
+          t.classList.toggle('is-active', t.getAttribute('data-tab') === ui.abaInspetor);
+        });
+      }
+
+      function atualizarRoleButtons() {
+        $('roleCliente').classList.toggle('is-active', ui.enviandoComo === 'cliente');
+        $('roleAtendente').classList.toggle('is-active', ui.enviandoComo === 'atendente');
+        $('chatInput').placeholder = ui.enviandoComo === 'cliente'
+          ? 'Ex.: 14 colunas 9x14 de 3,20 m'
+          : 'Escreva a resposta da vendedora...';
+      }
+
+      function setMobileTab(tab) {
+        ui.abaMobile = tab;
+        document.querySelectorAll('.mobile-tab').forEach((t) => {
+          t.classList.toggle('is-active', t.getAttribute('data-mobile') === tab);
+        });
+        $('colQueue').classList.toggle('is-mobile-active', tab === 'queue');
+        $('colChat').classList.toggle('is-mobile-active', tab === 'chat');
+        $('colInspector').classList.toggle('is-mobile-active', tab === 'inspector');
+      }
+
+      function renderAll(st) {
+        renderHeader(st);
+        renderFila(st);
+        renderChat(st);
+        // Evita perder foco enquanto o usuário digita na busca de preços.
+        if (document.activeElement?.id !== 'inspPrecoBusca') {
+          renderInspetor(st);
+        }
+      }
+
+      // Eventos iniciais
+      $('layoutSwitcher').innerHTML = AppCore.renderLayoutSwitcher('l1', 'claro');
+      renderIcons();
+      renderQuickBar();
+
+      $('btnModoAuto').addEventListener('click', () => {
+        AppCore.atualizarConfig({ copiloto: false });
+        mostrarToast('Modo Automático ativado.');
+      });
+      $('btnModoCopiloto').addEventListener('click', () => {
+        AppCore.atualizarConfig({ copiloto: true });
+        mostrarToast('Modo Copiloto ativado.');
+      });
+
+      $('queueSearch').addEventListener('input', (e) => {
+        ui.buscaFila = e.target.value;
+        renderFila(AppCore.getEstado());
+      });
+      document.querySelectorAll('.filter-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          ui.filtroFila = b.getAttribute('data-filter');
+          document.querySelectorAll('.filter-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+          renderFila(AppCore.getEstado());
+        });
+      });
+
+      document.querySelectorAll('.insp-tab').forEach((t) => {
+        t.addEventListener('click', () => {
+          ui.abaInspetor = t.getAttribute('data-tab');
+          atualizarAbasInspetor();
+          renderInspetor(AppCore.getEstado());
+        });
+      });
+
+      document.querySelectorAll('.mobile-tab').forEach((t) => {
+        t.addEventListener('click', () => setMobileTab(t.getAttribute('data-mobile')));
+      });
+
+      $('btnToggleHumano').addEventListener('click', () => {
+        const st = AppCore.getEstado();
+        if (st.sessao.comAtendente) {
+          AppCore.devolverParaAssistente();
+          mostrarToast('Conversa devolvida ao assistente.');
+        } else {
+          AppCore.assumirConversa();
+          mostrarToast('Você assumiu o atendimento.');
+        }
+      });
+
+      $('btnResetChat').addEventListener('click', () => {
+        AppCore.reiniciarConversa();
+        mostrarToast('Conversa reiniciada.');
+      });
+
+      $('roleCliente').addEventListener('click', () => { ui.enviandoComo = 'cliente'; atualizarRoleButtons(); });
+      $('roleAtendente').addEventListener('click', () => { ui.enviandoComo = 'atendente'; atualizarRoleButtons(); });
+
+      $('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = $('chatInput');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = '';
+        if (ui.enviandoComo === 'atendente') {
+          AppCore.enviarMensagemAtendente(txt);
+        } else {
+          AppCore.enviarMensagemCliente(txt);
+        }
+      });
+      $('chatInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          $('chatForm').requestSubmit();
+        }
+      });
+
+      AppCore.inscrever(renderAll);
+      renderAll(AppCore.getEstado());
+    })();
+  </script>
+</body>
+</html>

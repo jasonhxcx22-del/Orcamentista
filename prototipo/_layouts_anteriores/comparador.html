@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escolha do Painel — Protótipo Ferro e Aço JC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f6f3;
+      --surface: #ffffff;
+      --border: #e2e2db;
+      --border-strong: #c9c9be;
+      --text: #141413;
+      --text-muted: #4b4b46;
+      --text-soft: #6f6f68;
+      --accent-1: #1d4ed8;
+      --accent-2: #c2410c;
+      --accent-3: #0f6a4b;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --radius: 12px;
+      --radius-sm: 7px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    ::selection { background: #dbeafe; color: #1e3a8a; }
+    :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 24px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      padding-bottom: 26px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--text);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .brand-name { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+
+    h1 {
+      font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+      max-width: 24ch;
+    }
+    .lead {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 64ch;
+      margin: 0;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-pill strong { color: var(--text); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .btn:hover { background: #efefe9; }
+    .btn-l1 { background: var(--accent-1); border-color: var(--accent-1); color: #fff; }
+    .btn-l1:hover { background: #1e40af; }
+    .btn-l2 { background: var(--accent-2); border-color: var(--accent-2); color: #fff; }
+    .btn-l2:hover { background: #9a3412; }
+    .btn-l3 { background: var(--accent-3); border-color: var(--accent-3); color: #fff; }
+    .btn-l3:hover { background: #0b533a; }
+
+    /* Grade dos 3 modelos */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .option {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .option:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 8px 24px rgba(20, 20, 19, 0.06);
+    }
+
+    /* Diagrama esquemático fiel a cada layout */
+    .wire {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f3f4f6;
+      aspect-ratio: 16 / 10;
+      display: flex;
+      flex-direction: column;
+    }
+    .w-bar {
+      height: 18px;
+      background: #fff;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 7px;
+      gap: 6px;
+    }
+    .w-dot-row { display: flex; gap: 3px; }
+    .w-dot { width: 5px; height: 5px; border-radius: 999px; background: #cbd5e1; }
+    .w-pill { width: 32px; height: 6px; border-radius: 99px; background: #e2e8f0; }
+
+    /* Wireframe 1: Split 3 colunas */
+    .w1-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 28% 44% 28%;
+      gap: 1px;
+      background: #e5e7eb;
+    }
+    .w1-col { background: #fff; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
+    .w1-chat { background: #eef2f5; padding: 7px; display: flex; flex-direction: column; gap: 5px; justify-content: flex-end; }
+    .w-line { height: 7px; border-radius: 3px; background: #e5e7eb; }
+    .w-line.dark { background: #94a3b8; }
+    .w-line.blue { background: #bfdbfe; }
+    .w-bubble { height: 14px; border-radius: 5px; width: 72%; background: #fff; border: 1px solid #dce1e6; }
+    .w-bubble.out { align-self: flex-end; background: #d9f2ec; border-color: #99f6e4; width: 64%; }
+    .w-bubble.tall { height: 22px; width: 82%; }
+
+    /* Wireframe 2: Sidebar escura + Tabela */
+    .w2-wrap { flex: 1; display: grid; grid-template-columns: 24% 1fr; }
+    .w2-side { background: #14181f; padding: 8px 6px; display: flex; flex-direction: column; gap: 6px; }
+    .w2-side-item { height: 7px; border-radius: 3px; background: #334155; }
+    .w2-side-item.active { background: #c2410c; }
+    .w2-main { background: #f8fafc; padding: 8px; display: flex; flex-direction: column; gap: 7px; }
+    .w2-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .w2-metric { height: 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; }
+    .w2-table { flex: 1; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
+
+    /* Wireframe 3: Kanban 4 cols + Chat direita */
+    .w3-wrap { flex: 1; display: grid; grid-template-columns: 1fr 27%; gap: 1px; background: #dfddd3; }
+    .w3-board { background: #f5f4ef; padding: 6px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .w3-col { background: #eeece5; border-radius: 4px; padding: 4px; display: flex; flex-direction: column; gap: 4px; }
+    .w3-card { background: #fff; border: 1px solid #dfddd3; border-radius: 3px; height: 22px; }
+    .w3-card.warn { border-color: #fcd34d; background: #fffbeb; }
+    .w3-card.ok { border-color: #6ee7b7; background: #ecfdf5; }
+    .w3-chat { background: #fff; padding: 6px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
+
+    .opt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .opt-title { font-size: 18px; font-weight: 700; margin: 0; letter-spacing: -0.015em; }
+    .opt-num { font-family: var(--mono); font-size: 12px; color: var(--text-soft); font-weight: 600; }
+    .opt-desc { font-size: 13.5px; color: var(--text-muted); margin: 0; }
+    .opt-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      flex: 1;
+    }
+    .opt-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .opt-list svg { flex-shrink: 0; margin-top: 2px; color: var(--text-muted); }
+
+    .note-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .note-strip strong { color: var(--text); }
+
+    .compare-table-wrap {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 11px 16px;
+      background: #f2f2ed;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--text);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 180ms ease;
+    }
+    .toast.is-visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 24px 14px 36px; }
+      .topbar { padding-bottom: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <div class="brand-row">
+          <div class="brand-mark">JC</div>
+          <span class="brand-name" id="hubLoja">Ferro e Aço JC · Protótipo Interativo</span>
+        </div>
+        <h1>Compare os 3 modelos de painel</h1>
+        <p class="lead">
+          Os três layouts abaixo estão conectados ao mesmo motor determinístico de cálculo, aos preços reais extraídos dos prints e ao mesmo simulador de WhatsApp. Teste o fluxo completo em cada um e decida qual combina mais com a rotina da loja.
+        </p>
+      </div>
+
+      <div class="status-bar">
+        <span class="stat-pill">Orçamentos: <strong id="statQtd">4</strong></span>
+        <span class="stat-pill">Volume: <strong id="statVol">R$ 0,00</strong></span>
+        <button type="button" class="btn" id="btnResetDemo">Restaurar dados iniciais</button>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Opções de layout do painel">
+      <!-- Opção 1 -->
+      <article class="option">
+        <div class="wire" aria-hidden="true">
+          <div class="w-bar">
+            <div class="w-dot-row"><span class="w-dot"></span><span class="w-dot"></span></div>
+            <div class="w-pill" style="background:#1d4ed8;"></div>
+          </div>
+          <div class="w1-body">
+            <div class="w1-col">
+              <div class="w-line blue" style="height:14px;"></div>
+              <div class="w-line" style="height:14px;"></div>
+              <div class="w-line" style="height:14px;"></div>
+              <div class="w-line" style="height:14px;"></div>
+            </div>
+            <div class="w1-chat">
+              <div class="w-bubble out"></div>
+              <div class="w-bubble tall"></div>
+              <div class="w-bubble out" style="width:45%;"></div>
+            </div>
+            <div class="w1-col">
+              <div class="w-line dark" style="width:70%;"></div>
+              <div class="w-line" style="height:24px;"></div>
+              <div class="w-line blue" style="height:14px;margin-top:auto;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="opt-head">
+          <h2 class="opt-title">Balcão Ágil</h2>
+          <span class="opt-num">Layout 1</span>
+        </div>
+        <p class="opt-desc">Split-screen em 3 colunas no estilo WhatsApp Web. Fila à esquerda, conversa no centro e orçamento/preços à direita.</p>
+        <ul class="opt-list">
+          <li><span data-check></span><span><strong>Melhor para:</strong> vendedoras que já vivem no WhatsApp e precisam de rapidez no balcão.</span></li>
+          <li><span data-check></span><span>Curva de aprendizado quase zero — tudo visível numa tela só.</span></li>
+          <li><span data-check></span><span>Banner direto para aprovar orçamentos no Modo Copiloto.</span></li>
+        </ul>
+        <a href="layout-1-balcao.html" class="btn btn-l1">Abrir Balcão Ágil <span data-arrow></span></a>
+      </article>
+
+      <!-- Opção 2 -->
+      <article class="option">
+        <div class="wire" aria-hidden="true">
+          <div class="w2-wrap">
+            <div class="w2-side">
+              <div class="w2-side-item active" style="margin-top:10px;"></div>
+              <div class="w2-side-item"></div>
+              <div class="w2-side-item"></div>
+              <div class="w2-side-item"></div>
+            </div>
+            <div class="w2-main">
+              <div class="w2-strip">
+                <div class="w2-metric"></div>
+                <div class="w2-metric"></div>
+                <div class="w2-metric"></div>
+                <div class="w2-metric"></div>
+              </div>
+              <div class="w2-table">
+                <div class="w-line dark" style="height:6px;width:90%;"></div>
+                <div class="w-line" style="height:9px;"></div>
+                <div class="w-line" style="height:9px;"></div>
+                <div class="w-line" style="height:9px;"></div>
+                <div class="w-line" style="height:9px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="opt-head">
+          <h2 class="opt-title">Gestão &amp; Controle</h2>
+          <span class="opt-num">Layout 2</span>
+        </div>
+        <p class="opt-desc">Sidebar escura executiva com métricas, tabela densa auditável, gaveta de detalhes e tela de Raio-X do cálculo.</p>
+        <ul class="opt-list">
+          <li><span data-check></span><span><strong>Melhor para:</strong> o dono acompanhar volume cotado, fechamentos e tempo de resposta.</span></li>
+          <li><span data-check></span><span>Catálogo agrupado por categoria com filtro por origem (Print JC vs. Estimado).</span></li>
+          <li><span data-check></span><span>Ideal quando a loja cresce e tem dezenas de orçamentos por dia.</span></li>
+        </ul>
+        <a href="layout-2-gestao.html" class="btn btn-l2">Abrir Gestão &amp; Controle <span data-arrow></span></a>
+      </article>
+
+      <!-- Opção 3 -->
+      <article class="option">
+        <div class="wire" aria-hidden="true">
+          <div class="w-bar">
+            <div class="w-dot-row"><span class="w-dot" style="background:#0f6a4b;"></span><span class="w-dot"></span></div>
+            <div class="w-pill" style="background:#a7f3d0;"></div>
+          </div>
+          <div class="w3-wrap">
+            <div class="w3-board">
+              <div class="w3-col"><div class="w3-card warn"></div></div>
+              <div class="w3-col"><div class="w3-card"></div><div class="w3-card"></div></div>
+              <div class="w3-col"><div class="w3-card ok"></div></div>
+              <div class="w3-col"><div class="w3-card"></div></div>
+            </div>
+            <div class="w3-chat">
+              <div class="w-bubble out" style="width:80%;height:11px;"></div>
+              <div class="w-bubble" style="width:90%;height:18px;"></div>
+              <div class="w-bubble out" style="width:60%;height:11px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="opt-head">
+          <h2 class="opt-title">Mesa de Pedidos</h2>
+          <span class="opt-num">Layout 3</span>
+        </div>
+        <p class="opt-desc">Quadro visual por etapas (Aprovar, Enviado, Fechado, Perdido) com o WhatsApp de teste sempre visível ao lado.</p>
+        <ul class="opt-list">
+          <li><span data-check></span><span><strong>Melhor para:</strong> equipes enxutas que operam em tablet/balcão dinâmico e querem ver o funil de relance.</span></li>
+          <li><span data-check></span><span>Ações de 1 clique direto no cartão (aprovar envio ou marcar fechado).</span></li>
+          <li><span data-check></span><span>Excelente para demonstração comercial ao vivo: os cartões surgem na hora.</span></li>
+        </ul>
+        <a href="layout-3-copiloto.html" class="btn btn-l3">Abrir Mesa de Pedidos <span data-arrow></span></a>
+      </article>
+    </section>
+
+    <div class="note-strip">
+      <div>
+        <strong>Como testar sem digitar muito:</strong> dentro de qualquer layout, clique nos botões rápidos abaixo do chat (como <em>14 colunas 9x14 · 3,20 m</em> ou <em>Pedido incompleto</em>). Ative o <strong>Modo Copiloto</strong> para ver o fluxo onde a equipe confere antes de enviar ao cliente.
+      </div>
+      <span class="num" style="font-size:12px;color:var(--text-soft);">Dados compartilhados via navegador</span>
+    </div>
+
+    <div class="compare-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Critério</th>
+            <th>Layout 1 · Balcão Ágil</th>
+            <th>Layout 2 · Gestão &amp; Controle</th>
+            <th>Layout 3 · Mesa de Pedidos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Perfil principal</strong></td>
+            <td>Atendente / vendedora no WhatsApp</td>
+            <td>Dono / gerente da ferragem</td>
+            <td>Equipe enxuta / tablet e balcão</td>
+          </tr>
+          <tr>
+            <td><strong>Visão principal</strong></td>
+            <td>Inbox 3 colunas (fila + chat + inspetor)</td>
+            <td>Métricas + tabela densa + drawer</td>
+            <td>Quadro 4 etapas + chat acoplado</td>
+          </tr>
+          <tr>
+            <td><strong>Edição de preços</strong></td>
+            <td>Lista rápida na aba lateral</td>
+            <td>Tabela agrupada por categoria e origem</td>
+            <td>Grade de cartões grandes (fácil no toque)</td>
+          </tr>
+          <tr>
+            <td><strong>Impressão / PDF</strong></td>
+            <td>Botão direto no inspetor</td>
+            <td>Na tabela, no drawer e no Raio-X</td>
+            <td>Dentro do modal de detalhes do cartão</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="catalogo.js"></script>
+  <script src="motor.js"></script>
+  <script src="bot.js"></script>
+  <script src="app-core.js"></script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+
+      document.querySelectorAll('[data-check]').forEach((el) => {
+        el.innerHTML = AppCore.ICONS.checkCircle;
+      });
+      document.querySelectorAll('[data-arrow]').forEach((el) => {
+        el.innerHTML = AppCore.ICONS.arrowRight;
+      });
+
+      function atualizarResumo() {
+        const st = AppCore.getEstado();
+        const m = AppCore.calcularMetricas();
+        $('hubLoja').textContent = `${st.config.loja} · Protótipo Interativo`;
+        $('statQtd').textContent = m.totalOrcs;
+        $('statVol').textContent = AppCore.brl(m.volumeCotado);
+      }
+
+      $('btnResetDemo').addEventListener('click', () => {
+        AppCore.resetarDemoCompleta();
+        atualizarResumo();
+        const t = $('toast');
+        t.textContent = 'Dados iniciais restaurados.';
+        t.classList.add('is-visible');
+        setTimeout(() => t.classList.remove('is-visible'), 2200);
+      });
+
+      AppCore.inscrever(atualizarResumo);
+      atualizarResumo();
+    })();
+  </script>
+</body>
+</html>

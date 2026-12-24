@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Layout 3 · Mesa de Pedidos — Ferro e Aço JC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f4ef;
+      --surface: #ffffff;
+      --surface-soft: #eeece5;
+      --border: #dfddd3;
+      --border-strong: #c9c6b9;
+      --text: #1c1917;
+      --text-muted: #57534e;
+      --text-soft: #78716c;
+      --accent: #0f6a4b;
+      --accent-hover: #0b533a;
+      --accent-soft: #ecfdf5;
+      --terra: #b45309;
+      --terra-soft: #fef3c7;
+      --info: #1e40af;
+      --info-soft: #eff6ff;
+      --danger: #991b1b;
+      --danger-soft: #fee2e2;
+      --font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+      --radius: 9px;
+      --radius-sm: 6px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: #a7f3d0; color: #064e3b; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* Header compacto */
+    .topbar {
+      height: 54px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 14.5px; font-weight: 700; white-space: nowrap; }
+    .brand-sub { font-size: 12px; color: var(--text-soft); white-space: nowrap; }
+
+    .jc-sw-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+    }
+    .jc-sw-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      transition: all 150ms ease;
+    }
+    .jc-sw-link:hover { background: var(--border); color: var(--text); }
+    .jc-sw-link.is-active { background: var(--accent); color: #fff; font-weight: 600; }
+    .jc-sw-short { display: none; }
+
+    /* Barra de operação do dia */
+    .ops-bar {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ops-tabs { display: flex; gap: 6px; }
+    .ops-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 150ms ease;
+    }
+    .ops-tab:hover { background: var(--surface-soft); color: var(--text); }
+    .ops-tab.is-active { background: var(--accent-soft); border-color: #a7f3d0; color: var(--accent); }
+
+    .ops-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .ops-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .ops-chip strong { color: var(--text); }
+    .copiloto-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .copiloto-pill.is-copiloto {
+      background: var(--terra-soft);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    .copiloto-pill.is-auto {
+      background: var(--accent-soft);
+      border-color: #a7f3d0;
+      color: var(--accent);
+    }
+
+    /* Tabs mobile para alternar entre Quadro e WhatsApp */
+    .mobile-switch {
+      display: none;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .mobile-sw-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+    }
+    .mobile-sw-btn.is-active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Split principal: Área esquerda + WhatsApp fixo à direita */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 336px;
+    }
+
+    .board-area {
+      min-width: 0;
+      overflow: auto;
+      padding: 12px;
+    }
+
+    /* Kanban 4 colunas */
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(195px, 1fr));
+      gap: 10px;
+      align-items: start;
+      min-height: 100%;
+    }
+    .k-col {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 220px;
+    }
+    .k-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .k-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+    .k-dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+    .k-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-soft);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .k-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .k-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.06);
+    }
+    .k-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .k-num { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .k-time {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .k-time.fast { background: var(--accent-soft); color: var(--accent); }
+    .k-desc { font-size: 12.5px; color: var(--text); line-height: 1.38; }
+    .k-price { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .k-cliente { font-size: 11.5px; color: var(--text-soft); }
+    .k-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .k-empty {
+      font-size: 12px;
+      color: var(--text-soft);
+      text-align: center;
+      padding: 20px 8px;
+      line-height: 1.45;
+    }
+
+    /* Botões */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 140ms ease;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-terra { background: var(--terra-soft); border-color: #fcd34d; color: #92400e; }
+    .btn-terra:hover { background: #fde68a; }
+    .btn-flex { flex: 1; }
+
+    /* Catálogo e regras na área esquerda */
+    .card-surface {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .prod-tile {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .prod-tile-name { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+    .prod-tile-meta { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+    .prod-tile input {
+      width: 92px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 6px 8px;
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .field-full { grid-column: 1 / -1; }
+    .input, .select {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    /* Coluna direita: WhatsApp fixo */
+    .chat-pane {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .chat-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chat-title { font-size: 13.5px; font-weight: 700; }
+    .chat-sub { font-size: 11.5px; color: var(--text-soft); }
+    .chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      background: #efede6;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .msg {
+      max-width: 88%;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px solid rgba(28, 25, 23, 0.08);
+      word-break: break-word;
+    }
+    .msg-bot { align-self: flex-start; background: #fff; border-top-left-radius: 2px; }
+    .msg-cliente { align-self: flex-end; background: #dcfce7; border-color: rgba(15, 106, 75, 0.18); border-top-right-radius: 2px; }
+    .msg-atendente { align-self: flex-start; background: #fef3c7; border-color: rgba(180, 83, 9, 0.2); border-top-left-radius: 2px; }
+    .msg-sistema { align-self: center; background: #e2dfd5; color: var(--text-muted); font-size: 11px; padding: 4px 10px; border-radius: 999px; border: none; }
+    .msg-time { font-size: 10px; color: var(--text-soft); text-align: right; margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+    .quick-bar {
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+    }
+    .quick-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .quick-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .composer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .composer-row { display: flex; gap: 6px; }
+
+    /* Modal simples para ver detalhes de um cartão */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.45);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.is-open { display: flex; }
+    .modal {
+      width: min(480px, 100%);
+      max-height: 85vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(28, 25, 23, 0.2);
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      background: #1c1917;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 180ms ease;
+      z-index: 60;
+    }
+    .toast.is-visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1180px) {
+      .jc-sw-full { display: none; }
+      .jc-sw-short { display: inline; }
+      .brand-sub { display: none; }
+      .workspace { grid-template-columns: minmax(0, 1fr) 330px; }
+    }
+    @media (max-width: 900px) {
+      .mobile-switch { display: flex; }
+      .workspace { display: block; height: 100%; }
+      .board-area, .chat-pane { display: none; height: 100%; border-left: none; }
+      .board-area.is-mobile-active { display: block; }
+      .chat-pane.is-mobile-active { display: flex; }
+      .kanban { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .topbar {
+        height: auto;
+        padding: 8px 10px;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .jc-sw-nav {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .jc-sw-link {
+        flex: 1;
+        text-align: center;
+        padding: 5px 4px;
+        font-size: 11px;
+      }
+      .ops-bar { padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">JC</div>
+      <div>
+        <div class="brand-title">Mesa de Pedidos</div>
+        <div class="brand-sub" id="brandLoja">Ferro e Aço JC</div>
+      </div>
+    </div>
+    <div id="layoutSwitcher"></div>
+  </header>
+
+  <div class="ops-bar">
+    <div class="ops-tabs" role="tablist">
+      <button type="button" class="ops-tab is-active" data-view="quadro">
+        <span data-icon="kanban"></span><span>Quadro</span>
+      </button>
+      <button type="button" class="ops-tab" data-view="catalogo">
+        <span data-icon="tag"></span><span>Preços</span>
+      </button>
+      <button type="button" class="ops-tab" data-view="regras">
+        <span data-icon="sliders"></span><span>Regras</span>
+      </button>
+    </div>
+
+    <div class="ops-info">
+      <span class="ops-chip"><span data-icon="truck"></span> Entrega: <strong id="opsEntrega">06/01</strong></span>
+      <span class="ops-chip"><span data-icon="percent"></span> PIX: <strong id="opsPix">3%</strong></span>
+      <span class="ops-chip">Estribo: <strong id="opsEsp">c/25 cm</strong></span>
+      <button type="button" class="copiloto-pill is-auto" id="btnCopilotoPill">Automático</button>
+    </div>
+  </div>
+
+  <nav class="mobile-switch" aria-label="Alternar área no celular">
+    <button type="button" class="mobile-sw-btn is-active" data-mob="board">Quadro / Loja</button>
+    <button type="button" class="mobile-sw-btn" data-mob="chat">WhatsApp de Teste</button>
+  </nav>
+
+  <main class="workspace">
+    <section class="board-area is-mobile-active" id="boardArea"></section>
+
+    <aside class="chat-pane" id="chatPane" aria-label="WhatsApp de teste acoplado">
+      <div class="chat-head">
+        <div>
+          <div class="chat-title">WhatsApp de Teste</div>
+          <div class="chat-sub" id="chatSub">Automático · cartões entram ao lado</div>
+        </div>
+        <button type="button" class="btn" id="btnChatReset" title="Reiniciar conversa">
+          <span data-icon="refresh"></span><span>Limpar</span>
+        </button>
+      </div>
+      <div class="chat-body" id="chatBody"></div>
+      <div class="quick-bar" id="quickBar"></div>
+      <form class="composer" id="chatForm">
+        <div class="composer-row">
+          <input type="text" class="input" id="chatInput" placeholder="Ex.: 14 colunas 9x14 de 3,20 m">
+          <button type="submit" class="btn btn-accent" aria-label="Enviar mensagem">
+            <span data-icon="send"></span>
+          </button>
+        </div>
+      </form>
+    </aside>
+  </main>
+
+  <!-- Modal de detalhes do cartão -->
+  <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <strong class="mono" id="modalTitle">Orçamento</strong>
+        <button type="button" class="btn" id="btnCloseModal" aria-label="Fechar">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="catalogo.js"></script>
+  <script src="motor.js"></script>
+  <script src="bot.js"></script>
+  <script src="app-core.js"></script>
+  <script>
+    (function () {
+      const ui = {
+        view: 'quadro',
+        modalOrc: null,
+        mob: 'board'
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      let toastTimer;
+      function mostrarToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2200);
+      }
+
+      function renderIcons() {
+        document.querySelectorAll('[data-icon]').forEach((el) => {
+          const k = el.getAttribute('data-icon');
+          if (AppCore.ICONS[k]) el.innerHTML = AppCore.ICONS[k];
+        });
+      }
+
+      function atualizarTopo(st) {
+        $('brandLoja').textContent = st.config.loja;
+        $('opsEntrega').textContent = st.config.proximaEntrega;
+        $('opsPix').textContent = `${String(st.config.descontoVista).replace('.', ',')}%`;
+        $('opsEsp').textContent = `c/${st.config.espPadrao} cm`;
+        const pill = $('btnCopilotoPill');
+        if (st.config.copiloto) {
+          pill.className = 'copiloto-pill is-copiloto';
+          pill.textContent = 'Modo: Copiloto';
+          $('chatSub').textContent = 'Copiloto · exige aprovação no quadro';
+        } else {
+          pill.className = 'copiloto-pill is-auto';
+          pill.textContent = 'Modo: Automático';
+          $('chatSub').textContent = 'Automático · cartões entram ao lado';
+        }
+        document.querySelectorAll('.ops-tab').forEach((t) => {
+          t.classList.toggle('is-active', t.getAttribute('data-view') === ui.view);
+        });
+      }
+
+      function renderBoard(st) {
+        const colunas = [
+          {
+            key: 'atencao',
+            title: 'Atenção / Aprovar',
+            dot: '#b45309',
+            vazio: 'Nenhum orçamento pendente de aprovação.',
+            filtro: (o) => o.status === 'Aguardando aprovação' || o.status === 'Com atendente'
+          },
+          {
+            key: 'enviado',
+            title: 'Orçamento Enviado',
+            dot: '#1e40af',
+            vazio: 'Envie um pedido no WhatsApp ao lado.',
+            filtro: (o) => o.status === 'Enviado'
+          },
+          {
+            key: 'fechado',
+            title: 'Fechados',
+            dot: '#0f6a4b',
+            vazio: 'Quando o cliente fechar, o cartão vem para cá.',
+            filtro: (o) => o.status === 'Fechado'
+          },
+          {
+            key: 'perdido',
+            title: 'Perdidos',
+            dot: '#991b1b',
+            vazio: 'Sem orçamentos perdidos no momento.',
+            filtro: (o) => o.status === 'Perdido'
+          }
+        ];
+
+        $('boardArea').innerHTML = `<div class="kanban">${colunas.map((col) => {
+          const cards = st.orcamentos.filter(col.filtro);
+          return `<section class="k-col" aria-label="${AppCore.escapeHtml(col.title)}">
+            <div class="k-head">
+              <h2 class="k-title"><span class="k-dot" style="background:${col.dot};"></span>${AppCore.escapeHtml(col.title)}</h2>
+              <span class="k-count">${cards.length}</span>
+            </div>
+            ${cards.length ? cards.map((o) => {
+              const acaoPrimaria = o.status === 'Aguardando aprovação'
+                ? `<button type="button" class="btn btn-terra btn-flex" data-aprovar="${o.numero}">Aprovar e enviar</button>`
+                : o.status === 'Enviado' || o.status === 'Com atendente'
+                  ? `<button type="button" class="btn btn-accent btn-flex" data-fechar="${o.numero}">Marcar fechado</button>`
+                  : '';
+              return `<article class="k-card">
+                <div class="k-card-top">
+                  <span class="k-num">#${AppCore.escapeHtml(o.numero)}</span>
+                  <span class="k-time${!o.historico && o.tempoResposta > 0 ? ' fast' : ''}">${o.tempoResposta > 0 ? AppCore.formatarTempo(o.tempoResposta) : 'Revisar'}</span>
+                </div>
+                <div class="k-desc">${AppCore.escapeHtml(o.resumo)}</div>
+                <div class="k-price">${AppCore.escapeHtml(AppCore.brl(o.total))}</div>
+                <div class="k-cliente">${AppCore.escapeHtml(o.cliente)} · ${AppCore.escapeHtml(o.quando)}</div>
+                <div class="k-actions">
+                  ${acaoPrimaria}
+                  <button type="button" class="btn" data-ver="${o.numero}">Detalhes</button>
+                </div>
+              </article>`;
+            }).join('') : `<div class="k-empty">${AppCore.escapeHtml(col.vazio)}</div>`}
+          </section>`;
+        }).join('')}</div>`;
+
+        $('boardArea').querySelectorAll('[data-aprovar]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const num = b.getAttribute('data-aprovar');
+            AppCore.aprovarOrcamentoCopiloto(num);
+            mostrarToast(`Orçamento #${num} aprovado e enviado.`);
+          });
+        });
+        $('boardArea').querySelectorAll('[data-fechar]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const num = b.getAttribute('data-fechar');
+            AppCore.atualizarStatusOrcamento(num, 'Fechado');
+            mostrarToast(`Orçamento #${num} marcado como fechado.`);
+          });
+        });
+        $('boardArea').querySelectorAll('[data-ver]').forEach((b) => {
+          b.addEventListener('click', () => abrirModal(b.getAttribute('data-ver')));
+        });
+      }
+
+      function renderCatalogo(st) {
+        $('boardArea').innerHTML = AppCore.CATEGORIAS_CATALOGO.map((cat) => {
+          const itens = st.catalogo.filter((p) => p.cat === cat.key);
+          if (!itens.length) return '';
+          return `<div class="card-surface">
+            <h2 style="font-size:14px;margin:0;font-weight:700;">${AppCore.escapeHtml(cat.label)}</h2>
+            <div class="cat-grid">
+              ${itens.map((p) => `
+                <div class="prod-tile">
+                  <div>
+                    <div class="prod-tile-name">${AppCore.escapeHtml(AppCore.nomeProduto(p))}</div>
+                    <div class="prod-tile-meta">${AppCore.escapeHtml(AppCore.labelUnidadePreco(p))} · ${p.fonte === 'print' ? 'Print real' : p.fonte === 'editado' ? 'Editado' : 'Estimado'}</div>
+                  </div>
+                  <input type="number" step="0.01" min="0" data-prod="${AppCore.escapeHtml(p.id)}" value="${AppCore.precoProduto(p).toFixed(2)}" aria-label="Preço de ${AppCore.escapeHtml(AppCore.nomeProduto(p))}">
+                </div>`).join('')}
+            </div>
+          </div>`;
+        }).join('');
+
+        $('boardArea').querySelectorAll('[data-prod]').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            AppCore.atualizarPrecoProduto(e.target.getAttribute('data-prod'), e.target.value);
+            mostrarToast('Preço salvo.');
+          });
+        });
+      }
+
+      function renderRegras(st) {
+        const c = st.config;
+        $('boardArea').innerHTML = `
+          <form class="card-surface" id="mesaRegrasForm">
+            <h2 style="font-size:15px;margin:0 0 14px;font-weight:700;">Configurações rápidas da loja</h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="mEntrega">Próxima data de entrega</label>
+                <input id="mEntrega" class="input" value="${AppCore.escapeHtml(c.proximaEntrega)}">
+              </div>
+              <div class="field">
+                <label for="mPix">Desconto à vista / PIX (%)</label>
+                <input id="mPix" type="number" step="0.5" min="0" max="50" class="input num" value="${AppCore.escapeHtml(c.descontoVista)}">
+              </div>
+              <div class="field">
+                <label for="mEsp">Estribo padrão</label>
+                <select id="mEsp" class="select">
+                  <option value="25"${Number(c.espPadrao) === 25 ? ' selected' : ''}>A cada 25 cm</option>
+                  <option value="20"${Number(c.espPadrao) === 20 ? ' selected' : ''}>A cada 20 cm</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="mVal">Validade do orçamento (dias)</label>
+                <input id="mVal" type="number" min="1" max="30" class="input num" value="${AppCore.escapeHtml(c.validadeDias)}">
+              </div>
+              <div class="field field-full">
+                <label for="mParc">Condição de parcelamento</label>
+                <input id="mParc" class="input" value="${AppCore.escapeHtml(c.parcelamento)}">
+              </div>
+              <div class="field field-full">
+                <label for="mHor">Horário de atendimento</label>
+                <input id="mHor" class="input" value="${AppCore.escapeHtml(c.horario)}">
+              </div>
+            </div>
+            <div style="margin-top:16px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="mResetDemo">Restaurar demonstração</button>
+              <button type="submit" class="btn btn-accent">Salvar configurações</button>
+            </div>
+          </form>
+        `;
+        $('mesaRegrasForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          AppCore.atualizarConfig({
+            proximaEntrega: $('mEntrega').value.trim() || c.proximaEntrega,
+            descontoVista: Math.max(0, Number($('mPix').value) || 0),
+            espPadrao: Number($('mEsp').value) || 25,
+            validadeDias: Math.max(1, Number($('mVal').value) || 5),
+            parcelamento: $('mParc').value.trim() || c.parcelamento,
+            horario: $('mHor').value.trim() || c.horario
+          });
+          mostrarToast('Configurações atualizadas.');
+        });
+        $('mResetDemo').addEventListener('click', () => {
+          AppCore.resetarDemoCompleta();
+          mostrarToast('Demonstração restaurada.');
+        });
+      }
+
+      function renderChat(st) {
+        const body = $('chatBody');
+        body.innerHTML = st.mensagens.map((m) => {
+          if (m.autor === 'sistema') return `<div class="msg msg-sistema">${AppCore.escapeHtml(m.texto)}</div>`;
+          const cls = m.autor === 'cliente' ? 'msg-cliente' : m.autor === 'atendente' ? 'msg-atendente' : 'msg-bot';
+          return `<div class="msg ${cls}">
+            ${m.autor === 'atendente' ? '<div style="font-size:10.5px;font-weight:700;margin-bottom:2px;">Atendente</div>' : ''}
+            <div>${AppCore.formatarWhatsApp(m.texto)}</div>
+            <div class="msg-time">${AppCore.escapeHtml(m.hora)}</div>
+          </div>`;
+        }).join('');
+        body.scrollTop = body.scrollHeight;
+      }
+
+      function abrirModal(numero) {
+        ui.modalOrc = Number(numero);
+        const st = AppCore.getEstado();
+        const orc = st.orcamentos.find((o) => o.numero === ui.modalOrc);
+        if (!orc) return;
+        $('modalTitle').textContent = `Orçamento #${orc.numero}`;
+        const itensHtml = (orc.linhas && orc.linhas.length)
+          ? orc.linhas.map((l) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);"><span>${AppCore.escapeHtml(String(l.qtd).replace('.', ','))} ${AppCore.escapeHtml(l.unidade)} · ${AppCore.escapeHtml(l.descricao)}</span><strong class="num" style="white-space:nowrap;">${AppCore.escapeHtml(AppCore.brl(l.total))}</strong></div>`).join('')
+          : `<p style="margin:0;color:var(--text-muted);">Registro histórico dos prints: <strong>${AppCore.escapeHtml(orc.resumo)}</strong></p>`;
+
+        $('modalBody').innerHTML = `
+          <div style="color:var(--text-soft);font-size:12px;">${AppCore.escapeHtml(orc.cliente)} · ${AppCore.escapeHtml(orc.quando)}</div>
+          <div class="field">
+            <label for="modStatus">Mover para coluna / status</label>
+            <select id="modStatus" class="select">
+              ${AppCore.STATUS_OPCOES.map((s) => `<option value="${AppCore.escapeHtml(s)}"${s === orc.status ? ' selected' : ''}>${AppCore.escapeHtml(s)}</option>`).join('')}
+            </select>
+          </div>
+          <div>${itensHtml}</div>
+          <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;padding-top:6px;" class="num">
+            <span>Total</span><span>${AppCore.escapeHtml(AppCore.brl(orc.total))}</span>
+          </div>
+        `;
+        $('modalFoot').innerHTML = `
+          ${orc.status === 'Aguardando aprovação' ? `<button type="button" class="btn btn-terra" id="modAprovar">Aprovar e enviar</button>` : ''}
+          <button type="button" class="btn btn-accent" id="modPdf">${AppCore.ICONS.printer}<span>Imprimir / PDF</span></button>
+        `;
+        $('modStatus').addEventListener('change', (e) => {
+          AppCore.atualizarStatusOrcamento(orc.numero, e.target.value);
+          mostrarToast('Cartão movido.');
+        });
+        if ($('modAprovar')) {
+          $('modAprovar').addEventListener('click', () => {
+            AppCore.aprovarOrcamentoCopiloto(orc.numero);
+            fecharModal();
+            mostrarToast(`Orçamento #${orc.numero} enviado.`);
+          });
+        }
+        $('modPdf').addEventListener('click', () => AppCore.abrirImpressaoOrcamento(orc, st.config));
+        $('modalBg').classList.add('is-open');
+      }
+
+      function fecharModal() {
+        ui.modalOrc = null;
+        $('modalBg').classList.remove('is-open');
+      }
+
+      function renderAll(st) {
+        atualizarTopo(st);
+        if (ui.view === 'quadro') renderBoard(st);
+        else if (ui.view === 'catalogo') renderCatalogo(st);
+        else renderRegras(st);
+        renderChat(st);
+      }
+
+      // Setup inicial
+      $('layoutSwitcher').innerHTML = AppCore.renderLayoutSwitcher('l3', 'claro');
+      renderIcons();
+
+      $('quickBar').innerHTML = AppCore.CENARIOS_RAPIDOS.map((c, i) =>
+        `<button type="button" class="quick-chip" data-sc="${i}">${AppCore.escapeHtml(c.label)}</button>`
+      ).join('');
+      $('quickBar').querySelectorAll('[data-sc]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const c = AppCore.CENARIOS_RAPIDOS[Number(b.getAttribute('data-sc'))];
+          AppCore.enviarMensagemCliente(c.texto);
+          mostrarToast('Pedido enviado no WhatsApp.');
+        });
+      });
+
+      document.querySelectorAll('.ops-tab').forEach((t) => {
+        t.addEventListener('click', () => {
+          ui.view = t.getAttribute('data-view');
+          renderAll(AppCore.getEstado());
+        });
+      });
+
+      document.querySelectorAll('.mobile-sw-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          ui.mob = b.getAttribute('data-mob');
+          document.querySelectorAll('.mobile-sw-btn').forEach((x) => x.classList.toggle('is-active', x === b));
+          $('boardArea').classList.toggle('is-mobile-active', ui.mob === 'board');
+          $('chatPane').classList.toggle('is-mobile-active', ui.mob === 'chat');
+        });
+      });
+
+      $('btnCopilotoPill').addEventListener('click', () => {
+        const atual = Boolean(AppCore.getEstado().config.copiloto);
+        AppCore.atualizarConfig({ copiloto: !atual });
+        mostrarToast(!atual ? 'Modo Copiloto ativado.' : 'Modo Automático ativado.');
+      });
+
+      $('btnChatReset').addEventListener('click', () => {
+        AppCore.reiniciarConversa();
+        mostrarToast('Conversa reiniciada.');
+      });
+
+      $('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = $('chatInput');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = '';
+        AppCore.enviarMensagemCliente(txt);
+      });
+
+      $('btnCloseModal').addEventListener('click', fecharModal);
+      $('modalBg').addEventListener('click', (e) => {
+        if (e.target === $('modalBg')) fecharModal();
+      });
+
+      AppCore.inscrever(renderAll);
+      renderAll(AppCore.getEstado());
+    })();
+  </script>
+</body>
+</html>

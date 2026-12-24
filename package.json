@@ -1,0 +1,9 @@
+{
+  "name": "orcamentista-jc",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agente orçamentista via WhatsApp com cálculo determinístico, Gemini 2.5 Flash, Supabase e painel operacional na Vercel.",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
