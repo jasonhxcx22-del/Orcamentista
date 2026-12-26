@@ -1,10 +1,9 @@
 'use strict';
 /*
- * Aprovação do Modo Copiloto: envia o orçamento pronto pelo WhatsApp oficial
- * e atualiza o status no Supabase para "Enviado".
+ * FerroFlow — Aprovação do Modo Copiloto (multi-loja).
  */
 const DB = require('../lib/supabase.js');
-const WA = require('../lib/whatsapp.js');
+const WA = require('../lib/whatsappService.js');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -19,14 +18,18 @@ module.exports = async function handler(req, res) {
     const numero = Number(body.numero);
     if (!numero) return res.status(400).json({ erro: 'Informe o número do orçamento.' });
 
-    const loja = await DB.obterLoja();
+    const lojaId = body.loja_id && body.loja_id !== 'todas' ? body.loja_id : null;
+    const isUuid = lojaId && /^[0-9a-f-]{36}$/i.test(String(lojaId));
+    const loja = lojaId
+      ? await DB.obterLoja(isUuid ? { id: lojaId } : { slug: lojaId })
+      : await DB.obterLoja();
     if (!loja) return res.status(503).json({ erro: 'Loja não configurada.' });
 
     const orc = await DB.obterOrcamentoPorNumero(loja.id, numero);
     if (!orc) return res.status(404).json({ erro: 'Orçamento não encontrado.' });
 
     if (orc.telefone_cliente && orc.texto_whatsapp) {
-      await WA.enviarTexto(orc.telefone_cliente, orc.texto_whatsapp);
+      await WA.enviarTexto(orc.telefone_cliente, orc.texto_whatsapp, loja);
       await DB.registrarMensagem(loja.id, {
         telefone: orc.telefone_cliente,
         autor: 'atendente',
@@ -46,7 +49,7 @@ module.exports = async function handler(req, res) {
       tempo_resposta: orc.tempo_resposta > 0 ? orc.tempo_resposta : tempoAprovacao
     });
 
-    return res.status(200).json({ ok: true, numero });
+    return res.status(200).json({ ok: true, numero, loja: loja.slug });
   } catch (err) {
     console.error('Erro em /api/aprovar:', err);
     return res.status(500).json({ erro: err.message });

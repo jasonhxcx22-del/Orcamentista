@@ -1,10 +1,10 @@
 'use strict';
 /*
- * Intervenção humana pelo painel: enviar resposta manual no WhatsApp,
- * assumir conversa (pausar IA) ou devolver o controle para a IA.
+ * FerroFlow — Intervenção humana pelo painel (multi-loja).
+ * Envia resposta manual via whatsappService, assume conversa ou devolve para a IA.
  */
 const DB = require('../lib/supabase.js');
-const WA = require('../lib/whatsapp.js');
+const WA = require('../lib/whatsappService.js');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -17,7 +17,11 @@ module.exports = async function handler(req, res) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const acao = body.acao || 'enviar';
-    const loja = await DB.obterLoja();
+    const lojaId = body.loja_id && body.loja_id !== 'todas' ? body.loja_id : null;
+    const isUuid = lojaId && /^[0-9a-f-]{36}$/i.test(String(lojaId));
+    const loja = lojaId
+      ? await DB.obterLoja(isUuid ? { id: lojaId } : { slug: lojaId })
+      : await DB.obterLoja();
     if (!loja) return res.status(503).json({ erro: 'Loja não configurada.' });
 
     let telefone = body.telefone;
@@ -33,6 +37,9 @@ module.exports = async function handler(req, res) {
       const sessao = await DB.obterSessao(loja.id, telefone);
       const comAtendente = acao === 'assumir';
       await DB.salvarSessao(loja.id, telefone, { ...sessao, com_atendente: comAtendente });
+      if (body.numeroOrcamento && comAtendente) {
+        await DB.atualizarOrcamento(loja.id, Number(body.numeroOrcamento), { status: 'Com atendente' }).catch(() => null);
+      }
       await DB.registrarMensagem(loja.id, {
         telefone,
         autor: 'sistema',
@@ -41,20 +48,20 @@ module.exports = async function handler(req, res) {
           ? 'Um atendente assumiu esta conversa. O assistente automático está pausado.'
           : 'Conversa devolvida para o assistente automático.'
       });
-      return res.status(200).json({ ok: true, comAtendente });
+      return res.status(200).json({ ok: true, comAtendente, telefone });
     }
 
     const texto = String(body.texto || '').trim();
     if (!texto) return res.status(400).json({ erro: 'Mensagem vazia.' });
 
-    await WA.enviarTexto(telefone, texto);
+    await WA.enviarTexto(telefone, texto, loja);
     await DB.registrarMensagem(loja.id, {
       telefone,
       autor: 'atendente',
       tipo: 'text',
       texto
     });
-    return res.status(200).json({ ok: true });
+    return res.status(200).json({ ok: true, telefone });
   } catch (err) {
     console.error('Erro em /api/responder:', err);
     return res.status(500).json({ erro: err.message });

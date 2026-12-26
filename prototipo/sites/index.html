@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modelos One-Page — FerroFlow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif; margin: 0; }
+  </style>
+</head>
+<body class="bg-[#0F172A] min-h-screen flex flex-col">
+  <!-- Barra de alternância (oculta automaticamente quando ?embed=1) -->
+  <div id="ff-switcher" class="sticky top-0 z-50 bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-800 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <a href="../index.html" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition-colors">← Painel</a>
+        <select id="sw-loja" onchange="atualizarUrl()" class="bg-slate-900 border border-slate-700 text-white text-xs font-bold rounded-lg px-2.5 py-1.5 outline-none"></select>
+        <select id="sw-modelo" onchange="atualizarUrl()" class="bg-slate-900 border border-slate-700 text-white text-xs font-bold rounded-lg px-2.5 py-1.5 outline-none"></select>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="copiarLinkPuro()" class="px-3 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold transition-colors">Copiar link puro</button>
+      </div>
+    </div>
+  </div>
+
+  <main id="site-root" class="flex-1"></main>
+
+  <script src="templates.js"></script>
+  <script>
+    let LOJAS = [];
+    const params = new URLSearchParams(window.location.search);
+    const embed = params.get('embed') === '1';
+
+    if (embed) {
+      document.getElementById('ff-switcher').style.display = 'none';
+    }
+
+    async function carregarLojas() {
+      try {
+        const resp = await fetch('./lojas.json');
+        if (resp.ok) {
+          LOJAS = await resp.json();
+          return;
+        }
+      } catch (_e) { /* fallback offline */ }
+      LOJAS = [
+        {
+          slug: 'ferro-aco-jc', sigla: 'JC', nome: 'JC Ferro e Aço', nomeCurto: 'Ferro e Aço JC',
+          tagline: 'Ferro, Aço e Soluções para Construção Civil, Serralheria e Indústria',
+          subtitulo: 'Vergalhões, colunas armadas, metalon, chapas, vigas e ferragens com atendimento ágil direto pelo WhatsApp.',
+          cidade: 'Guarulhos - SP', bairro: 'Pimentas',
+          endereco: 'Estr. Pres. Juscelino K. de Oliveira, 3757 - Pimentas, Guarulhos - SP',
+          mapsUrl: 'https://www.google.com/maps/search/?api=1&query=JC+Ferro+e+Aco+Guarulhos+SP',
+          whatsapp: '551124991499', whatsappFormatado: '(11) 2499-1499',
+          horario: 'Seg a Sex 07h30 às 17h30 · Sáb 07h30 às 12h00',
+          entregaInfo: 'Entrega programada em Guarulhos e retirada no balcão.',
+          avaliacaoGoogle: 'Atendimento local de confiança',
+          googleAntesDepois: { badge: 'Horário corrigido ✓', alertaAntes: 'Antes: Aberto 24h', titulo: 'Perfil otimizado no Google', descricao: 'Corrigimos horário e ativamos Site + WhatsApp.' },
+          cores: { primaria: '#1D4ED8', escura: '#0F172A', destaque: '#2563EB', suave: '#EFF6FF', grade: 'rgba(148,163,184,0.08)' },
+          chatExemplo: { cliente: 'Preciso de 2 colunas armadas 4F 10mm.', botTitulo: 'Já anotei seu pedido:', botTexto: 'Qual medida e comprimento você precisa?', tag: 'Colunas & Vigas' },
+          categorias: [{ titulo: 'Vergalhões e Colunas', desc: 'CA-50, 4F 10mm e sapatas.', msg: 'Quero cotar colunas', itens: [{ nome: 'Coluna 9x14', unidade: 'm', precoRef: 'R$ 18,57' }] }],
+          diferenciais: [{ titulo: 'Resposta rápida', desc: 'Orçamento no WhatsApp.' }]
+        }
+      ];
+    }
+
+    function renderAtual() {
+      const slugLoja = params.get('loja') || LOJAS[0]?.slug;
+      const modeloId = params.get('modelo') || FerroFlowTemplates.MODELOS[0].id;
+      const loja = LOJAS.find((l) => l.slug === slugLoja) || LOJAS[0];
+
+      document.title = `${loja.nome} — FerroFlow`;
+      document.getElementById('site-root').innerHTML = FerroFlowTemplates.renderModelo(loja, modeloId);
+
+      const selLoja = document.getElementById('sw-loja');
+      const selMod = document.getElementById('sw-modelo');
+      if (selLoja && !selLoja.options.length) {
+        selLoja.innerHTML = LOJAS.map((l) => `<option value="${l.slug}">${l.nome}</option>`).join('');
+      }
+      if (selMod && !selMod.options.length) {
+        selMod.innerHTML = FerroFlowTemplates.MODELOS.map((m) => `<option value="${m.id}">${m.nome}</option>`).join('');
+      }
+      if (selLoja) selLoja.value = loja.slug;
+      if (selMod) selMod.value = modeloId;
+    }
+
+    function atualizarUrl() {
+      const l = document.getElementById('sw-loja').value;
+      const m = document.getElementById('sw-modelo').value;
+      window.location.search = `?loja=${encodeURIComponent(l)}&modelo=${encodeURIComponent(m)}`;
+    }
+
+    function copiarLinkPuro() {
+      const u = new URL(window.location.href);
+      u.searchParams.set('embed', '1');
+      navigator.clipboard?.writeText(u.toString()).then(() => alert('Link puro (pronto p/ domínio próprio) copiado!'));
+    }
+
+    carregarLojas().then(renderAtual);
+  </script>
+</body>
+</html>
