@@ -88,9 +88,10 @@ module.exports = async function handler(req, res) {
 
     await WA.marcarComoLida(extraido.waMessageId, loja);
 
-    const [produtosRows, sessaoDb] = await Promise.all([
+    const [produtosRows, sessaoDb, historicoMensagens] = await Promise.all([
       DB.listarProdutos(loja.id, { incluirInativos: true }),
-      DB.obterSessao(loja.id, extraido.telefone)
+      DB.obterSessao(loja.id, extraido.telefone),
+      DB.listarMensagensRecentes(loja.id, extraido.telefone, 12).catch(() => [])
     ]);
 
     let midia = null;
@@ -107,6 +108,7 @@ module.exports = async function handler(req, res) {
       loja,
       produtosRows,
       sessaoDb,
+      historicoMensagens,
       texto: extraido.texto,
       midiaBase64: midia?.base64 || null,
       mimeType: midia?.mimeType || null,

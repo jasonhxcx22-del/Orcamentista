@@ -210,14 +210,17 @@ const Motor = (() => {
     if (extras.pagamento) L.push(`💳 ${config.parcelamento}`);
     if (calc.semPreco.length) {
       L.push('');
-      L.push(`⚠️ Sem preço cadastrado: ${calc.semPreco.join('; ')}. Um atendente vai completar esses itens pra você.`);
+      L.push(`⚠️ Sem disponibilidade imediata ou preço cadastrado: ${calc.semPreco.join('; ')}. Nossa equipe pode confirmar reposição ou alternativa para você.`);
     }
     if (calc.avisos.length) {
       L.push('');
-      L.push(`ℹ️ Obs.: ${calc.avisos.join('; ')}. Quer diferente? É só mandar, ex.: _estribo 20_.`);
+      L.push(`ℹ️ Obs.: ${calc.avisos.join('; ')}. Se preferir diferente, é só avisar.`);
     }
     L.push('');
-    L.push('Se quiser *fechar o pedido*, *alterar* alguma medida ou *falar com o balcão*, é só me responder aqui!');
+    const rodape = (extras.rodapeCustom && String(extras.rodapeCustom).trim())
+      ? String(extras.rodapeCustom).trim()
+      : 'Quer incluir mais alguma coisa, alterar alguma medida ou posso fechar assim?';
+    L.push(rodape);
     return L.join('\n');
   }
 

@@ -15,7 +15,7 @@ const Bot = (() => {
     atendente: /^3$|atendente|humano|vendedor|pessoa|falar com alguem/,
     entrega: /entreg|quando chega|prazo|retir/,
     pagamento: /parcel|cartao|\bpix\b|pagamento|vezes|a vista|boleto|desconto/,
-    horario: /horario|que horas|aberto|abre|fecha|funciona/,
+    horario: /\b(horario|que horas|esta aberto|esta aberta|abre que horas|fecha que horas|funciona)\b/,
     saudacao: /^(oi+|ola|bom dia|boa tarde|boa noite|opa|eai|e ai|salve|tudo bem)\b/,
     jaRespondido: /^(ok+|okay|obrigad\w*|obg|valeu|vlw|blz|beleza|show|certo|ta bom|perfeito|fechou|combinado|maravilha|top|tranquilo)\b/
   };
@@ -44,21 +44,36 @@ const Bot = (() => {
     return { aberto: false, quandoVolta: 'na segunda-feira logo que a loja abrir (a partir das 07h30)' };
   }
 
-  function boasVindas(config) {
-    return `Olá! Tudo bem? Aqui é da *${config.loja}*.\nPode me mandar o que você precisa (texto, áudio ou foto da lista) que eu já monto seu orçamento aqui na hora.\n\nPor exemplo: _14 colunas 9x14 de 3,20 m_, _4 metalons 40x20_ ou _2 fechaduras bico de papagaio_.`;
+  // Saudação educada conforme horário de Brasília (UTC-3).
+  function saudacaoHorarioBR(agora = new Date()) {
+    const br = new Date(agora.getTime() - 3 * 60 * 60 * 1000);
+    const hora = br.getUTCHours();
+    if (hora >= 5 && hora < 12) return 'Bom dia';
+    if (hora >= 12 && hora < 18) return 'Boa tarde';
+    return 'Boa noite';
   }
 
-  function respostaFechamento(numero, config) {
+  function boasVindas(config) {
+    const saud = saudacaoHorarioBR();
+    return `${saud}! Tudo bem? Aqui é da *${config.loja}*.\nComo posso ajudar você hoje? Pode mandar texto, áudio ou foto da lista que eu já verifico e passo os valores certinhos.`;
+  }
+
+  function respostaFechamento(numero, config, querEntrega = false) {
     const exp = infoExpedienteBR();
+    const refOrc = numero ? ` do orçamento *nº ${numero}*` : '';
+    const txtEntrega = querEntrega
+      ? `Entregamos sim! Só me informe o *endereço (ou CEP)* e a *forma de pagamento* que prefere (Pix, cartão ou dinheiro). `
+      : `Só me informe o *endereço (ou CEP)* e a *forma de pagamento* que prefere (Pix, cartão ou dinheiro). `;
+
     if (exp.aberto) {
       return [
-        `Show! Já registrei seu pedido do orçamento *nº ${numero}* aqui.`,
-        `Nossa equipe já vai confirmar o *endereço de entrega* e a *forma de pagamento* com você. Previsão de entrega: *${config.proximaEntrega}*`
+        `Perfeito! Registrei seu pedido${refOrc} aqui.`,
+        `${txtEntrega}Nossa atendente já vai confirmar ${querEntrega ? 'a taxa de entrega, o prazo' : 'entrega/retirada'} e finalizar com você por aqui.`
       ];
     }
     return [
-      `Show! Já deixei seu pedido do orçamento *nº ${numero}* registrado certinho aqui.`,
-      `Como agora o balcão já encerrou o expediente, nossa atendente retorna o contato com você *${exp.quandoVolta}* para confirmar entrega e pagamento, combinado?`
+      `Perfeito! Deixei seu pedido${refOrc} registrado aqui.`,
+      `${txtEntrega}Como agora o balcão já encerrou o expediente, nossa atendente retorna o contato com você *${exp.quandoVolta}* para confirmar ${querEntrega ? 'a taxa de entrega, o prazo' : 'todos os detalhes'} e finalizar com você.`
     ];
   }
 
@@ -120,19 +135,19 @@ const Bot = (() => {
     const querPagamento = RE.pagamento.test(t);
     const querHorario = RE.horario.test(t);
 
-    if (sessao.ultimo && !sessao.pendentes) {
+    if (sessao.ultimo && sessao.ultimo.numero && !sessao.pendentes) {
       if (RE.fechar.test(t)) {
         const n = sessao.ultimo.numero;
         sessao.ultimo = null;
         sessao.encerradaEm = new Date().toISOString();
         return {
-          respostas: respostaFechamento(n, config),
+          respostas: respostaFechamento(n, config, querEntrega),
           eventos: [{ tipo: 'fechar', numero: n }]
         };
       }
       if (RE.alterar.test(t)) {
         sessao.encerradaEm = null;
-        return { respostas: ['Claro! Me diga o que quer mudar (ex.: _estribo 20_, _3,5 metros_, _ferro 5/16_) ou mande a lista atualizada.'], eventos: [] };
+        return { respostas: ['Claro! Me diga o que prefere alterar (medida, quantidade ou produto) ou mande a lista atualizada.'], eventos: [] };
       }
     }
     if (RE.atendente.test(t)) {
@@ -168,7 +183,7 @@ const Bot = (() => {
       return gerarOrcamento(estado, itens, { pagamento: querPagamento }, numeroAberto);
     }
 
-    if (sessao.ultimo) {
+    if (sessao.ultimo && sessao.ultimo.numero && Array.isArray(sessao.ultimo.itens)) {
       const esp = M.extEsp(t), bitola = M.extBitola(t, true), comp = M.extComprimento(t);
       const armadas = sessao.ultimo.itens.filter((i) => i.cat === 'coluna' || i.cat === 'baldrame');
       if (armadas.length && (esp || bitola || (comp && armadas.length === 1))) {
@@ -203,14 +218,14 @@ const Bot = (() => {
 
     return {
       respostas: [
-        'Opa, não peguei certinho esse item.',
-        'Pode me mandar em texto, áudio ou foto da lista — ex.: _10 colunas 9x14 de 3 m_ ou _2 fechaduras bico de papagaio_. Se preferir, chama aqui que eu passo pro pessoal do balcão!'
+        'Desculpe, não consegui identificar esse item certinho.',
+        'Pode me informar em texto, áudio ou foto da lista (ex.: _2 barras de metalon 40x20_ ou _2 fechaduras bico de papagaio_)? Se preferir, posso chamar alguém do balcão para ajudar.'
       ],
       eventos: [{ tipo: 'naoEntendido', texto: textoOriginal }]
     };
   }
 
-  return { processar, novaSessao, boasVindas, infoExpedienteBR, respostaFechamento, respostaHandoff };
+  return { processar, novaSessao, boasVindas, saudacaoHorarioBR, infoExpedienteBR, respostaFechamento, respostaHandoff };
 })();
 
 if (typeof module !== 'undefined') module.exports = Bot;
