@@ -217,8 +217,7 @@ const Motor = (() => {
       L.push(`ℹ️ Obs.: ${calc.avisos.join('; ')}. Quer diferente? É só mandar, ex.: _estribo 20_.`);
     }
     L.push('');
-    L.push('Responda com o número:');
-    L.push('1️⃣ Fechar pedido   2️⃣ Alterar   3️⃣ Falar com atendente');
+    L.push('Se quiser *fechar o pedido*, *alterar* alguma medida ou *falar com o balcão*, é só me responder aqui!');
     return L.join('\n');
   }
 

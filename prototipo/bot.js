@@ -1,8 +1,9 @@
 'use strict';
 /*
- * Robô de atendimento (cliente e fallback server-side).
- * Tom natural e humanizado (Evolution API sem custo por mensagem):
- * pode enviar balões curtos sequenciais e responde "ok/obrigado" com cordialidade.
+ * Atendimento de balcão (cliente e fallback server-side).
+ * Persona 100% humana (sem dizer "assistente virtual" ou "robô").
+ * Orçamentos funcionam 24/7; o aviso de retorno do expediente comercial
+ * aparece SOMENTE no fechamento ou handoff fora do horário da loja física.
  */
 const Bot = (() => {
   const M = (typeof Motor !== 'undefined') ? Motor : require('./motor.js');
@@ -14,6 +15,7 @@ const Bot = (() => {
     atendente: /^3$|atendente|humano|vendedor|pessoa|falar com alguem/,
     entrega: /entreg|quando chega|prazo|retir/,
     pagamento: /parcel|cartao|\bpix\b|pagamento|vezes|a vista|boleto|desconto/,
+    horario: /horario|que horas|aberto|abre|fecha|funciona/,
     saudacao: /^(oi+|ola|bom dia|boa tarde|boa noite|opa|eai|e ai|salve|tudo bem)\b/,
     jaRespondido: /^(ok+|okay|obrigad\w*|obg|valeu|vlw|blz|beleza|show|certo|ta bom|perfeito|fechou|combinado|maravilha|top|tranquilo)\b/
   };
@@ -22,8 +24,54 @@ const Bot = (() => {
     return { pendentes: null, numeroPendente: null, ultimo: null, comAtendente: false, encerradaEm: null };
   }
 
+  // Calcula se o balcão físico está aberto no horário de Brasília (UTC-3).
+  function infoExpedienteBR(agora = new Date()) {
+    const br = new Date(agora.getTime() - 3 * 60 * 60 * 1000);
+    const dia = br.getUTCDay(); // 0=dom, 1=seg..5=sex, 6=sab
+    const min = br.getUTCHours() * 60 + br.getUTCMinutes();
+
+    if (dia >= 1 && dia <= 5) {
+      if (min >= 450 && min < 1050) return { aberto: true, quandoVolta: '' };
+      if (min < 450) return { aberto: false, quandoVolta: 'hoje logo que a loja abrir (a partir das 07h30)' };
+      if (dia === 5) return { aberto: false, quandoVolta: 'amanhã (sábado) logo que a loja abrir (a partir das 07h30)' };
+      return { aberto: false, quandoVolta: 'amanhã cedo logo que a loja abrir (a partir das 07h30)' };
+    }
+    if (dia === 6) {
+      if (min >= 450 && min < 720) return { aberto: true, quandoVolta: '' };
+      if (min < 450) return { aberto: false, quandoVolta: 'hoje logo que a loja abrir (a partir das 07h30)' };
+      return { aberto: false, quandoVolta: 'na segunda-feira logo que a loja abrir (a partir das 07h30)' };
+    }
+    return { aberto: false, quandoVolta: 'na segunda-feira logo que a loja abrir (a partir das 07h30)' };
+  }
+
   function boasVindas(config) {
-    return `Olá! Seja bem-vindo à *${config.loja}*.\nSou o assistente virtual e faço seu orçamento *na hora*.\n\nMe diga o que precisa, por exemplo:\n• _14 colunas 9x14 de 3,20 m_\n• _50 metros de baldrame 10x20_\n• _10 sapatas 50x50 e 5 kg de arame_\n\nPode mandar tudo numa mensagem só.`;
+    return `Olá! Tudo bem? Aqui é da *${config.loja}*.\nPode me mandar o que você precisa (texto, áudio ou foto da lista) que eu já monto seu orçamento aqui na hora.\n\nPor exemplo: _14 colunas 9x14 de 3,20 m_, _4 metalons 40x20_ ou _2 fechaduras bico de papagaio_.`;
+  }
+
+  function respostaFechamento(numero, config) {
+    const exp = infoExpedienteBR();
+    if (exp.aberto) {
+      return [
+        `Show! Já registrei seu pedido do orçamento *nº ${numero}* aqui.`,
+        `Nossa equipe já vai confirmar o *endereço de entrega* e a *forma de pagamento* com você. Previsão de entrega: *${config.proximaEntrega}*`
+      ];
+    }
+    return [
+      `Show! Já deixei seu pedido do orçamento *nº ${numero}* registrado certinho aqui.`,
+      `Como agora o balcão já encerrou o expediente, nossa atendente retorna o contato com você *${exp.quandoVolta}* para confirmar entrega e pagamento, combinado?`
+    ];
+  }
+
+  function respostaHandoff(mensagemBase) {
+    const exp = infoExpedienteBR();
+    if (mensagemBase) {
+      if (exp.aberto) return [mensagemBase];
+      return [`${mensagemBase}\n\nComo agora o balcão já encerrou, nossa atendente retorna o contato com você *${exp.quandoVolta}*. Enquanto isso, se quiser ir cotando outros itens, pode mandar por aqui!`];
+    }
+    if (exp.aberto) {
+      return ['Claro! Já estou chamando uma atendente aqui do balcão para continuar com você em instantes.'];
+    }
+    return [`Anotei tudo aqui! Como agora o balcão já encerrou, nossa atendente retorna o contato com você *${exp.quandoVolta}* para resolver isso direitinho. Enquanto isso, se quiser ir cotando outros itens, pode mandar por aqui!`];
   }
 
   function gerarOrcamento(estado, itens, extras, numeroExistente) {
@@ -35,10 +83,7 @@ const Bot = (() => {
     if (!calc.linhas.length) {
       estado.sessao.comAtendente = true;
       return {
-        respostas: [
-          `Esse item eu ainda não tenho cadastrado aqui: _${calc.semPreco.join('; ')}_.`,
-          'Já passei seu pedido para um atendente da equipe, que responde por aqui em instantes.'
-        ],
+        respostas: respostaHandoff(`Esse item eu não encontrei pronto aqui na tabela: _${calc.semPreco.join('; ')}_.`),
         eventos: [{ tipo: 'atendente', numero: numeroExistente ?? null, motivo: 'Sem preço: ' + calc.semPreco.join('; ') }]
       };
     }
@@ -48,7 +93,7 @@ const Bot = (() => {
     estado.sessao.ultimo = { numero, itens: JSON.parse(JSON.stringify(itens)) };
     const evento = { tipo: 'orcamento', numero, itens, calc, texto, atualizado: !!numeroExistente };
     if (estado.config.copiloto) {
-      return { respostas: ['Recebi seu pedido! Nossa equipe está conferindo rapidinho e já te mando o orçamento por aqui.'], eventos: [evento] };
+      return { respostas: ['Recebi seu pedido! Já estou conferindo certinho com a equipe e te mando o orçamento aqui em instantes.'], eventos: [evento] };
     }
     const respostas = [];
     if (numeroExistente) {
@@ -73,6 +118,7 @@ const Bot = (() => {
 
     const querEntrega = RE.entrega.test(t);
     const querPagamento = RE.pagamento.test(t);
+    const querHorario = RE.horario.test(t);
 
     if (sessao.ultimo && !sessao.pendentes) {
       if (RE.fechar.test(t)) {
@@ -80,22 +126,22 @@ const Bot = (() => {
         sessao.ultimo = null;
         sessao.encerradaEm = new Date().toISOString();
         return {
-          respostas: [
-            `Show! Pedido do orçamento *nº ${n}* registrado.`,
-            `Um vendedor vai confirmar o *endereço de entrega* e a *forma de pagamento* com você.\nPrevisão de entrega: *${config.proximaEntrega}*`
-          ],
+          respostas: respostaFechamento(n, config),
           eventos: [{ tipo: 'fechar', numero: n }]
         };
       }
       if (RE.alterar.test(t)) {
         sessao.encerradaEm = null;
-        return { respostas: ['Claro! Me diga o que quer mudar. Exemplos:\n• _estribo 20_\n• _3,5 metros_\n• _ferro 5/16_\n\nOu mande o pedido completo de novo.'], eventos: [] };
+        return { respostas: ['Claro! Me diga o que quer mudar (ex.: _estribo 20_, _3,5 metros_, _ferro 5/16_) ou mande a lista atualizada.'], eventos: [] };
       }
     }
     if (RE.atendente.test(t)) {
       sessao.comAtendente = true;
       sessao.encerradaEm = null;
-      return { respostas: ['Certo! Já chamei um atendente da equipe. Ele continua a conversa por aqui em instantes.'], eventos: [{ tipo: 'atendente', numero: sessao.ultimo?.numero ?? null, motivo: 'Cliente pediu atendente' }] };
+      return {
+        respostas: respostaHandoff(null),
+        eventos: [{ tipo: 'atendente', numero: sessao.ultimo?.numero ?? null, motivo: 'Cliente pediu atendente' }]
+      };
     }
 
     const novos = M.interpretar(t, catalogo);
@@ -137,11 +183,12 @@ const Bot = (() => {
       }
     }
 
-    if (querEntrega || querPagamento) {
+    if (querEntrega || querPagamento || querHorario) {
       sessao.encerradaEm = null;
       const respostas = [];
       if (querEntrega) respostas.push(`Fechando hoje, a próxima data de entrega disponível é *${config.proximaEntrega}* (horário comercial).`);
       if (querPagamento) respostas.push(`${config.parcelamento}\nÀ vista / PIX tem *${String(config.descontoVista).replace('.', ',')}% de desconto*.`);
+      if (querHorario) respostas.push(`O balcão físico atende em: ${config.horario}.\nMas pode ficar à vontade: *faço seu orçamento por aqui a qualquer hora!*`);
       return { respostas, eventos: [] };
     }
 
@@ -156,14 +203,14 @@ const Bot = (() => {
 
     return {
       respostas: [
-        'Não consegui entender esse pedido direito.',
-        'Tente assim: _10 colunas 9x14 de 3 m_ ou _2 sapatas 50x50_. Se preferir, digite *3* para falar com um atendente.'
+        'Opa, não peguei certinho esse item.',
+        'Pode me mandar em texto, áudio ou foto da lista — ex.: _10 colunas 9x14 de 3 m_ ou _2 fechaduras bico de papagaio_. Se preferir, chama aqui que eu passo pro pessoal do balcão!'
       ],
       eventos: [{ tipo: 'naoEntendido', texto: textoOriginal }]
     };
   }
 
-  return { processar, novaSessao, boasVindas };
+  return { processar, novaSessao, boasVindas, infoExpedienteBR, respostaFechamento, respostaHandoff };
 })();
 
 if (typeof module !== 'undefined') module.exports = Bot;
