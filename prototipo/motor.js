@@ -24,7 +24,7 @@ const Motor = (() => {
       .trim();
   }
 
-  const KW = '(?:colunas?|pilar(?:es)?|baldrames?|vigas?|cintas?|sapatas?|arame|barras?|vergalh\\w*|metalons?|tubos?|cantoneiras?|roldanas?|fechaduras?|lambri\\w*|trelicas?|perfil|batedor\\w*|cimento|areia|tijolos?|blocos?|telhas?|pregos?|chapas?|telas?)';
+  const KW = '(?:colunas?|pilar(?:es)?|baldrames?|vigas?|cintas?|sapatas?|arame|farpado|barras?|vergalh\\w*|metalons?|tubos?|cantoneiras?|roldanas?|fechaduras?|dobradic\\w*|cadeados?|discos?|eletrodos?|alambrados?|hexagonal|ferro\\s*chato|corte|lambri\\w*|trelicas?|perfil|batedor\\w*|entrega|frete|embutir|sobrepor|cimento|areia|tijolos?|blocos?|telhas?|pregos?|chapas?|telas?)';
   const RE_KW = new RegExp('\\b' + KW);
 
   // ----------------------------------------------------------------- extratores
@@ -86,7 +86,7 @@ const Motor = (() => {
       const kg = s.match(/(\d+(?:\.\d+)?)\s*(?:kg|kgs|kilos?|quilos?)\b/);
       return { cat: 'arame', qtd: kg ? parseFloat(kg[1]) : null };
     }
-    for (const p of catalogo.filter((c) => c.cat === 'diverso')) {
+    for (const p of catalogo.filter((c) => c.cat === 'diverso' && c.re)) {
       const re = new RegExp('(?:(\\d+)\\s*(?:[a-z]+\\s+){0,2}?)?(' + p.re + ')');
       const m = s.match(re);
       if (m) return { cat: 'diverso', produtoId: p.id, qtd: m[1] ? +m[1] : 1 };
@@ -178,6 +178,7 @@ const Motor = (() => {
       } else if (it.cat === 'arame' || it.cat === 'diverso') {
         const p = it.cat === 'arame' ? catalogo.find((c) => c.cat === 'arame') : catalogo.find((c) => c.id === it.produtoId);
         if (!p) { semPreco.push(it.cat); continue; }
+        if (p.ativo === false) { semPreco.push(`${p.nome} (sem estoque no momento)`); continue; }
         const un = p.unidade === 'kg' ? 'kg' : p.unidade === 'barra' ? 'br' : 'un';
         linhas.push({ produtoId: p.id, descricao: p.nome, qtd: it.qtd, unidade: un, unit: p.preco, total: r2(p.preco * it.qtd) });
       } else {

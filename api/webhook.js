@@ -89,7 +89,7 @@ module.exports = async function handler(req, res) {
     await WA.marcarComoLida(extraido.waMessageId, loja);
 
     const [produtosRows, sessaoDb] = await Promise.all([
-      DB.listarProdutos(loja.id),
+      DB.listarProdutos(loja.id, { incluirInativos: true }),
       DB.obterSessao(loja.id, extraido.telefone)
     ]);
 
