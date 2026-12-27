@@ -179,8 +179,26 @@ const Motor = (() => {
         const p = it.cat === 'arame' ? catalogo.find((c) => c.cat === 'arame') : catalogo.find((c) => c.id === it.produtoId);
         if (!p) { semPreco.push(it.cat); continue; }
         if (p.ativo === false) { semPreco.push(`${p.nome} (sem estoque no momento)`); continue; }
-        const un = p.unidade === 'kg' ? 'kg' : p.unidade === 'barra' ? 'br' : 'un';
-        linhas.push({ produtoId: p.id, descricao: p.nome, qtd: it.qtd, unidade: un, unit: p.preco, total: r2(p.preco * it.qtd) });
+        const mapaUn = {
+          kg: 'kg',
+          barra: 'br',
+          pacote: 'pct',
+          rolo: 'rolo',
+          chapa: 'chapa',
+          painel: 'painel',
+          par: 'par',
+          conjunto: 'conj',
+          servico: 'serv',
+          m: 'm',
+          un: 'un'
+        };
+        const un = mapaUn[p.unidade] || 'un';
+        const baseNome = String(p.nome || p.id || '').trim();
+        const spec = p.especificacao ? String(p.especificacao).trim() : '';
+        const descricao = (spec && !baseNome.toLowerCase().includes(spec.toLowerCase()))
+          ? `${baseNome} · ${spec}`
+          : baseNome;
+        linhas.push({ produtoId: p.id, descricao, qtd: it.qtd, unidade: un, unit: p.preco, total: r2(p.preco * it.qtd) });
       } else {
         semPreco.push(it.nome || it.descricao);
       }

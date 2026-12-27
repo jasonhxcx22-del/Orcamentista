@@ -610,6 +610,69 @@ const AppCore = (() => {
       .slice(0, limite);
   }
 
+  function calcularQualidadeCatalogo(catalogo = estado.catalogo) {
+    const relevantes = (catalogo || []).filter((p) => {
+      const ehFF = String(p.id || '').startsWith('ff-');
+      const ehDivLegadoInativo = String(p.id || '').startsWith('div-') && p.ativo === false;
+      if (ehDivLegadoInativo) return false;
+      return p.ativo !== false || ehFF;
+    });
+    if (!relevantes.length) {
+      return { score: 0, nivel: 'Abaixo do ideal (<70%)', classe: 'bg-red-50 text-red-700 border-red-200', bar: 'bg-red-500', totalItens: 0, pctBase: 0, pctConsultivo: 0, pctEspecialista: 0 };
+    }
+
+    let somaBase = 0;
+    let somaConsultivo = 0;
+    let somaEspecialista = 0;
+
+    relevantes.forEach((p) => {
+      const temNome = Boolean((p.nome && String(p.nome).trim()) || p.secao);
+      const temCat = Boolean((p.categoria && String(p.categoria).trim()) || p.cat);
+      const temSpec = Boolean((p.especificacao && String(p.especificacao).trim()) || p.secao || p.bitola);
+      const temUn = Boolean(p.unidade);
+      const temPreco = Number(precoProduto(p) || 0) > 0;
+      const baseOk = [temNome, temCat, temSpec, temUn, temPreco].filter(Boolean).length / 5;
+      somaBase += baseOk;
+
+      const temFamilia = Boolean(p.familia && String(p.familia).trim());
+      const temIntel = Boolean((p.sinonimos && String(p.sinonimos).trim()) || (p.aplicacaoDica && String(p.aplicacaoDica).trim()) || (p.obs && String(p.obs).trim()));
+      const consOk = [temFamilia, temIntel].filter(Boolean).length / 2;
+      somaConsultivo += consOk;
+
+      const temEsp = Boolean(
+        (p.complementaresSkus && String(p.complementaresSkus).trim())
+        || (p.regrasVenda && String(p.regrasVenda).trim())
+        || (p.alternativaSku && String(p.alternativaSku).trim())
+        || (p.politicaFalta && p.politicaFalta !== 'informar_indisponivel')
+      );
+      somaEspecialista += temEsp ? 1 : 0;
+    });
+
+    const pctBase = Math.round((somaBase / relevantes.length) * 100);
+    const pctConsultivo = Math.round((somaConsultivo / relevantes.length) * 100);
+    const pctEspecialista = Math.round((somaEspecialista / relevantes.length) * 100);
+    const score = Math.round((pctBase * 0.70) + (pctConsultivo * 0.20) + (pctEspecialista * 0.10));
+
+    let nivel = 'Abaixo do ideal (<70%)';
+    let classe = 'bg-red-50 text-red-700 border-red-200';
+    let bar = 'bg-red-500';
+    if (score >= 95) {
+      nivel = 'Especialista (100%)';
+      classe = 'bg-emerald-50 text-[#16A34A] border-emerald-200';
+      bar = 'bg-[#16A34A]';
+    } else if (score >= 85) {
+      nivel = 'Consultivo (90%)';
+      classe = 'bg-blue-50 text-blue-700 border-blue-200';
+      bar = 'bg-blue-600';
+    } else if (score >= 70) {
+      nivel = 'Essencial (70%)';
+      classe = 'bg-amber-50 text-amber-800 border-amber-200';
+      bar = 'bg-amber-500';
+    }
+
+    return { score, nivel, classe, bar, totalItens: relevantes.length, pctBase, pctConsultivo, pctEspecialista };
+  }
+
   function nomeProduto(p) {
     if (p.nome) return p.nome;
     if (p.cat === 'coluna') return `Coluna ${p.secao} · ${p.bitola} mm · estribo c/${p.esp}`;
@@ -624,9 +687,19 @@ const AppCore = (() => {
 
   function labelUnidadePreco(p) {
     if (p.cat === 'coluna' || p.cat === 'baldrame') return 'R$ / m';
-    if (p.unidade === 'barra') return 'R$ / barra';
-    if (p.unidade === 'kg') return 'R$ / kg';
-    return 'R$ / un';
+    const mapa = {
+      barra: 'R$ / barra',
+      kg: 'R$ / kg',
+      chapa: 'R$ / chapa',
+      rolo: 'R$ / rolo',
+      painel: 'R$ / painel',
+      par: 'R$ / par',
+      pacote: 'R$ / pacote',
+      conjunto: 'R$ / conj.',
+      servico: 'R$ / serv.',
+      m: 'R$ / m'
+    };
+    return mapa[p.unidade] || 'R$ / un';
   }
 
   function abrirImpressaoOrcamento(orc, config = estado.config) {
@@ -668,6 +741,7 @@ const AppCore = (() => {
     calcularMetricas,
     calcularSerieAtividade,
     calcularRankingProdutos,
+    calcularQualidadeCatalogo,
     nomeProduto,
     precoProduto,
     labelUnidadePreco,

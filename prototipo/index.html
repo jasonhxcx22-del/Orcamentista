@@ -386,6 +386,8 @@
           </button>
         </div>
 
+        <div id="catalog-quality-card" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"></div>
+
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
           <input type="text" id="catalog-search" oninput="renderCatalog()" placeholder="Buscar produto ou código..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-slate-400" />
           <select id="catalog-filter" onchange="renderCatalog()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none">
@@ -656,8 +658,15 @@
             <select id="np-un" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
               <option value="un">un</option>
               <option value="barra">barra</option>
+              <option value="chapa">chapa</option>
               <option value="m">m</option>
               <option value="kg">kg</option>
+              <option value="pacote">pacote</option>
+              <option value="rolo">rolo</option>
+              <option value="painel">painel</option>
+              <option value="par">par</option>
+              <option value="conjunto">conjunto</option>
+              <option value="servico">serviço</option>
             </select>
           </div>
           <div>
@@ -1114,19 +1123,63 @@
       }
     }
 
-    // Catálogo
+    // Catálogo + Score de Qualidade (70% / 90% / 100%)
+    function renderCatalogQuality() {
+      const box = document.getElementById('catalog-quality-card');
+      if (!box) return;
+      const q = AppCore.calcularQualidadeCatalogo();
+      box.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Qualidade do Catálogo para IA</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${q.classe}">${AppCore.escapeHtml(q.nivel)}</span>
+            </div>
+            <p class="text-xs text-slate-500">${q.totalItens} item(ns) avaliados · 70% mínimo seguro · 90% vendedor consultivo · 100% especialista com upsell e política de falta.</p>
+          </div>
+          <div class="flex items-center gap-4 shrink-0">
+            <div class="text-right">
+              <span class="text-2xl font-extrabold text-slate-900 tabular-nums">${q.score}%</span>
+              <div class="w-36 h-2 rounded-full bg-slate-100 overflow-hidden mt-1">
+                <div class="h-full ${q.bar} rounded-full transition-all" style="width:${Math.min(100, q.score)}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100 text-xs">
+          <div><span class="text-slate-500">Base obrigatória (70%)</span><p class="font-extrabold text-slate-900 tabular-nums mt-0.5">${q.pctBase}%</p></div>
+          <div><span class="text-slate-500">Consultivo (90%)</span><p class="font-extrabold text-slate-900 tabular-nums mt-0.5">${q.pctConsultivo}%</p></div>
+          <div><span class="text-slate-500">Especialista (100%)</span><p class="font-extrabold text-slate-900 tabular-nums mt-0.5">${q.pctEspecialista}%</p></div>
+        </div>`;
+    }
+
     function renderCatalog() {
+      renderCatalogQuality();
       const q = (document.getElementById('catalog-search')?.value || '').toLowerCase();
       const cat = document.getElementById('catalog-filter')?.value || 'TODAS';
       const lista = (AppCore.getEstado().catalogo || []).filter((p) => {
-        const nome = AppCore.nomeProduto(p).toLowerCase();
-        return (cat === 'TODAS' || p.cat === cat) && (!q || nome.includes(q) || String(p.id).toLowerCase().includes(q));
+        const alvo = [
+          AppCore.nomeProduto(p),
+          p.id,
+          p.categoria,
+          p.familia,
+          p.marca,
+          p.especificacao,
+          p.sinonimos
+        ].filter(Boolean).join(' ').toLowerCase();
+        return (cat === 'TODAS' || p.cat === cat) && (!q || alvo.includes(q));
       });
       document.getElementById('catalog-tbody').innerHTML = lista.map((p) => `
         <tr class="hover:bg-slate-50">
           <td class="py-3.5 px-5 font-mono text-xs text-slate-500">${AppCore.escapeHtml(p.id)}</td>
-          <td class="py-3.5 px-4 font-semibold text-slate-900">${AppCore.escapeHtml(AppCore.nomeProduto(p))}</td>
-          <td class="py-3.5 px-4 text-xs text-slate-500">${AppCore.escapeHtml(p.cat)}</td>
+          <td class="py-3.5 px-4">
+            <div class="font-semibold text-slate-900">${AppCore.escapeHtml(AppCore.nomeProduto(p))}</div>
+            ${p.especificacao || p.marca ? `<div class="text-[11px] text-slate-500 mt-0.5">${AppCore.escapeHtml([p.especificacao, p.marca].filter(Boolean).join(' · '))}</div>` : ''}
+          </td>
+          <td class="py-3.5 px-4 text-xs text-slate-600">
+            <div class="font-semibold">${AppCore.escapeHtml(p.categoria || p.cat)}</div>
+            ${p.familia ? `<div class="text-[11px] text-slate-400">${AppCore.escapeHtml(p.familia)}</div>` : ''}
+          </td>
           <td class="py-3.5 px-4">
             <div class="inline-flex items-center gap-1.5">
               <input type="number" step="0.10" min="0" value="${Number(AppCore.precoProduto(p) || 0).toFixed(2)}" onchange="AppCore.atualizarPrecoProduto('${AppCore.escapeHtml(p.id)}', this.value); showToast('Preço salvo!')" class="w-24 px-2.5 py-1 rounded-lg border border-slate-200 font-bold text-slate-900 tabular-nums outline-none focus:border-blue-500" />
