@@ -4,20 +4,24 @@
  * Envia resposta manual via whatsappService, assume conversa ou devolve para a IA.
  */
 const DB = require('../lib/supabase.js');
+const Auth = require('../lib/auth.js');
 const WA = require('../lib/whatsappService.js');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ erro: 'Método não permitido.' });
   }
-  if (!DB.verificarPinPainel(req)) {
-    return res.status(401).json({ erro: 'PIN do painel inválido ou ausente.' });
+  const auth = Auth.exigirAutenticacao(req);
+  if (!auth.ok) {
+    return res.status(401).json({ erro: 'Sessão expirada ou não autenticada.' });
   }
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const acao = body.acao || 'enviar';
-    const lojaId = body.loja_id && body.loja_id !== 'todas' ? body.loja_id : null;
+    const lojaIdReq = body.loja_id && body.loja_id !== 'todas' ? body.loja_id : null;
+    const escopo = Auth.resolverEscopoLoja(auth.usuario, lojaIdReq);
+    const lojaId = escopo.lojaParam && escopo.lojaParam !== 'todas' ? escopo.lojaParam : null;
     const isUuid = lojaId && /^[0-9a-f-]{36}$/i.test(String(lojaId));
     const loja = lojaId
       ? await DB.obterLoja(isUuid ? { id: lojaId } : { slug: lojaId })

@@ -162,6 +162,7 @@ const AppCore = (() => {
   let estado = carregarEstado();
   let modoRemoto = false;
   let telefoneAtivo = null;
+  let usuarioAtual = null;
   const ouvintes = new Set();
 
   function salvarEstado() {
@@ -197,12 +198,9 @@ const AppCore = (() => {
       headers: headersApi(),
       body: body !== undefined ? JSON.stringify(body) : undefined
     });
-    if (resp.status === 401 && typeof window !== 'undefined') {
-      const pin = window.prompt('Digite o PIN de acesso ao painel:');
-      if (pin) {
-        try { sessionStorage.setItem(PIN_STORAGE, pin.trim()); } catch (_e) { /* ignora */ }
-        return apiCall(path, { method, body });
-      }
+    if (resp.status === 401 && typeof window !== 'undefined' && /^https?:/.test(window.location.protocol)) {
+      window.location.href = 'login.html';
+      throw new Error('Sessão expirada. Redirecionando para o login.');
     }
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok) throw new Error(data?.erro || `HTTP ${resp.status}`);
@@ -213,6 +211,18 @@ const AppCore = (() => {
     return estado.lojaAtivaId || '';
   }
 
+  async function fazerLogout() {
+    try {
+      await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ acao: 'logout' })
+      });
+    } catch (_e) { /* ignora */ }
+    try { sessionStorage.removeItem(PIN_STORAGE); } catch (_e) { /* ignora */ }
+    window.location.href = 'login.html';
+  }
+
   async function sincronizarRemoto(lojaOverride = null) {
     if (typeof window === 'undefined' || !/^https?:/.test(window.location.protocol)) return false;
     try {
@@ -221,18 +231,21 @@ const AppCore = (() => {
       const resp = await fetch(`/api/painel${qs}`, { headers: headersApi() });
       if (resp.status === 404 || resp.status === 405 || resp.status === 503) return false;
       if (resp.status === 401) {
-        const pin = window.prompt('Digite o PIN de acesso ao painel:');
-        if (!pin) return false;
-        try { sessionStorage.setItem(PIN_STORAGE, pin.trim()); } catch (_e) { /* ignora */ }
-        return sincronizarRemoto(alvo);
+        window.location.href = 'login.html';
+        return false;
       }
       if (!resp.ok) return false;
       const data = await resp.json();
       if (!data || data.modo !== 'supabase') return false;
 
       modoRemoto = true;
-      telefoneAtivo = data.sessao?.telefoneAtivo || null;
+      usuarioAtual = data.usuario || usuarioAtual;
+      const conversasResp = Array.isArray(data.conversas) ? data.conversas : [];
+      if (!telefoneAtivo || (conversasResp.length && !conversasResp.some((c) => c.telefone === telefoneAtivo))) {
+        telefoneAtivo = data.sessao?.telefoneAtivo || conversasResp[0]?.telefone || null;
+      }
       const lojaIdResp = data.lojaAtiva?.id || alvo || estado.lojaAtivaId;
+      const convAtiva = conversasResp.find((c) => c.telefone === telefoneAtivo);
 
       estado = {
         ...estado,
@@ -242,14 +255,16 @@ const AppCore = (() => {
         catalogo: Array.isArray(data.catalogo) && data.catalogo.length ? data.catalogo : estado.catalogo,
         config: data.config || estado.config,
         orcamentos: Array.isArray(data.orcamentos) ? data.orcamentos : estado.orcamentos,
+        conversas: conversasResp,
+        demandaNaoAtendida: Array.isArray(data.demandaNaoAtendida) ? data.demandaNaoAtendida : [],
         mensagens: Array.isArray(data.mensagens) && data.mensagens.length
           ? data.mensagens
-          : [{ id: 'm-init', autor: 'bot', texto: Bot.boasVindas(data.config || estado.config), hora: horaAtual() }],
+          : [{ id: 'm-init', telefone: telefoneAtivo || 'simulador', autor: 'bot', tipo: 'text', texto: Bot.boasVindas(data.config || estado.config), hora: horaAtual() }],
         sessao: {
           pendentes: data.sessao?.pendentes || null,
           numeroPendente: null,
           ultimo: data.sessao?.ultimo || null,
-          comAtendente: Boolean(data.sessao?.comAtendente),
+          comAtendente: convAtiva ? Boolean(convAtiva.comAtendente) : Boolean(data.sessao?.comAtendente),
           encerradaEm: data.sessao?.encerradaEm || null
         },
         ultimoOrcamentoSelecionado: estado.ultimoOrcamentoSelecionado || data.orcamentos?.[0]?.numero || null
@@ -259,6 +274,14 @@ const AppCore = (() => {
     } catch (_err) {
       return false;
     }
+  }
+
+  function selecionarConversa(telefone) {
+    if (!telefone) return;
+    telefoneAtivo = telefone;
+    const conv = (estado.conversas || []).find((c) => c.telefone === telefone);
+    if (conv) estado.sessao.comAtendente = Boolean(conv.comAtendente);
+    emitir();
   }
 
   if (typeof window !== 'undefined' && /^https?:/.test(window.location.protocol)) {
@@ -367,7 +390,7 @@ const AppCore = (() => {
     const limpo = String(texto || '').trim();
     if (!limpo) return;
     const fone = telefoneOverride || telefoneAtivo;
-    estado.mensagens.push({ id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), autor: 'atendente', texto: limpo, hora: horaAtual() });
+    estado.mensagens.push({ id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), telefone: fone, autor: 'atendente', tipo: 'text', texto: limpo, createdAt: new Date().toISOString(), hora: horaAtual() });
     notificar();
     if (modoRemoto && estado.lojaAtivaId !== 'todas') {
       apiCall('/api/responder', { method: 'POST', body: { acao: 'enviar', loja_id: estado.lojaAtivaId, telefone: fone, texto: limpo } })
@@ -377,12 +400,15 @@ const AppCore = (() => {
 
   function assumirConversa(telefoneOverride = null, numeroOrc = null) {
     const fone = telefoneOverride || telefoneAtivo;
+    if (fone) telefoneAtivo = fone;
     estado.sessao.comAtendente = true;
+    const conv = (estado.conversas || []).find((c) => c.telefone === fone);
+    if (conv) conv.comAtendente = true;
     if (numeroOrc) {
       const alvo = estado.orcamentos.find((o) => o.numero === Number(numeroOrc));
       if (alvo) alvo.status = 'Com atendente';
     }
-    estado.mensagens.push({ id: 'm-' + Date.now(), autor: 'sistema', texto: 'Um atendente assumiu esta conversa. O assistente automático está pausado.', hora: horaAtual() });
+    estado.mensagens.push({ id: 'm-' + Date.now(), telefone: fone, autor: 'sistema', tipo: 'sistema', texto: 'Um atendente assumiu esta conversa. O agente automático está pausado.', hora: horaAtual() });
     notificar();
     if (modoRemoto && estado.lojaAtivaId !== 'todas') {
       apiCall('/api/responder', { method: 'POST', body: { acao: 'assumir', loja_id: estado.lojaAtivaId, telefone: fone, numeroOrcamento: numeroOrc } })
@@ -390,12 +416,15 @@ const AppCore = (() => {
     }
   }
 
-  function devolverParaAssistente() {
+  function devolverParaAssistente(telefoneOverride = null) {
+    const fone = telefoneOverride || telefoneAtivo;
     estado.sessao.comAtendente = false;
-    estado.mensagens.push({ id: 'm-' + Date.now(), autor: 'sistema', texto: 'Conversa devolvida para o assistente automático.', hora: horaAtual() });
+    const conv = (estado.conversas || []).find((c) => c.telefone === fone);
+    if (conv) conv.comAtendente = false;
+    estado.mensagens.push({ id: 'm-' + Date.now(), telefone: fone, autor: 'sistema', tipo: 'sistema', texto: 'Conversa devolvida para o agente automático.', hora: horaAtual() });
     notificar();
     if (modoRemoto && estado.lojaAtivaId !== 'todas') {
-      apiCall('/api/responder', { method: 'POST', body: { acao: 'devolver', loja_id: estado.lojaAtivaId, telefone: telefoneAtivo } })
+      apiCall('/api/responder', { method: 'POST', body: { acao: 'devolver', loja_id: estado.lojaAtivaId, telefone: fone } })
         .catch((e) => console.error('Falha ao devolver:', e));
     }
   }
@@ -457,26 +486,57 @@ const AppCore = (() => {
     }
   }
 
-  function criarProduto(prod) {
+  function salvarProdutoCompleto(prod, isEdicao = false) {
     const id = prod.id || `div-${Date.now()}`;
     const cat = prod.cat || 'diverso';
-    const preco = Number(String(prod.preco || 0).replace(',', '.')) || 0;
+    const preco = Number(String(prod.preco ?? 0).replace(',', '.')) || 0;
     const novo = {
       id,
       cat,
+      categoria: prod.categoria || undefined,
+      familia: prod.familia || undefined,
       nome: prod.nome,
+      especificacao: prod.especificacao || undefined,
+      marca: prod.marca || undefined,
+      sinonimos: prod.sinonimos || undefined,
+      aplicacaoDica: prod.aplicacao_dica || prod.aplicacaoDica || undefined,
+      alternativaSku: prod.alternativa_sku || prod.alternativaSku || undefined,
+      politicaFalta: prod.politica_falta || prod.politicaFalta || 'informar_indisponivel',
+      complementaresSkus: prod.complementares_skus || prod.complementaresSkus || undefined,
+      regrasVenda: prod.regras_venda || prod.regrasVenda || undefined,
       unidade: prod.unidade || 'un',
       fonte: 'editado',
-      ativo: true,
+      ativo: prod.ativo !== false,
       ...(cat === 'coluna' || cat === 'baldrame' ? { precoMetro: preco } : { preco })
     };
-    estado.catalogo.unshift(novo);
+    const idx = estado.catalogo.findIndex((c) => c.id === id);
+    if (idx !== -1) estado.catalogo[idx] = { ...estado.catalogo[idx], ...novo };
+    else estado.catalogo.unshift(novo);
     notificar();
     if (modoRemoto && estado.lojaAtivaId !== 'todas') {
-      apiCall('/api/painel', { method: 'PATCH', body: { acao: 'novoProduto', loja_id: estado.lojaAtivaId, produto: prod } })
-        .then(() => sincronizarRemoto())
-        .catch((e) => console.error('Falha ao criar produto:', e));
+      return apiCall('/api/painel', {
+        method: 'PATCH',
+        body: { acao: isEdicao ? 'editarProduto' : 'novoProduto', loja_id: estado.lojaAtivaId, produto: { ...prod, id } }
+      }).then(() => sincronizarRemoto());
     }
+    return Promise.resolve({ ok: true });
+  }
+
+  function criarProduto(prod) {
+    return salvarProdutoCompleto(prod, false);
+  }
+
+  async function importarProdutosCsv(produtos) {
+    if (!modoRemoto || estado.lojaAtivaId === 'todas') {
+      (produtos || []).forEach((p) => salvarProdutoCompleto(p, false));
+      return { ok: true, importados: (produtos || []).length, erros: [] };
+    }
+    const res = await apiCall('/api/painel', {
+      method: 'PATCH',
+      body: { acao: 'importarCsv', loja_id: estado.lojaAtivaId, produtos }
+    });
+    await sincronizarRemoto();
+    return res;
   }
 
   function atualizarConfig(patch) {
@@ -610,6 +670,147 @@ const AppCore = (() => {
       .slice(0, limite);
   }
 
+  function filtrarPorPeriodo(lista, periodoDias, campoData = 'createdAt') {
+    if (!periodoDias || periodoDias === 'todos') return lista || [];
+    const agora = Date.now();
+    const limite = periodoDias === 'hoje'
+      ? new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00-03:00').getTime()
+      : agora - Number(periodoDias) * 24 * 60 * 60 * 1000;
+    return (lista || []).filter((item) => {
+      const dt = new Date(item[campoData] || 0).getTime();
+      return Number.isFinite(dt) && dt >= limite;
+    });
+  }
+
+  function calcularMetricasPeriodo(periodo = '30') {
+    const todos = (estado.orcamentos || []).filter((o) => !o.historico);
+    const filtrados = filtrarPorPeriodo(todos, periodo, 'createdAt');
+    const base = filtrados.length ? filtrados : todos;
+    const total = base.length;
+    const fechados = base.filter((o) => o.status === 'Fechado').length;
+    const valorTotal = base.reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const comTempo = base.filter((o) => Number(o.tempoResposta) > 0);
+    const tempoMedio = comTempo.length ? Math.round(comTempo.reduce((s, o) => s + Number(o.tempoResposta), 0) / comTempo.length) : 11;
+    const conversao = total ? Math.round((fechados / total) * 1000) / 10 : 0;
+    const horasEconomizadas = Math.round(((total * 8) / 60) * 10) / 10;
+    return {
+      total,
+      fechados,
+      valorTotal,
+      tempoMedio,
+      conversao,
+      horasEconomizadas,
+      filtrandoExato: filtrados.length > 0
+    };
+  }
+
+  function calcularCanaisEntrada(periodo = '30') {
+    const msgsCliente = filtrarPorPeriodo(estado.mensagens || [], periodo, 'createdAt').filter((m) => m.autor === 'cliente');
+    const base = msgsCliente.length ? msgsCliente : (estado.mensagens || []).filter((m) => m.autor === 'cliente');
+    const image = base.filter((m) => m.tipo === 'image').length;
+    const audio = base.filter((m) => m.tipo === 'audio').length;
+    const text = Math.max(0, base.length - image - audio);
+    const total = image + audio + text;
+    if (!total) {
+      return { total: 0, image: 0, audio: 0, text: 0, pctImage: 0, pctAudio: 0, pctText: 0 };
+    }
+    return {
+      total,
+      image,
+      audio,
+      text,
+      pctImage: Math.round((image / total) * 100),
+      pctAudio: Math.round((audio / total) * 100),
+      pctText: Math.round((text / total) * 100)
+    };
+  }
+
+  function calcularCategoriasFaturamento(periodo = '30', limite = 5) {
+    const orcs = filtrarPorPeriodo((estado.orcamentos || []).filter((o) => !o.historico), periodo, 'createdAt');
+    const base = orcs.length ? orcs : (estado.orcamentos || []);
+    const mapaCat = new Map((estado.catalogo || []).map((p) => [p.id, p.categoria || p.cat || 'Outros']));
+    const agg = new Map();
+    base.forEach((o) => {
+      const linhas = Array.isArray(o.linhas) ? o.linhas : [];
+      if (linhas.length) {
+        linhas.forEach((l) => {
+          const cat = mapaCat.get(l.produtoId) || (l.descricao && /coluna|baldrame|sapata|vergalh/i.test(l.descricao) ? 'Ferro Estrutural' : 'Outros');
+          const atual = agg.get(cat) || { categoria: cat, faturamento: 0, qtd: 0 };
+          atual.faturamento += Number(l.total || 0);
+          atual.qtd += 1;
+          agg.set(cat, atual);
+        });
+      }
+    });
+    const lista = Array.from(agg.values()).sort((a, b) => b.faturamento - a.faturamento).slice(0, limite);
+    const maxFat = lista[0]?.faturamento || 1;
+    return lista.map((item) => ({ ...item, pctBarra: Math.max(8, Math.round((item.faturamento / maxFat) * 100)) }));
+  }
+
+  function calcularDemandaNaoAtendida(limite = 6) {
+    const lista = estado.demandaNaoAtendida || [];
+    const agg = new Map();
+    lista.forEach((d) => {
+      const chave = String(d.item || '').trim().toLowerCase();
+      if (!chave) return;
+      const atual = agg.get(chave) || { item: d.item, sku: d.sku || null, motivo: d.motivo || 'sem_estoque', qtd: 0 };
+      atual.qtd += 1;
+      agg.set(chave, atual);
+    });
+    return Array.from(agg.values()).sort((a, b) => b.qtd - a.qtd).slice(0, limite);
+  }
+
+  function calcularPerformanceAvancada() {
+    const orcs = (estado.orcamentos || []).filter((o) => !o.historico);
+    const totalOrcs = orcs.length;
+    const foraHorario = orcs.filter((o) => {
+      if (!o.createdAt) return false;
+      const br = new Date(new Date(o.createdAt).getTime() - 3 * 3600000);
+      const dia = br.getUTCDay();
+      const min = br.getUTCHours() * 60 + br.getUTCMinutes();
+      if (dia === 0) return true;
+      if (dia === 6) return min < 450 || min >= 720;
+      return min < 450 || min >= 1050;
+    }).length;
+    const comHumano = orcs.filter((o) => o.status === 'Com atendente').length;
+    const fechados = orcs.filter((o) => o.status === 'Fechado').length;
+    const conversasTotal = Math.max((estado.conversas || []).length, totalOrcs);
+    const pctForaHorario = totalOrcs ? Math.round((foraHorario / totalOrcs) * 100) : 0;
+    const pctAuto = totalOrcs ? Math.round(((totalOrcs - comHumano) / totalOrcs) * 100) : 100;
+    const horasMes = Math.round(((totalOrcs * 8) / 60) * 10) / 10;
+    return {
+      totalOrcs,
+      foraHorario,
+      pctForaHorario,
+      pctAuto,
+      horasMes,
+      conversasTotal,
+      fechados
+    };
+  }
+
+  function calcularScoreItem(p) {
+    const preco = Number(precoProduto(p) || 0);
+    const baseOk = [
+      Boolean((p.nome && String(p.nome).trim()) || p.secao),
+      Boolean((p.categoria && String(p.categoria).trim()) || p.cat),
+      Boolean((p.especificacao && String(p.especificacao).trim()) || p.secao || p.bitola),
+      Boolean(p.unidade),
+      preco > 0
+    ].filter(Boolean).length / 5;
+    const consOk = [
+      Boolean(p.familia && String(p.familia).trim()),
+      Boolean((p.sinonimos && String(p.sinonimos).trim()) || (p.aplicacaoDica && String(p.aplicacaoDica).trim()) || (p.obs && String(p.obs).trim()))
+    ].filter(Boolean).length / 2;
+    const espOk = Boolean(
+      (p.complementaresSkus && String(p.complementaresSkus).trim())
+      || (p.regrasVenda && String(p.regrasVenda).trim())
+      || (p.alternativaSku && String(p.alternativaSku).trim())
+      || (p.politicaFalta && p.politicaFalta !== 'informar_indisponivel')
+    ) ? 1 : 0;
+    return Math.round((baseOk * 70) + (consOk * 20) + (espOk * 10));
+  }
+
   function calcularQualidadeCatalogo(catalogo = estado.catalogo) {
     const relevantes = (catalogo || []).filter((p) => {
       const ehFF = String(p.id || '').startsWith('ff-');
@@ -718,10 +919,15 @@ const AppCore = (() => {
     STATUS_OPCOES,
     CATEGORIAS_CATALOGO,
     getEstado: () => estado,
+    getUsuario: () => usuarioAtual,
+    getTelefoneSelecionado: () => telefoneAtivo,
+    getConversas: () => estado.conversas || [],
     getLojas: () => estado.lojas || [],
     getLojaAtiva: () => estado.lojas?.find((l) => l.id === estado.lojaAtivaId || l.slug === estado.lojaAtivaId) || { id: estado.lojaAtivaId, nome: estado.config.loja },
     getContadoresMes: () => estado.contadoresMes || { orcamentosMes: 0, limiteMes: 300, sessoesMes: 0, mensagensMes: 0, plano: 'essencial' },
     isModoRemoto: () => modoRemoto,
+    fazerLogout,
+    selecionarConversa,
     sincronizarRemoto,
     selecionarLoja,
     inscrever,
@@ -734,14 +940,22 @@ const AppCore = (() => {
     atualizarPrecoProduto,
     alternarDisponibilidadeProduto,
     criarProduto,
+    salvarProdutoCompleto,
+    importarProdutosCsv,
     atualizarConfig,
     obterPreviewResumoSemanal,
     enviarResumoSemanalManual,
     reiniciarConversa,
     calcularMetricas,
+    calcularMetricasPeriodo,
+    calcularCanaisEntrada,
+    calcularCategoriasFaturamento,
+    calcularDemandaNaoAtendida,
+    calcularPerformanceAvancada,
     calcularSerieAtividade,
     calcularRankingProdutos,
     calcularQualidadeCatalogo,
+    calcularScoreItem,
     nomeProduto,
     precoProduto,
     labelUnidadePreco,

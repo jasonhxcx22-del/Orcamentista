@@ -1,10 +1,11 @@
 'use strict';
 /*
- * FerroFlow — API Multi-Loja do Painel Central Comercial.
+ * OrçaMetal — API Multi-Loja do Painel Central Comercial (protegida por Auth Cookie HttpOnly).
  * - GET ?loja_id=<uuid|slug|todas>&telefone=<tel>
- * - PATCH: preco | novoProduto | toggleAtivo | config | status
+ * - PATCH: preco | novoProduto | editarProduto | importarCsv | toggleAtivo | config | status
  */
 const DB = require('../lib/supabase.js');
+const Auth = require('../lib/auth.js');
 const MotorServer = require('../lib/motor-server.js');
 
 function formatarDataBR(iso) {
@@ -71,45 +72,126 @@ function mapearOrcamento(o, mapaLojas = null) {
   };
 }
 
-module.exports = async function handler(req, res) {
-  if (!DB.verificarPinPainel(req)) {
-    return res.status(401).json({ erro: 'PIN do painel inválido ou ausente.' });
+function montarConversas(msgRows, sessoesRows, orcRows) {
+  const mapaSessoes = new Map((sessoesRows || []).map((s) => [s.telefone, s]));
+  const mapaOrc = new Map();
+  for (const o of (orcRows || [])) {
+    if (o.telefone_cliente && !mapaOrc.has(o.telefone_cliente)) {
+      mapaOrc.set(o.telefone_cliente, o);
+    }
   }
+
+  const mapaConv = new Map();
+  for (const m of (msgRows || [])) {
+    const tel = m.telefone || 'sem-numero';
+    const atual = mapaConv.get(tel);
+    if (!atual) {
+      const s = mapaSessoes.get(tel);
+      const orc = mapaOrc.get(tel);
+      mapaConv.set(tel, {
+        telefone: tel,
+        nomeCliente: s?.nome_cliente || orc?.cliente || `Cliente ${tel.slice(-4)}`,
+        ultimaMensagem: String(m.texto || '').replace(/\s+/g, ' ').slice(0, 90),
+        ultimaHora: formatarHoraBR(m.created_at),
+        ultimaDataIso: m.created_at,
+        comAtendente: Boolean(s?.com_atendente),
+        totalMensagens: 1,
+        ultimoOrcNumero: orc?.numero || null,
+        ultimoOrcTotal: orc ? Number(orc.total || 0) : 0,
+        statusOrcamento: orc?.status || null
+      });
+    } else {
+      atual.totalMensagens += 1;
+      atual.ultimaMensagem = String(m.texto || '').replace(/\s+/g, ' ').slice(0, 90);
+      atual.ultimaHora = formatarHoraBR(m.created_at);
+      atual.ultimaDataIso = m.created_at;
+    }
+  }
+
+  return Array.from(mapaConv.values()).sort((a, b) => {
+    const da = new Date(a.ultimaDataIso || 0).getTime();
+    const db = new Date(b.ultimaDataIso || 0).getTime();
+    return db - da;
+  });
+}
+
+function mapearDemanda(demandaRows, orcRows) {
+  const lista = (demandaRows || []).map((d) => ({
+    id: d.id,
+    item: d.item_solicitado,
+    sku: d.sku_relacionado || null,
+    motivo: d.motivo || 'sem_estoque',
+    cliente: d.cliente || 'Cliente WhatsApp',
+    telefone: d.telefone || null,
+    createdAt: d.created_at
+  }));
+
+  // Complementa com sem_preco de orçamentos existentes caso a tabela ainda não tenha muitos registros
+  for (const o of (orcRows || [])) {
+    if (!Array.isArray(o.sem_preco)) continue;
+    for (const sp of o.sem_preco) {
+      const txt = String(sp || '').trim();
+      if (!txt) continue;
+      lista.push({
+        id: `orc-${o.numero}-${txt.slice(0, 12)}`,
+        item: txt.replace(/\s*\(sem estoque[^)]*\)/i, '').trim(),
+        sku: null,
+        motivo: /sem estoque/i.test(txt) ? 'sem_estoque' : 'sem_preco',
+        cliente: o.cliente || 'Cliente WhatsApp',
+        telefone: o.telefone_cliente || null,
+        createdAt: o.created_at
+      });
+    }
+  }
+  return lista;
+}
+
+module.exports = async function handler(req, res) {
+  const auth = Auth.exigirAutenticacao(req);
+  if (!auth.ok) {
+    return res.status(401).json({ erro: 'Sessão expirada ou não autenticada.' });
+  }
+  const usuario = auth.usuario;
 
   try {
     const body = req.method === 'PATCH'
       ? (typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {}))
       : {};
 
-    const lojaParam = req.query?.loja_id || req.query?.loja || body.loja_id || null;
-    const isTodas = req.method === 'GET' && String(lojaParam || '').toLowerCase() === 'todas';
+    const lojaParamBruto = req.query?.loja_id || req.query?.loja || body.loja_id || null;
+    const escopo = Auth.resolverEscopoLoja(usuario, lojaParamBruto);
+    const lojaParam = escopo.lojaParam;
+    const isTodas = req.method === 'GET' && escopo.podeVerTodas && String(lojaParam || '').toLowerCase() === 'todas';
 
     const todasLojas = await DB.listarLojas().catch(() => []);
+    const lojasVisiveis = usuario.role === 'loja' && usuario.lojaId
+      ? todasLojas.filter((l) => l.id === usuario.lojaId || l.slug === usuario.lojaId)
+      : todasLojas;
     const mapaLojas = new Map(todasLojas.map((l) => [l.id, l]));
 
     if (isTodas) {
       const lojaRef = todasLojas[0] || await DB.obterLoja();
       if (!lojaRef) return res.status(503).json({ erro: 'Banco não inicializado.' });
-      const [orcRows, contadores, produtosRef] = await Promise.all([
+      const [orcRows, contadores, produtosRef, demandaRows] = await Promise.all([
         DB.listarOrcamentosTodasLojas(250),
         DB.obterContadoresMensais(null),
-        DB.listarProdutos(lojaRef.id, { incluirInativos: true })
+        DB.listarProdutos(lojaRef.id, { incluirInativos: true }),
+        DB.listarDemandaNaoAtendida(null, 120)
       ]);
       const limiteSoma = todasLojas.reduce((s, l) => s + Number(l.limite_orcamentos_mes || 300), 0) || 1300;
       return res.status(200).json({
         modo: 'supabase',
+        usuario,
         visaoTodas: true,
-        lojas: todasLojas.map(mapearLojaResumo),
+        lojas: lojasVisiveis.map(mapearLojaResumo),
         lojaAtiva: { id: 'todas', slug: 'todas', nome: `Todas as lojas (${todasLojas.length})`, plano: 'pro', limiteOrcamentosMes: limiteSoma },
-        contadoresMes: {
-          ...contadores,
-          limiteMes: limiteSoma,
-          plano: 'pro'
-        },
+        contadoresMes: { ...contadores, limiteMes: limiteSoma, plano: 'pro' },
         config: MotorServer.mapearLojaParaConfig(lojaRef),
         catalogo: MotorServer.mapearProdutosParaMotor(produtosRef),
         orcamentos: orcRows.map((o) => mapearOrcamento(o, mapaLojas)),
+        conversas: [],
         mensagens: [],
+        demandaNaoAtendida: mapearDemanda(demandaRows, orcRows),
         sessao: { telefoneAtivo: null, comAtendente: false, pendentes: null, ultimo: null }
       });
     }
@@ -124,22 +206,26 @@ module.exports = async function handler(req, res) {
     }
 
     if (req.method === 'GET') {
-      const [produtosRows, orcRows, msgRows, contadores] = await Promise.all([
+      const [produtosRows, orcRows, msgRows, sessoesRows, demandaRows, contadores] = await Promise.all([
         DB.listarProdutos(loja.id, { incluirInativos: true }),
         DB.listarOrcamentos(loja.id, 200),
-        DB.listarMensagensRecentes(loja.id, req.query?.telefone || null, 120),
+        DB.listarMensagensRecentes(loja.id, req.query?.telefone || null, 300),
+        DB.listarSessoesLoja(loja.id, 100),
+        DB.listarDemandaNaoAtendida(loja.id, 120),
         DB.obterContadoresMensais(loja.id)
       ]);
 
-      const ultimoTelefone = msgRows.length
-        ? msgRows[msgRows.length - 1].telefone
-        : (orcRows.find((o) => o.telefone_cliente)?.telefone_cliente || null);
-      const sessaoDb = ultimoTelefone ? await DB.obterSessao(loja.id, ultimoTelefone) : null;
+      const conversas = montarConversas(msgRows, sessoesRows, orcRows);
+      const ultimoTelefone = req.query?.telefone
+        || conversas[0]?.telefone
+        || (orcRows.find((o) => o.telefone_cliente)?.telefone_cliente || null);
+      const sessaoDb = ultimoTelefone ? (sessoesRows.find((s) => s.telefone === ultimoTelefone) || await DB.obterSessao(loja.id, ultimoTelefone)) : null;
 
       return res.status(200).json({
         modo: 'supabase',
+        usuario,
         visaoTodas: false,
-        lojas: (todasLojas.length ? todasLojas : [loja]).map(mapearLojaResumo),
+        lojas: (lojasVisiveis.length ? lojasVisiveis : [loja]).map(mapearLojaResumo),
         lojaAtiva: mapearLojaResumo(loja),
         contadoresMes: {
           ...contadores,
@@ -149,14 +235,17 @@ module.exports = async function handler(req, res) {
         config: MotorServer.mapearLojaParaConfig(loja),
         catalogo: MotorServer.mapearProdutosParaMotor(produtosRows),
         orcamentos: orcRows.map((o) => mapearOrcamento(o, mapaLojas)),
+        conversas,
         mensagens: msgRows.map((m) => ({
           id: m.id,
           telefone: m.telefone,
           autor: m.autor,
           tipo: m.tipo,
           texto: m.texto,
+          createdAt: m.created_at,
           hora: formatarHoraBR(m.created_at)
         })),
+        demandaNaoAtendida: mapearDemanda(demandaRows, orcRows),
         sessao: {
           telefoneAtivo: ultimoTelefone,
           comAtendente: Boolean(sessaoDb?.com_atendente),
@@ -180,9 +269,25 @@ module.exports = async function handler(req, res) {
         return res.status(200).json({ ok: true, produto: atualizado });
       }
 
-      if (body.acao === 'novoProduto') {
+      if (body.acao === 'novoProduto' || body.acao === 'editarProduto') {
         const criado = await DB.criarProduto(loja.id, body.produto || {});
         return res.status(200).json({ ok: true, produto: criado });
+      }
+
+      if (body.acao === 'importarCsv') {
+        const lista = Array.isArray(body.produtos) ? body.produtos.slice(0, 500) : [];
+        if (!lista.length) return res.status(400).json({ erro: 'Nenhum produto válido encontrado no CSV.' });
+        let importados = 0;
+        const erros = [];
+        for (const item of lista) {
+          try {
+            await DB.criarProduto(loja.id, item);
+            importados++;
+          } catch (e) {
+            erros.push({ id: item.id || item.nome, erro: e.message });
+          }
+        }
+        return res.status(200).json({ ok: true, importados, erros });
       }
 
       if (body.acao === 'config') {

@@ -44,7 +44,7 @@
       <!-- Brand Logo -->
       <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white flex items-center justify-center font-extrabold text-sm shadow-lg shadow-blue-900/40">FF</div>
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white flex items-center justify-center font-extrabold text-sm shadow-lg shadow-blue-900/40">OM</div>
           <div>
             <p class="text-[15px] font-extrabold text-white tracking-tight leading-none">OrçaMetal</p>
             <p class="text-[11px] text-slate-400 font-medium mt-1">Central Comercial</p>
@@ -55,8 +55,8 @@
         </button>
       </div>
 
-      <!-- Seletor Multi-Loja no topo da sidebar (loja_id) -->
-      <div class="px-3.5 pt-3.5 pb-2">
+      <!-- Seletor Multi-Loja no topo da sidebar (oculto para perfil 'loja') -->
+      <div id="sidebar-store-wrap" class="px-3.5 pt-3.5 pb-2">
         <label for="sidebar-store-selector" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">Loja ativa</label>
         <div class="relative">
           <select id="sidebar-store-selector" onchange="changeStore(this.value)" class="w-full appearance-none bg-slate-800/90 hover:bg-slate-800 border border-slate-700 rounded-xl pl-3 pr-8 py-2 text-xs font-bold text-white outline-none cursor-pointer transition-colors" aria-label="Selecionar loja">
@@ -94,20 +94,6 @@
           <span class="flex items-center gap-3">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
             Catálogo
-          </span>
-        </button>
-
-        <button onclick="navigate('precificador')" data-nav="precificador" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all">
-          <span class="flex items-center gap-3">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-            Precificador ROI
-          </span>
-        </button>
-
-        <button onclick="navigate('sites')" data-nav="sites" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all">
-          <span class="flex items-center gap-3">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/></svg>
-            Modelos One-Page
           </span>
         </button>
 
@@ -153,6 +139,16 @@
           <span class="text-xs font-bold text-white">Agente ativo</span>
         </div>
         <p id="sidebar-sync-label" class="text-[10px] text-slate-400 mt-1">Evolution API · WhatsApp</p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 px-1 pt-1">
+        <div class="min-w-0">
+          <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">Painel Web</p>
+          <p id="sidebar-user-email" class="text-[10px] text-slate-400 truncate">Não autenticado</p>
+        </div>
+        <button type="button" onclick="AppCore.fazerLogout()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition-colors">
+          Sair
+        </button>
       </div>
     </div>
   </aside>
@@ -206,7 +202,12 @@
               Acompanhe orçamentos, atendimentos e oportunidades · <span id="active-store-label" class="font-semibold text-slate-700">Ferro e Aço JC</span>
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex bg-slate-200/70 p-1 rounded-xl gap-0.5" role="group" aria-label="Período da visão geral">
+              <button type="button" onclick="setDashPeriod('hoje')" data-dash="hoje" class="dash-period-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">Hoje</button>
+              <button type="button" onclick="setDashPeriod('7')" data-dash="7" class="dash-period-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">7 dias</button>
+              <button type="button" onclick="setDashPeriod('30')" data-dash="30" class="dash-period-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#0F172A] text-white">30 dias</button>
+            </div>
             <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5">
               <span class="text-xs font-semibold text-slate-500">Entrega:</span>
               <input id="top-entrega-input" type="text" onchange="salvarEntregaRapida(this.value)" class="w-20 text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-center outline-none focus:border-blue-500" />
@@ -298,52 +299,90 @@
             <div id="top-products-list" class="space-y-4"></div>
           </div>
         </div>
+
+        <!-- Canais de Entrada + Categorias por Faturamento + Pedidos não atendidos / Sem estoque -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900">Canais de entrada</h2>
+              <span class="text-[11px] font-bold text-slate-400 uppercase">WhatsApp</span>
+            </div>
+            <div id="channels-breakdown" class="space-y-3"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900">Categorias mais orçadas</h2>
+              <span class="text-[11px] font-bold text-slate-400 uppercase">Por valor</span>
+            </div>
+            <div id="categories-revenue-list" class="space-y-3.5"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900">Sem estoque / Não achados</h2>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">Radar</span>
+            </div>
+            <p class="text-xs text-slate-500 -mt-2">Itens procurados pelos clientes que a loja não tinha no momento.</p>
+            <div id="unmet-demand-list" class="space-y-2.5"></div>
+          </div>
+        </div>
       </section>
 
-      <!-- ==================== VIEW 2: CONVERSAS & TESTE ==================== -->
-      <section id="view-conversas" class="view-panel hidden space-y-5">
+      <!-- ==================== VIEW 2: CONVERSAS (ESTILO WHATSAPP WEB) ==================== -->
+      <section id="view-conversas" class="view-panel hidden space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Conversas &amp; Teste</h1>
-            <p class="text-sm text-slate-500 mt-1">Acompanhe o WhatsApp ao vivo ou simule pedidos usando o motor determinístico real.</p>
+            <h1 class="text-2xl font-extrabold text-slate-900">Conversas</h1>
+            <p class="text-sm text-slate-500 mt-1">Selecione qualquer cliente à esquerda para ler o histórico completo ou assumir o atendimento.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="toggleAssumirIA()" id="btn-assumir-ia" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800">Assumir conversa</button>
-            <button onclick="AppCore.reiniciarConversa(); showToast('Nova conversa iniciada.')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Novo orçamento</button>
+            <button onclick="AppCore.reiniciarConversa(); showToast('Nova conversa de teste iniciada.')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Novo orçamento (teste)</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col" style="min-height:520px;max-height:74vh">
-            <div class="px-5 py-3 bg-[#0F172A] text-white flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full bg-[#16A34A] text-xs font-extrabold flex items-center justify-center">WA</div>
-                <div>
-                  <p id="chat-header-title" class="text-sm font-bold leading-none">Ferro e Aço JC</p>
-                  <p id="chat-header-status" class="text-[11px] text-emerald-400 mt-1">Agente respondendo com typing natural</p>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch" style="min-height:580px">
+          <!-- Coluna 1: Lista de conversas (WhatsApp Web) -->
+          <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden" style="max-height:76vh">
+            <div class="p-3 border-b border-slate-100">
+              <input id="conv-search" type="text" oninput="renderConversationList()" placeholder="Buscar cliente ou número..." class="w-full px-3 py-2 rounded-xl bg-slate-100 text-xs outline-none focus:bg-white focus:border focus:border-slate-300" />
+            </div>
+            <div id="conversation-list" class="flex-1 overflow-y-auto divide-y divide-slate-100"></div>
+          </div>
+
+          <!-- Coluna 2: Janela de chat do contato selecionado -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col" style="min-height:520px;max-height:76vh">
+            <div class="px-5 py-3 bg-[#0F172A] text-white flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div id="chat-header-avatar" class="w-9 h-9 rounded-full bg-[#16A34A] text-xs font-extrabold flex items-center justify-center shrink-0">WA</div>
+                <div class="min-w-0">
+                  <p id="chat-header-title" class="text-sm font-bold leading-none truncate">Selecione uma conversa</p>
+                  <p id="chat-header-status" class="text-[11px] text-emerald-400 mt-1 truncate">Agente atendendo automaticamente</p>
                 </div>
               </div>
-              <span id="chat-modo-pill" class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Simulador</span>
+              <span id="chat-modo-pill" class="shrink-0 text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Simulador</span>
             </div>
 
             <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-[#F1F5F9]"></div>
 
-            <div class="px-4 pt-3 pb-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5" id="chat-quick-scenarios"></div>
+            <div class="px-3.5 pt-2.5 pb-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5" id="chat-quick-scenarios"></div>
 
-            <form onsubmit="enviarChat(event)" class="p-3.5 bg-white border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+            <form onsubmit="enviarChat(event)" class="p-3 bg-white border-t border-slate-100 flex flex-col sm:flex-row gap-2">
               <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
-                <button type="button" onclick="setChatAutor('cliente')" id="autor-cliente" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F172A] text-white">Cliente (teste)</button>
-                <button type="button" onclick="setChatAutor('atendente')" id="autor-atendente" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">Atendente</button>
+                <button type="button" onclick="setChatAutor('atendente')" id="autor-atendente" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F172A] text-white">Atendente</button>
+                <button type="button" onclick="setChatAutor('cliente')" id="autor-cliente" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">Simular cliente</button>
               </div>
               <div class="flex-1 flex gap-2">
-                <input id="chat-input" type="text" placeholder="Ex.: 14 colunas 9x14 de 3,20 m" class="flex-1 px-4 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-blue-500" />
+                <input id="chat-input" type="text" placeholder="Digite sua mensagem..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-blue-500" />
                 <button type="submit" class="px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-bold transition-colors">Enviar</button>
               </div>
             </form>
           </div>
 
-          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-            <h2 class="text-base font-extrabold text-slate-900">Raio-X do cálculo</h2>
+          <!-- Coluna 3: Resumo do cliente & último orçamento -->
+          <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 overflow-y-auto" style="max-height:76vh">
+            <h2 class="text-base font-extrabold text-slate-900">Resumo do contato</h2>
             <div id="chat-raiox" class="text-sm text-slate-600 space-y-3"></div>
           </div>
         </div>
@@ -381,9 +420,18 @@
             <h1 class="text-2xl font-extrabold text-slate-900">Catálogo de Produtos</h1>
             <p class="text-sm text-slate-500 mt-1">Edite preços em tempo real — o sistema usa estes valores imediatamente (nunca inventa preço).</p>
           </div>
-          <button onclick="openNewProductModal()" class="inline-flex items-center justify-center bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm px-4 py-2.5 rounded-xl transition-colors">
-            + Novo produto
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="baixarModeloCsv()" class="inline-flex items-center justify-center border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs px-3.5 py-2.5 rounded-xl transition-colors">
+              Baixar modelo CSV
+            </button>
+            <button type="button" onclick="document.getElementById('csv-file-input').click()" class="inline-flex items-center justify-center border border-[#0F172A] bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition-colors">
+              Importar CSV
+            </button>
+            <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden" onchange="lerArquivoCsv(event)" />
+            <button type="button" onclick="openNewProductModal()" class="inline-flex items-center justify-center bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-colors">
+              + Novo produto
+            </button>
+          </div>
         </div>
 
         <div id="catalog-quality-card" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"></div>
@@ -410,7 +458,9 @@
                   <th class="py-3.5 px-4 font-bold">Produto</th>
                   <th class="py-3.5 px-4 font-bold">Categoria</th>
                   <th class="py-3.5 px-4 font-bold">Preço</th>
-                  <th class="py-3.5 px-5 font-bold text-right">Disponibilidade</th>
+                  <th class="py-3.5 px-3 font-bold">Nível</th>
+                  <th class="py-3.5 px-3 font-bold text-right">Estoque</th>
+                  <th class="py-3.5 px-5 font-bold text-right">Ação</th>
                 </tr>
               </thead>
               <tbody id="catalog-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -419,50 +469,17 @@
         </div>
       </section>
 
-      <!-- ==================== VIEW 5: PRECIFICADOR ROI ==================== -->
-      <section id="view-precificador" class="view-panel hidden space-y-4">
-        <div class="flex justify-end">
-          <a href="precificador.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:underline">
-            Abrir em tela cheia para reunião →
-          </a>
-        </div>
-        <div id="precificador-panel-root"></div>
-      </section>
-
-      <!-- ==================== VIEW 6: MODELOS ONE-PAGE ==================== -->
-      <section id="view-sites" class="view-panel hidden space-y-5">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">5 Modelos One-Page</h1>
-            <p class="text-sm text-slate-500 mt-1">Parametrizados por JSON de loja (`sites/lojas.json`), prontos para Vercel / Cloudflare Pages.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="sites-loja-select" onchange="atualizarPreviewSite()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
-              <option value="ferro-aco-jc">JC Ferro e Aço</option>
-              <option value="faguifer">Faguifer Ferros e Telas</option>
-            </select>
-            <div class="inline-flex bg-slate-200 p-1 rounded-xl">
-              <button type="button" onclick="setSiteViewport('desktop')" id="vp-desktop" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#0F172A] text-white">Desktop</button>
-              <button type="button" onclick="setSiteViewport('mobile')" id="vp-mobile" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-700">iPhone 14</button>
-            </div>
-            <a id="sites-open-link" href="sites/index.html?loja=ferro-aco-jc&modelo=industrial-classico" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold">Abrir em nova aba</a>
-          </div>
-        </div>
-
-        <div id="sites-modelo-buttons" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
-
-        <div class="bg-slate-200/60 rounded-2xl p-2 sm:p-4 flex justify-center">
-          <iframe id="sites-preview-frame" src="sites/index.html?loja=ferro-aco-jc&modelo=industrial-classico&embed=1" class="w-full h-[640px] bg-white rounded-xl shadow-md transition-all" title="Preview do modelo One-Page"></iframe>
-        </div>
-      </section>
-
-      <!-- ==================== VIEW 7: PERFORMANCE & RESUMO SEMANAL ==================== -->
+      <!-- ==================== VIEW 5: PERFORMANCE & RESUMO SEMANAL ==================== -->
       <section id="view-performance" class="view-panel hidden space-y-6">
         <div>
           <h1 class="text-2xl font-extrabold text-slate-900">Performance &amp; Resumo Semanal</h1>
-          <p class="text-sm text-slate-500 mt-1">Tempo de resposta real e prévia do relatório enviado automaticamente toda segunda às 08h.</p>
+          <p class="text-sm text-slate-500 mt-1">Atendimentos fora do horário, horas economizadas e prévia do relatório enviado toda segunda às 08h.</p>
         </div>
-        <div id="perf-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        <div id="perf-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h2 class="text-base font-extrabold text-slate-900">Funil comercial do período</h2>
+          <div id="perf-funnel" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -619,65 +636,167 @@
         Assumir no WhatsApp
       </button>
       <div class="grid grid-cols-2 gap-2">
+        <button onclick="abrirConversaDoDrawer()" class="py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-xs font-bold text-white">Abrir conversa completa</button>
         <button onclick="imprimirPeloDrawer()" class="py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700">Imprimir / PDF</button>
-        <button onclick="closeDrawer()" class="py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/60">Fechar</button>
       </div>
+      <button onclick="closeDrawer()" class="w-full py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/60">Fechar</button>
     </div>
   </aside>
 
-  <!-- Modal: Novo Produto -->
-  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+  <!-- Modal: Criar / Editar Produto (3 Blocos: 70% / 90% / 100%) -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 my-6 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-slate-900">Novo Produto</h3>
-        <button onclick="closeNewProductModal()" class="text-slate-400 hover:text-slate-800">✕</button>
+        <h3 id="product-modal-title" class="text-lg font-extrabold text-slate-900">Novo Produto</h3>
+        <button onclick="closeNewProductModal()" class="text-slate-400 hover:text-slate-800 text-lg">✕</button>
       </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">ID / Código</label>
-          <input type="text" id="np-code" placeholder="EX: met-40x20" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+
+      <div class="space-y-4">
+        <!-- Bloco A: Base 70% -->
+        <div class="space-y-3 pb-4 border-b border-slate-100">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Bloco A — Base obrigatória (70%)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ID / SKU</label>
+              <input type="text" id="np-code" placeholder="ff-081" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nome do produto *</label>
+              <input type="text" id="np-name" placeholder="Ex.: Metalon 60x40 #18" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria comercial</label>
+              <input type="text" id="np-categoria" placeholder="Ex.: Metalon e Tubos" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Especificação técnica</label>
+              <input type="text" id="np-especificacao" placeholder="Ex.: Chapa #18 (1,2mm) · Barra 6m" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo interno</label>
+              <select id="np-cat" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="diverso">Diverso</option>
+                <option value="coluna">Coluna</option>
+                <option value="baldrame">Baldrame</option>
+                <option value="sapata">Sapata</option>
+                <option value="barra">Vergalhão</option>
+                <option value="arame">Arame</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Unidade</label>
+              <select id="np-un" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="un">un</option>
+                <option value="barra">barra</option>
+                <option value="chapa">chapa</option>
+                <option value="m">m</option>
+                <option value="kg">kg</option>
+                <option value="pacote">pacote</option>
+                <option value="rolo">rolo</option>
+                <option value="painel">painel</option>
+                <option value="par">par</option>
+                <option value="conjunto">conjunto</option>
+                <option value="servico">serviço</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Preço (R$)</label>
+              <input type="number" id="np-price" step="0.10" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Nome do produto</label>
-          <input type="text" id="np-name" placeholder="Ex.: Metalon 40×20 Chapa 18 (6m)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-        <div class="grid grid-cols-3 gap-2.5">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria</label>
-            <select id="np-cat" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-              <option value="diverso">Diverso</option>
-              <option value="coluna">Coluna</option>
-              <option value="baldrame">Baldrame</option>
-              <option value="sapata">Sapata</option>
-              <option value="barra">Vergalhão</option>
-              <option value="arame">Arame</option>
-            </select>
+
+        <!-- Bloco B: Consultivo 90% -->
+        <div class="space-y-3 pb-4 border-b border-slate-100">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Bloco B — Inteligência de balcão (90%)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Família comparável</label>
+              <input type="text" id="np-familia" placeholder="Ex.: Metalon" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Marca</label>
+              <input type="text" id="np-marca" placeholder="Ex.: Stam, Gerdau, Papaiz" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Unidade</label>
-            <select id="np-un" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
-              <option value="un">un</option>
-              <option value="barra">barra</option>
-              <option value="chapa">chapa</option>
-              <option value="m">m</option>
-              <option value="kg">kg</option>
-              <option value="pacote">pacote</option>
-              <option value="rolo">rolo</option>
-              <option value="painel">painel</option>
-              <option value="par">par</option>
-              <option value="conjunto">conjunto</option>
-              <option value="servico">serviço</option>
-            </select>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Sinônimos / gírias de obra</label>
+            <input type="text" id="np-sinonimos" placeholder="Ex.: tubo 60x40, arrebite, bico de papagaio" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Preço (R$)</label>
-            <input type="number" id="np-price" step="0.50" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Dica prática / aplicação</label>
+            <input type="text" id="np-dica" placeholder="Ex.: Mais grossa e firme — ideal para portão e estrutura" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+
+        <!-- Bloco C: Especialista 100% -->
+        <div class="space-y-3">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Bloco C — Conversão &amp; zero erro (100%)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Política em falta de estoque</label>
+              <select id="np-politica" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="sugerir_alternativa">Sugerir alternativa</option>
+                <option value="handoff_balcao">Encaminhar ao balcão</option>
+                <option value="informar_indisponivel">Informar indisponível</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">SKU alternativo (em falta)</label>
+              <input type="text" id="np-alternativa" placeholder="Ex.: ff-016" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">SKUs complementares (upsell)</label>
+              <input type="text" id="np-complementares" placeholder="Ex.: ff-018,ff-019" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Regras de venda</label>
+              <input type="text" id="np-regras" placeholder="Ex.: Somente pacote fechado 100 un." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
           </div>
         </div>
       </div>
-      <div class="flex justify-end gap-2 pt-2">
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
         <button onclick="closeNewProductModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
-        <button onclick="saveNewProduct()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#16A34A] hover:bg-[#15803D] text-white">Salvar</button>
+        <button onclick="saveNewProduct()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#16A34A] hover:bg-[#15803D] text-white">Salvar produto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Prévia de Importação CSV -->
+  <div id="csv-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Prévia da Importação CSV</h3>
+          <p id="csv-preview-sub" class="text-xs text-slate-500 mt-0.5">Confira os itens antes de salvar no Supabase.</p>
+        </div>
+        <button onclick="fecharCsvModal()" class="text-slate-400 hover:text-slate-800 text-lg">✕</button>
+      </div>
+      <div class="flex-1 overflow-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+              <th class="p-2.5">SKU</th>
+              <th class="p-2.5">Produto</th>
+              <th class="p-2.5">Categoria</th>
+              <th class="p-2.5">Unidade</th>
+              <th class="p-2.5 text-right">Preço</th>
+            </tr>
+          </thead>
+          <tbody id="csv-preview-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="fecharCsvModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+        <button id="csv-confirm-btn" onclick="confirmarImportacaoCsv()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#16A34A] hover:bg-[#15803D] text-white">Importar agora</button>
       </div>
     </div>
   </div>
@@ -685,22 +804,21 @@
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] hidden bg-[#0F172A] text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-xl shadow-xl border border-slate-700"></div>
 
-  <!-- Scripts do motor real + Precificador + Templates -->
+  <!-- Scripts do motor real -->
   <script src="catalogo.js"></script>
   <script src="motor.js"></script>
   <script src="bot.js"></script>
   <script src="app-core.js"></script>
-  <script src="precificador.js"></script>
-  <script src="sites/templates.js"></script>
 
   <script>
     let currentStatusFilter = 'Todos';
     let currentChartPeriod = '7d';
+    let currentDashPeriod = '30';
     let searchQuery = '';
     let activeQuoteNum = null;
-    let chatAutor = 'cliente';
-    let activeSiteModelo = 'industrial-classico';
-    let precificadorMontado = false;
+    let chatAutor = 'atendente';
+    let editingProductId = null;
+    let csvBuffer = [];
 
     const STATUS_FILTERS = ['Todos', 'Aguardando aprovação', 'Com atendente', 'Enviado', 'Fechado', 'Perdido'];
 
@@ -733,9 +851,8 @@
 
     function navigate(viewId) {
       const labels = {
-        'visao-geral': 'Visão geral', 'conversas': 'Conversas & Teste', 'orcamentos': 'Orçamentos',
-        'catalogo': 'Catálogo', 'precificador': 'Precificador ROI', 'sites': 'Modelos One-Page',
-        'performance': 'Performance', 'configuracoes': 'Configurações'
+        'visao-geral': 'Visão geral', 'conversas': 'Conversas', 'orcamentos': 'Orçamentos',
+        'catalogo': 'Catálogo', 'performance': 'Performance', 'configuracoes': 'Configurações'
       };
       document.querySelectorAll('.view-panel').forEach((p) => p.classList.add('hidden'));
       document.getElementById(`view-${viewId}`)?.classList.remove('hidden');
@@ -750,13 +867,19 @@
       if (window.innerWidth < 1024 && !document.getElementById('sidebar').classList.contains('-translate-x-full')) {
         toggleMobileSidebar();
       }
-      if (viewId === 'precificador' && !precificadorMontado) {
-        PrecificadorROI.montar(document.getElementById('precificador-panel-root'), { onToast: showToast });
-        precificadorMontado = true;
-      }
-      if (viewId === 'sites') renderSiteButtons();
       if (viewId === 'configuracoes') preencherConfigForm();
       if (viewId === 'performance') renderPerformance();
+      if (viewId === 'conversas') renderChat();
+    }
+
+    function setDashPeriod(p) {
+      currentDashPeriod = p;
+      document.querySelectorAll('.dash-period-btn').forEach((b) => {
+        b.className = b.dataset.dash === p
+          ? 'dash-period-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#0F172A] text-white'
+          : 'dash-period-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900';
+      });
+      renderAll();
     }
 
     function changeStore(lojaId) {
@@ -781,12 +904,21 @@
       const m = AppCore.calcularMetricas();
       const cont = AppCore.getContadoresMes();
 
+      // Usuário logado & visibilidade seletor multi-loja
+      const usr = AppCore.getUsuario();
+      const wrapStore = document.getElementById('sidebar-store-wrap');
+      if (usr) {
+        document.getElementById('sidebar-user-name').textContent = usr.nome || usr.email;
+        document.getElementById('sidebar-user-email').textContent = usr.email || '';
+        if (wrapStore) wrapStore.classList.toggle('hidden', usr.role === 'loja');
+      }
+
       // Seletor multi-loja sidebar
       const sel = document.getElementById('sidebar-store-selector');
       if (sel) {
         const lojas = AppCore.getLojas();
         const opts = lojas.map((l) => `<option value="${AppCore.escapeHtml(l.id)}">${AppCore.escapeHtml(l.nome)}</option>`).join('')
-          + `<option value="todas">Todas as lojas (${lojas.length})</option>`;
+          + (usr?.role === 'loja' ? '' : `<option value="todas">Todas as lojas (${lojas.length})</option>`);
         if (sel.innerHTML !== opts) sel.innerHTML = opts;
         sel.value = est.lojaAtivaId;
       }
@@ -822,12 +954,14 @@
       document.getElementById('q-enviados').textContent = m.enviados;
       document.getElementById('q-fechados').textContent = m.fechadosQtd;
 
-      // 4 KPIs com sparkline
+      // 4 KPIs filtrados por período
+      const mp = AppCore.calcularMetricasPeriodo(currentDashPeriod);
+      const labelPeriodo = currentDashPeriod === 'hoje' ? 'Hoje' : `${currentDashPeriod} dias`;
       const kpis = [
-        { label: 'Orçamentos (mês)', value: `${cont.orcamentosMes || m.totalOrcs}`, sub: `Cota: ${limite.toLocaleString('pt-BR')}`, bars: [35, 50, 42, 68, 60, 86], barCls: 'bg-blue-200' },
-        { label: 'Valor cotado', value: AppCore.brl(m.volumeCotado), sub: `${m.totalOrcs} registros`, bars: [30, 48, 62, 54, 78, 92], barCls: 'bg-emerald-200' },
+        { label: `Orçamentos (${labelPeriodo})`, value: `${mp.total}`, sub: `Mês: ${cont.orcamentosMes || m.totalOrcs} / ${limite.toLocaleString('pt-BR')}`, bars: [35, 50, 42, 68, 60, 86], barCls: 'bg-blue-200' },
+        { label: 'Valor cotado', value: AppCore.brl(mp.valorTotal), sub: `${mp.fechados} fechado(s) · conv. ${mp.conversao}%`, bars: [30, 48, 62, 54, 78, 92], barCls: 'bg-emerald-200' },
         { label: 'Fila ativa', value: `${m.pendentes}`, sub: `${m.aguardando} aprov. · ${m.comAtendente} handoff`, bars: [70, 62, 75, 50, 45, 38], barCls: 'bg-amber-200' },
-        { label: 'Resposta média', value: AppCore.formatarTempo(m.tempoMedioBot), sub: `Manual: ~${AppCore.formatarTempo(m.tempoMedioManual)}`, bars: [44, 52, 58, 66, 74, 82], barCls: 'bg-slate-300' }
+        { label: 'Tempo economizado', value: `${mp.horasEconomizadas}h`, sub: `Resp. média: ${AppCore.formatarTempo(mp.tempoMedio)}`, bars: [44, 52, 58, 66, 74, 82], barCls: 'bg-slate-300' }
       ];
       document.getElementById('kpi-grid').innerHTML = kpis.map((k) => `
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center justify-between gap-3">
@@ -846,8 +980,11 @@
       renderAllQuotes();
       renderChart();
       renderTopProducts();
+      renderChannelsAndCategories();
+      renderUnmetDemand();
       renderChat();
       renderCatalog();
+      if (!document.getElementById('view-performance').classList.contains('hidden')) renderPerformance();
     }
 
     function renderStatusChips() {
@@ -964,6 +1101,71 @@
         </div>`).join('');
     }
 
+    function renderChannelsAndCategories() {
+      const ch = AppCore.calcularCanaisEntrada(currentDashPeriod);
+      const boxCh = document.getElementById('channels-breakdown');
+      if (boxCh) {
+        const rows = [
+          { label: 'Foto de lista', pct: ch.pctImage, qtd: ch.image, bar: 'bg-[#16A34A]' },
+          { label: 'Áudio WhatsApp', pct: ch.pctAudio, qtd: ch.audio, bar: 'bg-blue-600' },
+          { label: 'Texto direto', pct: ch.pctText, qtd: ch.text, bar: 'bg-slate-700' }
+        ];
+        boxCh.innerHTML = ch.total
+          ? rows.map((r) => `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-700">${r.label}</span>
+                <span class="font-bold text-slate-900 tabular-nums">${r.pct}% <span class="text-slate-400 font-medium">(${r.qtd})</span></span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${r.bar} rounded-full" style="width:${Math.max(r.pct ? 6 : 0, r.pct)}%"></div>
+              </div>
+            </div>`).join('')
+          : '<p class="text-xs text-slate-400">Aguardando primeiras mensagens de clientes.</p>';
+      }
+
+      const cats = AppCore.calcularCategoriasFaturamento(currentDashPeriod, 5);
+      const boxCat = document.getElementById('categories-revenue-list');
+      if (boxCat) {
+        boxCat.innerHTML = cats.length
+          ? cats.map((c, idx) => `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs gap-2">
+                <span class="font-semibold text-slate-800 truncate">${AppCore.escapeHtml(c.categoria)}</span>
+                <span class="font-bold text-slate-900 tabular-nums shrink-0">${AppCore.brl(c.faturamento)}</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${idx === 0 ? 'bg-[#16A34A]' : idx === 1 ? 'bg-blue-600' : 'bg-slate-500'} rounded-full" style="width:${c.pctBarra}%"></div>
+              </div>
+            </div>`).join('')
+          : '<p class="text-xs text-slate-400">Sem orçamentos detalhados no período.</p>';
+      }
+    }
+
+    function renderUnmetDemand() {
+      const box = document.getElementById('unmet-demand-list');
+      if (!box) return;
+      const lista = AppCore.calcularDemandaNaoAtendida(6);
+      if (!lista.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum item em falta registrado recentemente.</p>';
+        return;
+      }
+      box.innerHTML = lista.map((d) => {
+        const badge = d.motivo === 'fora_catalogo'
+          ? 'bg-blue-50 text-blue-700'
+          : 'bg-amber-50 text-amber-800';
+        const lbl = d.motivo === 'fora_catalogo' ? 'Fora do catálogo' : 'Sem estoque';
+        return `
+          <div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-0 text-xs">
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-900 truncate">${AppCore.escapeHtml(d.item)}</p>
+              <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${badge}">${lbl}</span>
+            </div>
+            <span class="shrink-0 font-extrabold text-slate-800 tabular-nums">${d.qtd}×</span>
+          </div>`;
+      }).join('');
+    }
+
     // Drawer
     function openDrawer(numero) {
       const orc = AppCore.getEstado().orcamentos.find((o) => o.numero === Number(numero));
@@ -1043,53 +1245,114 @@
       navigate('conversas');
     }
 
+    function abrirConversaDoDrawer() {
+      const orc = AppCore.getEstado().orcamentos.find((o) => o.numero === activeQuoteNum);
+      if (orc && orc.telefone) AppCore.selecionarConversa(orc.telefone);
+      closeDrawer();
+      navigate('conversas');
+    }
+
     function imprimirPeloDrawer() {
       const orc = AppCore.getEstado().orcamentos.find((o) => o.numero === activeQuoteNum);
       if (orc) AppCore.abrirImpressaoOrcamento(orc);
     }
 
-    // Conversas & Chat
+    // Conversas (estilo WhatsApp Web multi-conversa)
+    function renderConversationList() {
+      const box = document.getElementById('conversation-list');
+      if (!box) return;
+      const q = (document.getElementById('conv-search')?.value || '').toLowerCase();
+      const convs = AppCore.getConversas();
+      const telAtivo = AppCore.getTelefoneSelecionado();
+
+      const filtradas = convs.filter((c) => !q || String(c.nomeCliente || '').toLowerCase().includes(q) || String(c.telefone || '').includes(q));
+      if (!filtradas.length) {
+        box.innerHTML = `<div class="p-5 text-center text-xs text-slate-400">${convs.length ? 'Nenhuma conversa encontrada.' : 'Envie uma mensagem no WhatsApp ou use o simulador ao lado.'}</div>`;
+        return;
+      }
+
+      box.innerHTML = filtradas.map((c) => {
+        const ativa = c.telefone === telAtivo;
+        const iniciais = String(c.nomeCliente || 'C').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+        return `
+          <button type="button" onclick="AppCore.selecionarConversa('${AppCore.escapeHtml(c.telefone)}')" class="w-full text-left px-3.5 py-3 flex items-start gap-3 transition-colors ${ativa ? 'bg-blue-50/90 border-l-4 border-l-blue-600' : 'hover:bg-slate-50'}">
+            <div class="w-9 h-9 rounded-full ${c.comAtendente ? 'bg-amber-500 text-slate-950' : 'bg-[#0F172A] text-white'} text-xs font-extrabold flex items-center justify-center shrink-0">${AppCore.escapeHtml(iniciais)}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-slate-900 truncate">${AppCore.escapeHtml(c.nomeCliente)}</p>
+                <span class="text-[10px] text-slate-400 shrink-0">${AppCore.escapeHtml(c.ultimaHora || '')}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5">${AppCore.escapeHtml(c.ultimaMensagem || '')}</p>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${c.comAtendente ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-[#16A34A]'}">${c.comAtendente ? 'Atendente' : 'Agente'}</span>
+                ${c.ultimoOrcNumero ? `<span class="text-[10px] font-semibold text-slate-400">#${c.ultimoOrcNumero}</span>` : ''}
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
     function renderChat() {
       const est = AppCore.getEstado();
-      document.getElementById('chat-header-title').textContent = est.config.loja;
-      document.getElementById('chat-header-status').textContent = est.sessao.comAtendente ? 'Atendente humano assumiu (agente pausado)' : 'Agente respondendo com typing natural';
+      renderConversationList();
+
+      const telAtivo = AppCore.getTelefoneSelecionado();
+      const convAtiva = (AppCore.getConversas() || []).find((c) => c.telefone === telAtivo);
+      const nomeHeader = convAtiva?.nomeCliente || est.config.loja;
+      const comAtendente = convAtiva ? Boolean(convAtiva.comAtendente) : Boolean(est.sessao.comAtendente);
+
+      document.getElementById('chat-header-avatar').textContent = String(nomeHeader).slice(0, 2).toUpperCase();
+      document.getElementById('chat-header-title').textContent = convAtiva ? `${nomeHeader} · ${telAtivo}` : est.config.loja;
+      document.getElementById('chat-header-status').textContent = comAtendente ? 'Atendente humano assumiu (agente pausado)' : 'Agente atendendo automaticamente';
       document.getElementById('chat-modo-pill').textContent = AppCore.isModoRemoto() ? 'WhatsApp real' : 'Simulador';
-      document.getElementById('btn-assumir-ia').textContent = est.sessao.comAtendente ? 'Devolver para o agente' : 'Assumir conversa';
+      document.getElementById('btn-assumir-ia').textContent = comAtendente ? 'Devolver para o agente' : 'Assumir conversa';
+
+      // Filtra mensagens SOMENTE da conversa selecionada (quando houver múltiplas)
+      const todasMsgs = est.mensagens || [];
+      const msgs = telAtivo && todasMsgs.some((m) => m.telefone)
+        ? todasMsgs.filter((m) => m.telefone === telAtivo)
+        : todasMsgs;
 
       const box = document.getElementById('chat-messages');
-      box.innerHTML = (est.mensagens || []).map((m) => {
-        if (m.autor === 'sistema') {
-          return `<div class="text-center"><span class="inline-block px-3 py-1 rounded-full bg-slate-200 text-slate-600 text-[11px] font-semibold">${AppCore.escapeHtml(m.texto)}</span></div>`;
-        }
-        const isCliente = m.autor === 'cliente';
-        return `
-          <div class="flex ${isCliente ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${isCliente ? 'bg-[#DCFCE7] text-emerald-950 rounded-tr-sm' : 'bg-white text-slate-900 border border-slate-200 rounded-tl-sm'}">
-              <div>${AppCore.formatarWhatsApp(m.texto)}</div>
-              <div class="text-[10px] opacity-60 text-right mt-1">${AppCore.escapeHtml(m.hora || '')}</div>
-            </div>
-          </div>`;
-      }).join('');
+      box.innerHTML = msgs.length
+        ? msgs.map((m) => {
+          if (m.autor === 'sistema') {
+            return `<div class="text-center"><span class="inline-block px-3 py-1 rounded-full bg-slate-200 text-slate-600 text-[11px] font-semibold">${AppCore.escapeHtml(m.texto)}</span></div>`;
+          }
+          const isCliente = m.autor === 'cliente';
+          return `
+            <div class="flex ${isCliente ? 'justify-start' : 'justify-end'}">
+              <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${isCliente ? 'bg-white text-slate-900 border border-slate-200 rounded-tl-sm' : 'bg-[#DCFCE7] text-emerald-950 rounded-tr-sm'}">
+                <div>${AppCore.formatarWhatsApp(m.texto)}</div>
+                <div class="text-[10px] opacity-60 text-right mt-1">${AppCore.escapeHtml(m.hora || '')}</div>
+              </div>
+            </div>`;
+        }).join('')
+        : '<div class="py-12 text-center text-xs text-slate-400">Nenhuma mensagem nesta conversa ainda.</div>';
       box.scrollTop = box.scrollHeight;
 
       document.getElementById('chat-quick-scenarios').innerHTML = AppCore.CENARIOS_RAPIDOS.map((c) => `
         <button type="button" onclick="dispararCenario(${AppCore.escapeHtml(JSON.stringify(c.texto))})" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700">${AppCore.escapeHtml(c.label)}</button>
       `).join('');
 
-      const ultimo = est.orcamentos[0];
+      const orcContato = telAtivo
+        ? (est.orcamentos || []).find((o) => o.telefone === telAtivo)
+        : est.orcamentos[0];
       document.getElementById('chat-raiox').innerHTML = `
         <div class="p-3.5 rounded-xl bg-slate-50 space-y-1 text-xs">
-          <p><strong>Estribo padrão:</strong> c/${est.config.espPadrao} cm (4F 10mm)</p>
+          <p><strong>Telefone:</strong> ${AppCore.escapeHtml(telAtivo || 'Simulador')}</p>
+          <p><strong>Status:</strong> ${comAtendente ? 'Com atendente' : 'Agente ativo'}</p>
           <p><strong>Desconto PIX:</strong> ${est.config.descontoVista}%</p>
           <p><strong>Próxima entrega:</strong> ${AppCore.escapeHtml(est.config.proximaEntrega)}</p>
         </div>
-        ${ultimo ? `
+        ${orcContato ? `
           <div class="pt-3 border-t border-slate-100 space-y-2">
-            <p class="text-xs font-bold text-slate-500">Último orçamento · #${ultimo.numero}</p>
-            <p class="text-xs text-slate-700">${AppCore.escapeHtml(ultimo.resumo)}</p>
-            <p class="text-lg font-extrabold text-slate-900 tabular-nums">${AppCore.brl(ultimo.total)}</p>
-            <button onclick="openDrawer(${ultimo.numero})" class="w-full py-2 rounded-lg bg-[#0F172A] text-white text-xs font-bold">Abrir detalhes</button>
-          </div>` : ''}`;
+            <p class="text-xs font-bold text-slate-500">Último orçamento · #${orcContato.numero}</p>
+            <p class="text-xs text-slate-700">${AppCore.escapeHtml(orcContato.resumo)}</p>
+            <p class="text-lg font-extrabold text-slate-900 tabular-nums">${AppCore.brl(orcContato.total)}</p>
+            <div>${statusBadgeHTML(orcContato.status)}</div>
+            <button onclick="openDrawer(${orcContato.numero})" class="w-full py-2 rounded-lg bg-[#0F172A] text-white text-xs font-bold">Ver detalhes do orçamento</button>
+          </div>` : '<p class="text-xs text-slate-400">Nenhum orçamento gerado para este contato ainda.</p>'}`;
     }
 
     function setChatAutor(a) {
@@ -1169,7 +1432,10 @@
         ].filter(Boolean).join(' ').toLowerCase();
         return (cat === 'TODAS' || p.cat === cat) && (!q || alvo.includes(q));
       });
-      document.getElementById('catalog-tbody').innerHTML = lista.map((p) => `
+      document.getElementById('catalog-tbody').innerHTML = lista.map((p) => {
+        const sc = AppCore.calcularScoreItem(p);
+        const scCls = sc >= 95 ? 'bg-emerald-50 text-[#16A34A]' : sc >= 85 ? 'bg-blue-50 text-blue-700' : sc >= 70 ? 'bg-amber-50 text-amber-800' : 'bg-red-50 text-red-700';
+        return `
         <tr class="hover:bg-slate-50">
           <td class="py-3.5 px-5 font-mono text-xs text-slate-500">${AppCore.escapeHtml(p.id)}</td>
           <td class="py-3.5 px-4">
@@ -1186,61 +1452,195 @@
               <span class="text-[11px] text-slate-400">${AppCore.labelUnidadePreco(p)}</span>
             </div>
           </td>
-          <td class="py-3.5 px-5 text-right">
+          <td class="py-3.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${scCls}">${sc}%</span></td>
+          <td class="py-3.5 px-3 text-right">
             <button onclick="AppCore.alternarDisponibilidadeProduto('${AppCore.escapeHtml(p.id)}'); showToast('Disponibilidade atualizada!')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${p.ativo !== false ? 'bg-emerald-50 text-[#16A34A] border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">
               <span class="w-1.5 h-1.5 rounded-full ${p.ativo !== false ? 'bg-[#16A34A]' : 'bg-slate-400'}"></span>
               ${p.ativo !== false ? 'Ativo' : 'Pausado'}
             </button>
           </td>
-        </tr>`).join('');
+          <td class="py-3.5 px-5 text-right">
+            <button onclick="openEditProductModal('${AppCore.escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-[#0F172A] hover:text-white text-xs font-bold text-slate-700 transition-colors">Editar</button>
+          </td>
+        </tr>`;
+      }).join('');
     }
 
-    function openNewProductModal() { document.getElementById('product-modal').classList.replace('hidden', 'flex'); }
+    function limparCamposModalProduto() {
+      ['np-code', 'np-name', 'np-categoria', 'np-especificacao', 'np-familia', 'np-marca', 'np-sinonimos', 'np-dica', 'np-alternativa', 'np-complementares', 'np-regras'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('np-cat').value = 'diverso';
+      document.getElementById('np-un').value = 'un';
+      document.getElementById('np-price').value = '0';
+      document.getElementById('np-politica').value = 'sugerir_alternativa';
+      document.getElementById('np-code').disabled = false;
+    }
+
+    function openNewProductModal() {
+      editingProductId = null;
+      limparCamposModalProduto();
+      document.getElementById('product-modal-title').textContent = 'Novo Produto';
+      document.getElementById('product-modal').classList.replace('hidden', 'flex');
+    }
+
+    function openEditProductModal(id) {
+      const p = (AppCore.getEstado().catalogo || []).find((x) => x.id === id);
+      if (!p) return;
+      editingProductId = p.id;
+      document.getElementById('product-modal-title').textContent = `Editar · ${p.id}`;
+      document.getElementById('np-code').value = p.id;
+      document.getElementById('np-code').disabled = true;
+      document.getElementById('np-name').value = AppCore.nomeProduto(p);
+      document.getElementById('np-categoria').value = p.categoria || '';
+      document.getElementById('np-especificacao').value = p.especificacao || '';
+      document.getElementById('np-cat').value = p.cat || 'diverso';
+      document.getElementById('np-un').value = p.unidade || 'un';
+      document.getElementById('np-price').value = Number(AppCore.precoProduto(p) || 0).toFixed(2);
+      document.getElementById('np-familia').value = p.familia || '';
+      document.getElementById('np-marca').value = p.marca || '';
+      document.getElementById('np-sinonimos').value = p.sinonimos || '';
+      document.getElementById('np-dica').value = p.aplicacaoDica || '';
+      document.getElementById('np-politica').value = p.politicaFalta || 'informar_indisponivel';
+      document.getElementById('np-alternativa').value = p.alternativaSku || '';
+      document.getElementById('np-complementares').value = p.complementaresSkus || '';
+      document.getElementById('np-regras').value = p.regrasVenda || '';
+      document.getElementById('product-modal').classList.replace('hidden', 'flex');
+    }
+
     function closeNewProductModal() { document.getElementById('product-modal').classList.replace('flex', 'hidden'); }
+
     function saveNewProduct() {
       const nome = document.getElementById('np-name').value.trim();
       if (!nome) return showToast('Informe o nome do produto.');
-      AppCore.criarProduto({
-        id: document.getElementById('np-code').value.trim(),
+      const prod = {
+        id: editingProductId || document.getElementById('np-code').value.trim(),
         nome,
+        categoria: document.getElementById('np-categoria').value.trim(),
+        especificacao: document.getElementById('np-especificacao').value.trim(),
         cat: document.getElementById('np-cat').value,
         unidade: document.getElementById('np-un').value,
-        preco: document.getElementById('np-price').value
-      });
+        preco: document.getElementById('np-price').value,
+        familia: document.getElementById('np-familia').value.trim(),
+        marca: document.getElementById('np-marca').value.trim(),
+        sinonimos: document.getElementById('np-sinonimos').value.trim(),
+        aplicacao_dica: document.getElementById('np-dica').value.trim(),
+        politica_falta: document.getElementById('np-politica').value,
+        alternativa_sku: document.getElementById('np-alternativa').value.trim(),
+        complementares_skus: document.getElementById('np-complementares').value.trim(),
+        regras_venda: document.getElementById('np-regras').value.trim()
+      };
+      AppCore.salvarProdutoCompleto(prod, Boolean(editingProductId));
       closeNewProductModal();
-      document.getElementById('np-code').value = '';
-      document.getElementById('np-name').value = '';
-      showToast(`"${nome}" adicionado ao catálogo!`);
+      showToast(editingProductId ? `"${nome}" atualizado!` : `"${nome}" adicionado ao catálogo!`);
     }
 
-    // Modelos One-Page
-    function renderSiteButtons() {
-      document.getElementById('sites-modelo-buttons').innerHTML = FerroFlowTemplates.MODELOS.map((m, i) => `
-        <button type="button" onclick="selecionarModeloSite('${m.id}')" class="p-3 rounded-xl border text-left transition-all ${m.id === activeSiteModelo ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-white text-slate-800 border-slate-200 hover:border-slate-400'}">
-          <p class="text-xs font-extrabold">${i + 1}. ${m.nome}</p>
-          <p class="text-[11px] opacity-70 mt-0.5 line-clamp-2">${m.desc}</p>
-        </button>`).join('');
+    function baixarModeloCsv() {
+      const cab = 'sku;categoria;familia;nome;especificacao;marca;unidade;preco;ativo;sinonimos;aplicacao_dica;alternativa_sku;politica_falta;complementares_skus;regras_venda;obs';
+      const ex1 = 'FF-081;Metalon e Tubos;Metalon;Metalon Retangular 60x40 #18;Chapa #18 (1,2mm) · Barra 6m;Aço Brasil;barra;138.00;true;metalon 60x40, tubo 60x40;Ideal para estruturas e portões maiores.;FF-041;sugerir_alternativa;FF-018,FF-019;Barra inteira de 6m.;Exemplo';
+      const ex2 = 'FF-082;Cadeados;Cadeado Latão;Cadeado Latão 60mm;Corpo latão maciço · 2 chaves;Papaiz;un;64.00;true;cadeado 60, cadeado grande;Alta segurança para portões externos.;FF-069;sugerir_alternativa;FF-078;Acompanha 2 chaves.;Exemplo';
+      const csv = '\uFEFF' + [cab, ex1, ex2].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'modelo_catalogo_orcametal.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
-    function selecionarModeloSite(id) { activeSiteModelo = id; renderSiteButtons(); atualizarPreviewSite(); }
-    function atualizarPreviewSite() {
-      const loja = document.getElementById('sites-loja-select').value;
-      document.getElementById('sites-preview-frame').src = `sites/index.html?loja=${encodeURIComponent(loja)}&modelo=${encodeURIComponent(activeSiteModelo)}&embed=1`;
-      document.getElementById('sites-open-link').href = `sites/index.html?loja=${encodeURIComponent(loja)}&modelo=${encodeURIComponent(activeSiteModelo)}`;
+
+    function lerArquivoCsv(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const texto = String(reader.result || '').replace(/^\uFEFF/, '');
+        const linhas = texto.split(/\r?\n/).filter((l) => l.trim());
+        if (linhas.length < 2) return showToast('CSV vazio ou sem linhas de dados.');
+        const sep = linhas[0].includes(';') ? ';' : ',';
+        const headers = linhas[0].split(sep).map((h) => h.trim().toLowerCase());
+        csvBuffer = linhas.slice(1).map((linha) => {
+          const cols = linha.split(sep).map((c) => c.trim().replace(/^"|"$/g, ''));
+          const obj = {};
+          headers.forEach((h, i) => { obj[h] = cols[i] ?? ''; });
+          return {
+            id: obj.sku || obj.id || '',
+            cat: 'diverso',
+            categoria: obj.categoria || '',
+            familia: obj.familia || '',
+            nome: obj.nome || obj.produto || '',
+            especificacao: obj.especificacao || '',
+            marca: obj.marca || '',
+            unidade: obj.unidade || 'un',
+            preco: Number(String(obj.preco || obj.preco_unitario || '0').replace(',', '.')) || 0,
+            ativo: !['false', '0', 'nao', 'não', 'inativo'].includes(String(obj.ativo || obj.estoque_ativo || 'true').toLowerCase()),
+            sinonimos: obj.sinonimos || '',
+            aplicacao_dica: obj.aplicacao_dica || '',
+            alternativa_sku: obj.alternativa_sku || '',
+            politica_falta: obj.politica_falta || 'informar_indisponivel',
+            complementares_skus: obj.complementares_skus || '',
+            regras_venda: obj.regras_venda || '',
+            obs: obj.obs || obj.observacao || ''
+          };
+        }).filter((p) => p.nome);
+
+        if (!csvBuffer.length) return showToast('Nenhum produto válido encontrado no CSV.');
+        document.getElementById('csv-preview-sub').textContent = `${csvBuffer.length} produto(s) prontos para importar (upsert por SKU).`;
+        document.getElementById('csv-preview-tbody').innerHTML = csvBuffer.slice(0, 50).map((p) => `
+          <tr>
+            <td class="p-2.5 font-mono text-slate-500">${AppCore.escapeHtml(p.id || '(auto)')}</td>
+            <td class="p-2.5 font-semibold text-slate-900">${AppCore.escapeHtml(p.nome)}</td>
+            <td class="p-2.5 text-slate-600">${AppCore.escapeHtml(p.categoria || '—')}</td>
+            <td class="p-2.5 text-slate-600">${AppCore.escapeHtml(p.unidade)}</td>
+            <td class="p-2.5 text-right font-bold tabular-nums">${AppCore.brl(p.preco)}</td>
+          </tr>`).join('');
+        document.getElementById('csv-preview-modal').classList.replace('hidden', 'flex');
+      };
+      reader.readAsText(file, 'UTF-8');
     }
-    function setSiteViewport(vp) {
-      const frame = document.getElementById('sites-preview-frame');
-      frame.style.maxWidth = vp === 'mobile' ? '390px' : '100%';
-      document.getElementById('vp-desktop').className = vp === 'desktop' ? 'px-3 py-1 rounded-lg text-xs font-bold bg-[#0F172A] text-white' : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-700';
-      document.getElementById('vp-mobile').className = vp === 'mobile' ? 'px-3 py-1 rounded-lg text-xs font-bold bg-[#0F172A] text-white' : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-700';
+
+    function fecharCsvModal() {
+      document.getElementById('csv-preview-modal').classList.replace('flex', 'hidden');
+    }
+
+    async function confirmarImportacaoCsv() {
+      if (!csvBuffer.length) return;
+      const btn = document.getElementById('csv-confirm-btn');
+      btn.disabled = true;
+      btn.textContent = 'Importando...';
+      try {
+        const res = await AppCore.importarProdutosCsv(csvBuffer);
+        fecharCsvModal();
+        showToast(`${res.importados} produto(s) importado(s) com sucesso!`);
+      } catch (err) {
+        showToast('Erro na importação: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Importar agora';
+        csvBuffer = [];
+      }
     }
 
     // Performance & Resumo Semanal
     function renderPerformance() {
       const m = AppCore.calcularMetricas();
+      const adv = AppCore.calcularPerformanceAvancada();
       document.getElementById('perf-cards').innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Tempo médio agente</p><p class="text-2xl font-extrabold text-[#16A34A] mt-1">${AppCore.formatarTempo(m.tempoMedioBot)}</p></div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Tempo médio manual</p><p class="text-2xl font-extrabold text-slate-900 mt-1">${AppCore.formatarTempo(m.tempoMedioManual)}</p></div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Taxa de fechamento</p><p class="text-2xl font-extrabold text-slate-900 mt-1">${m.conversao}%</p></div>`;
+        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Tempo médio agente</p><p class="text-2xl font-extrabold text-[#16A34A] mt-1 tabular-nums">${AppCore.formatarTempo(m.tempoMedioBot)}</p><p class="text-[11px] text-slate-400 mt-1">Manual: ~${AppCore.formatarTempo(m.tempoMedioManual)}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Fora do horário (24/7)</p><p class="text-2xl font-extrabold text-blue-600 mt-1 tabular-nums">${adv.pctForaHorario}%</p><p class="text-[11px] text-slate-400 mt-1">${adv.foraHorario} orçamento(s) à noite/fim de semana</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Atendimento automático</p><p class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">${adv.pctAuto}%</p><p class="text-[11px] text-slate-400 mt-1">Sem precisar de humano no início</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Horas economizadas</p><p class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">${adv.horasMes}h</p><p class="text-[11px] text-slate-400 mt-1">Base: 8 min por orçamento</p></div>`;
+
+      const f = document.getElementById('perf-funnel');
+      if (f) {
+        const pctOrc = adv.conversasTotal ? Math.round((adv.totalOrcs / adv.conversasTotal) * 100) : 0;
+        const pctFec = adv.totalOrcs ? Math.round((adv.fechados / adv.totalOrcs) * 100) : 0;
+        f.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50"><p class="text-[11px] font-bold uppercase text-slate-500">1. Conversas iniciadas</p><p class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">${adv.conversasTotal}</p></div>
+          <div class="p-4 rounded-xl bg-blue-50"><p class="text-[11px] font-bold uppercase text-blue-700">2. Orçamentos gerados</p><p class="text-2xl font-extrabold text-blue-900 mt-1 tabular-nums">${adv.totalOrcs} <span class="text-xs font-bold text-blue-600">(${pctOrc}%)</span></p></div>
+          <div class="p-4 rounded-xl bg-emerald-50"><p class="text-[11px] font-bold uppercase text-emerald-800">3. Pedidos fechados</p><p class="text-2xl font-extrabold text-[#16A34A] mt-1 tabular-nums">${adv.fechados} <span class="text-xs font-bold text-emerald-700">(${pctFec}%)</span></p></div>`;
+      }
     }
     async function carregarPreviewResumo() {
       try {

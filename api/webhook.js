@@ -168,6 +168,16 @@ module.exports = async function handler(req, res) {
         await DB.atualizarOrcamento(loja.id, ev.numero, { status: 'Fechado' });
       } else if (ev.tipo === 'atendente' && ev.numero) {
         await DB.atualizarOrcamento(loja.id, ev.numero, { status: 'Com atendente' });
+      } else if (ev.tipo === 'demandaNaoAtendida' && Array.isArray(ev.itens)) {
+        for (const d of ev.itens) {
+          await DB.registrarDemandaNaoAtendida(loja.id, {
+            telefone: extraido.telefone,
+            cliente: extraido.nomeCliente,
+            item: d.item,
+            sku: d.sku,
+            motivo: d.motivo
+          }).catch(() => null);
+        }
       }
     }
 
