@@ -4,7 +4,7 @@
  * Tudo fica salvo no navegador (localStorage). Na versão real, isso mora no Supabase.
  */
 (() => {
-  const CHAVE = 'orcamentista_jc_demo_v1';
+  const CHAVE = 'orcametal_demo_v2';
   const $ = (s, el = document) => el.querySelector(s);
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const brl = Motor.brl;
@@ -69,7 +69,7 @@
     const box = $('#msgs');
     const inicio = '<div class="dia">HOJE</div>';
     box.innerHTML = inicio + (S.mensagens.length ? S.mensagens.map(bolhaHTML).join('') :
-      '<div class="dia">Mande uma mensagem como se fosse um cliente da JC. Use as sugestões abaixo para testar.</div>');
+      '<div class="dia">Mande uma mensagem como se fosse um cliente. Use as sugestões abaixo para testar.</div>');
     box.scrollTop = box.scrollHeight;
   }
 
@@ -179,7 +179,7 @@
     const atencao = atencaoHTML();
     return `
       <h2>Resumo de hoje</h2>
-      <p class="lead">O que o robô fez no WhatsApp da JC. Faça pedidos na conversa ao lado e veja os números mudarem.</p>
+      <p class="lead">O que o assistente fez no WhatsApp de exemplo. Faça pedidos na conversa ao lado e veja os números mudarem.</p>
       <dl class="indicadores">
         <div class="indicador"><dt>Orçamentos feitos</dt><dd>${teste.length}<small>${hist.length} de exemplo nos prints</small></dd></div>
         <div class="indicador"><dt>Valor orçado</dt><dd class="num">${brl(valor)}<small>soma dos orçamentos</small></dd></div>
@@ -288,7 +288,7 @@
     }).join('');
     return `
       <h2>Tabela de preços</h2>
-      <p class="lead">O robô só usa estes valores. Mudou o preço do aço? Ajuste aqui e o próximo orçamento já sai com o valor novo. Na versão final, dá para importar direto do Sistema Horus.</p>
+      <p class="lead">O assistente só usa estes valores ilustrativos. Mudou o preço do aço? Ajuste aqui e o próximo orçamento já sai com o valor novo.</p>
       <form class="reajuste" id="form-reajuste">
         <div class="campo"><label for="reaj-pct">Reajuste em massa (%)</label><input id="reaj-pct" type="number" step="0.1" value="5"></div>
         <div class="campo"><label for="reaj-cat">Aplicar em</label>

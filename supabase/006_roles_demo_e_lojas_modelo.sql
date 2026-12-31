@@ -2,6 +2,10 @@
 -- Migration 006 — Perfis IAM (superadmin / demo / loja) + Lojas Modelo 1 e 2
 -- Compatível com Supabase / PostgreSQL (100% idempotente: pode rodar mais de 1x)
 -- Execute no SQL Editor do Supabase após 001, 002, 004 e 005.
+--
+-- IMPORTANTE: Nenhum hash ou senha fixa fica salvo neste repositório.
+-- Para criar ou redefinir usuários (superadmin, demo ou loja), utilize:
+--   NOVA_SENHA='...' node scripts/criar-usuario.js --email ... --nome ... --role ...
 -- ==============================================================================
 
 -- ------------------------------------------------------------------------------
@@ -47,30 +51,10 @@ alter table public.usuarios_painel
   add constraint usuarios_painel_role_check
   check (role in ('superadmin', 'demo', 'loja'));
 
--- ------------------------------------------------------------------------------
--- 3. Separação de usuários:
---   - admin@orcametal.com.br  / orcametal2026     (role: demo — vê SOMENTE lojas is_demo = true)
---   - master@orcametal.com.br / OrcaMaster#2026   (role: superadmin — vê TODAS as lojas reais e modelo)
---   - jc@orcametal.com.br     / jc2026            (role: loja — isolado em sua própria loja)
--- ------------------------------------------------------------------------------
+-- Garante que contas demo pré-existentes fiquem restritas ao escopo demo
 update public.usuarios_painel
 set role = 'demo',
     nome = 'Demonstração OrçaMetal',
     loja_id = null,
     updated_at = now()
 where email = 'admin@orcametal.com.br';
-
-insert into public.usuarios_painel (email, nome, senha_hash, role, loja_id, ativo)
-values (
-  'master@orcametal.com.br',
-  'Admin Geral · OrçaMetal',
-  'pbkdf2$100000$c0e8c36e578927327a10a56179386bd9$c03e765e89f7bba22149f509451675f80908f735f885ad5773af285fb6abcbe1',
-  'superadmin',
-  null,
-  true
-)
-on conflict (email) do update
-set role = 'superadmin',
-    nome = excluded.nome,
-    ativo = true,
-    updated_at = now();

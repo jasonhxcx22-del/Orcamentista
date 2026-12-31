@@ -1,26 +1,39 @@
 'use strict';
 /*
- * FerroFlow — Resumo Semanal Executivo (Vercel Cron segunda-feira 08h BRT / disparo manual).
+ * OrçaMetal — Resumo Semanal Executivo (Vercel Cron segunda-feira 08h BRT / disparo manual).
  *
- * - GET ?preview=1&loja_id=... : retorna métricas e texto pronto sem disparar WhatsApp.
- * - GET (Vercel Cron)          : dispara para todas as lojas ativas com dono_whatsapp (idempotente por semana).
- * - POST { loja_id, forcar }   : dispara manualmente para a loja informada pelo painel.
+ * Autorização (fail-closed):
+ * - Authorization: Bearer <CRON_SECRET> (comparado com timingSafeEqual), OU
+ * - Sessão de login HttpOnly com role='superadmin' (+ CSRF em POST).
  */
 const DB = require('../lib/supabase.js');
+const Auth = require('../lib/auth.js');
 const WA = require('../lib/whatsappService.js');
 
-function autorizarRequisicao(req) {
+async function autorizarRequisicao(req, res) {
   const cronSecret = String(process.env.CRON_SECRET || '').trim();
   const authHeader = String(req.headers?.authorization || '').trim();
-  const querySecret = String(req.query?.secret || '').trim();
 
-  if (cronSecret && (authHeader === `Bearer ${cronSecret}` || querySecret === cronSecret)) {
-    return true;
+  if (cronSecret && authHeader.startsWith('Bearer ')) {
+    const tokenRecebido = authHeader.slice(7).trim();
+    if (tokenRecebido && Auth.compararSeguro(tokenRecebido, cronSecret)) {
+      return { ok: true, via: 'cron' };
+    }
   }
-  if (DB.verificarPinPainel(req)) {
-    return true;
+
+  const check = await Auth.exigirAutenticacaoAsync(req, res, DB);
+  if (check.configErro || check.servicoIndisponivel) {
+    return { ok: false, status: 503, erro: 'Serviço de autenticação indisponível.' };
   }
-  return false;
+  if (!check.ok || check.usuario?.role !== 'superadmin') {
+    return { ok: false, status: 401, erro: 'Não autorizado.' };
+  }
+
+  if (req.method === 'POST' && !Auth.validarCsrf(req)) {
+    return { ok: false, status: 403, erro: 'Origem da requisição não permitida.' };
+  }
+
+  return { ok: true, via: 'sessao', usuario: check.usuario };
 }
 
 function brl(v) {
@@ -29,7 +42,7 @@ function brl(v) {
 
 function obterSegundaFeiraRef(data = new Date()) {
   const br = new Date(data.getTime() - 3 * 60 * 60 * 1000);
-  const dia = br.getUTCDay(); // 0=dom, 1=seg...
+  const dia = br.getUTCDay();
   const offset = dia === 0 ? -6 : 1 - dia;
   br.setUTCDate(br.getUTCDate() + offset);
   return br.toISOString().slice(0, 10);
@@ -63,13 +76,12 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ erro: 'Método não permitido.' });
   }
 
+  const auth = await autorizarRequisicao(req, res);
+  if (!auth.ok) {
+    return res.status(auth.status || 401).json({ erro: auth.erro || 'Não autorizado.' });
+  }
+
   const isPreview = req.method === 'GET' && String(req.query?.preview || '') === '1';
-  if (!isPreview && !autorizarRequisicao(req)) {
-    return res.status(401).json({ erro: 'Não autorizado. Configure CRON_SECRET ou envie o PIN do painel.' });
-  }
-  if (isPreview && !DB.verificarPinPainel(req)) {
-    return res.status(401).json({ erro: 'PIN do painel inválido ou ausente.' });
-  }
 
   try {
     const body = req.method === 'POST'
@@ -80,7 +92,6 @@ module.exports = async function handler(req, res) {
     const forcar = Boolean(body.forcar || req.query?.forcar === '1');
     const semanaRef = obterSegundaFeiraRef();
 
-    // Modo pré-visualização: nunca envia WhatsApp
     if (isPreview) {
       const loja = lojaIdAlvo ? await DB.obterLoja({ id: lojaIdAlvo }) : await DB.obterLoja();
       if (!loja) return res.status(404).json({ erro: 'Loja não encontrada.' });
@@ -90,7 +101,7 @@ module.exports = async function handler(req, res) {
         ok: true,
         preview: true,
         semanaRef,
-        loja: { id: loja.id, slug: loja.slug, nome: loja.nome, donoWhatsapp: loja.dono_whatsapp || process.env.DONO_WHATSAPP || '' },
+        loja: { id: loja.id, slug: loja.slug, nome: loja.nome, donoWhatsapp: loja.dono_whatsapp || '' },
         metricas,
         mensagem
       });
@@ -131,22 +142,23 @@ module.exports = async function handler(req, res) {
           metricas,
           status: 'enviado'
         });
-        resultados.push({ loja: loja.nome, status: 'enviado', destinatario: destino, metricas });
+        resultados.push({ loja: loja.nome, status: 'enviado', metricas });
       } catch (err) {
+        console.error('Erro ao enviar resumo semanal:', err.message);
         await DB.registrarResumoSemanal(loja.id, {
           semana_ref: semanaRef,
           destinatario: destino,
           metricas,
           status: 'erro',
-          erro: err.message
+          erro: 'Falha no envio ao provedor de WhatsApp.'
         });
-        resultados.push({ loja: loja.nome, status: 'erro', erro: err.message });
+        resultados.push({ loja: loja.nome, status: 'erro', erro: 'Falha no envio.' });
       }
     }
 
     return res.status(200).json({ ok: true, semanaRef, resultados });
   } catch (err) {
-    console.error('Erro em /api/resumo-semanal:', err);
-    return res.status(500).json({ erro: err.message });
+    console.error('Erro em /api/resumo-semanal:', err.message);
+    return res.status(500).json({ erro: 'Erro interno ao processar resumo semanal.' });
   }
 };

@@ -1,23 +1,21 @@
 'use strict';
 /*
- * FerroFlow — Núcleo compartilhado de estado (Multi-Loja + Híbrido Supabase / offline).
+ * OrçaMetal — Núcleo compartilhado de estado (Multi-Loja + Híbrido Supabase / offline).
  *
  * Responsabilidades:
- * - Gerenciar multi-tenant por loja_id (ferro-aco-jc, faguifer e visão "todas").
- * - Integrar diretamente com catalogo.js, motor.js e bot.js no modo teste/offline.
+ * - Gerenciar multi-tenant por loja_id via cookie HttpOnly.
+ * - Integrar diretamente com catalogo.js, motor.js e bot.js no modo demo offline.
  * - Sincronizar com /api/painel, /api/aprovar, /api/responder e /api/resumo-semanal na Vercel.
- * - Fornecer séries de atividade (7d/30d/90d), ranking de produtos e contadores mensais.
  */
 const AppCore = (() => {
-  const STORAGE_KEY = 'orcametal_state_v3';
-  const PIN_STORAGE = 'orcamentista_jc_pin';
+  const STORAGE_KEY = 'orcametal_state_v4';
 
   const CENARIOS_RAPIDOS = [
-    { label: '14 colunas 9x14 · 3,20 m', nota: 'Orçamento 287306', texto: '14 colunas 9x14 de 3,20 m' },
-    { label: '50 m baldrame + entrega', nota: 'Orçamento 224283', texto: '50 metros de baldrame 10x20 e quando entrega?' },
-    { label: 'Sapatas + colunas estribo 20', nota: 'Orçamento 209528', texto: '15 sapatas 50x50 e 15 colunas 9x15 de 3m estribo 20' },
+    { label: '8 colunas 9x14 · 3,00 m', nota: 'Exemplo 1', texto: '8 colunas 9x14 de 3,00 m' },
+    { label: '30 m baldrame + entrega', nota: 'Exemplo 2', texto: '30 metros de baldrame 10x20 e quando entrega?' },
+    { label: 'Sapatas + colunas estribo 20', nota: 'Exemplo 3', texto: '10 sapatas 50x50 e 10 colunas 9x15 de 3m estribo 20' },
     { label: 'Pedido incompleto (pergunta)', nota: 'Fluxo guiado', texto: 'Preciso de 10 colunas 9x14' },
-    { label: 'Lista do caderno (portão)', nota: 'Serralheria', texto: '6 lambril, 6 tubo 50x30, 4 roldanas, 2 fechaduras, 2 cantoneiras' },
+    { label: 'Lista de serralheria', nota: 'Serralheria', texto: '6 lambril, 6 tubo 50x30, 4 roldanas, 2 fechaduras, 2 cantoneiras' },
     { label: 'Parcela em quantas vezes?', nota: 'Dúvida comercial', texto: 'Parcela em quantas vezes?' }
   ];
 
@@ -33,8 +31,8 @@ const AppCore = (() => {
   ];
 
   const LOJAS_OFFLINE = [
-    { id: 'ferro-aco-jc', slug: 'ferro-aco-jc', nome: 'Loja Modelo 1', cidade: 'Demonstração · São Paulo - SP', plano: 'piloto', limiteOrcamentosMes: 300, isDemo: true, whatsappProvider: 'evolution', whatsappInstance: 'MetalFlow', donoWhatsapp: '' },
-    { id: 'faguifer', slug: 'faguifer', nome: 'Loja Modelo 2', cidade: 'Demonstração · São Paulo - SP', plano: 'pro', limiteOrcamentosMes: 1000, isDemo: true, whatsappProvider: 'evolution', whatsappInstance: '', donoWhatsapp: '' }
+    { id: 'loja-modelo-1', slug: 'loja-modelo-1', nome: 'Ferragens Exemplo 1', cidade: 'Demonstração · São Paulo - SP', plano: 'piloto', limiteOrcamentosMes: 300, isDemo: true, whatsappProvider: 'evolution', whatsappInstance: '', donoWhatsapp: '' },
+    { id: 'loja-modelo-2', slug: 'loja-modelo-2', nome: 'Ferragens Exemplo 2', cidade: 'Demonstração · São Paulo - SP', plano: 'pro', limiteOrcamentosMes: 1000, isDemo: true, whatsappProvider: 'evolution', whatsappInstance: '', donoWhatsapp: '' }
   ];
 
   function horaAtual() {
@@ -83,8 +81,8 @@ const AppCore = (() => {
       numero: item.numero,
       lojaId: lojaSlug,
       lojaNome,
-      telefone: item.telefone || '5511985211209',
-      cliente: item.cliente || 'Cliente balcão (exemplo)',
+      telefone: item.telefone || '5511900000001',
+      cliente: item.cliente || 'Cliente Exemplo',
       quando: item.quando || dataHoraAtual(),
       createdAt: item.createdAt || dt.toISOString(),
       resumo: item.resumo || '',
@@ -105,34 +103,33 @@ const AppCore = (() => {
   function criarSeedFaguifer() {
     const base = Date.now();
     return [
-      { numero: 104500, lojaId: 'faguifer', lojaNome: 'Loja Modelo 2', telefone: '5511994445566', cliente: 'Esquadrias Cumbica', quando: dataHoraAtual(), createdAt: new Date(base - 3600000).toISOString(), resumo: '10 perfis de alumínio anodizado', subtotal: 1180, desconto: 0, total: 1180, status: 'Com atendente', tempoResposta: 0, historico: false, aprovado: true, linhas: [{ descricao: 'Perfil de alumínio anodizado (6 m)', qtd: 10, unidade: 'barra', unit: 118, total: 1180 }], semPreco: [], avisos: [], texto: '' },
-      { numero: 104499, lojaId: 'faguifer', lojaNome: 'Loja Modelo 2', telefone: '5511993334455', cliente: 'Obra Pimentas (Ricardo)', quando: dataHoraAtual(), createdAt: new Date(base - 14400000).toISOString(), resumo: '16 colunas 9x14 · 8 sapatas 50x50', subtotal: 1248, desconto: 62.4, total: 1185.6, status: 'Aguardando aprovação', tempoResposta: 0, historico: false, aprovado: false, linhas: [{ descricao: 'Coluna 9x14 · 3,00 m', qtd: 16, unidade: 'un', unit: 54.6, total: 873.6 }, { descricao: 'Sapata 50x50 armada', qtd: 8, unidade: 'un', unit: 46.8, total: 374.4 }], semPreco: [], avisos: [], texto: '*ORÇAMENTO Nº 104499*\nLoja Modelo 2\nTotal à vista: R$ 1.185,60' },
-      { numero: 104498, lojaId: 'faguifer', lojaNome: 'Loja Modelo 2', telefone: '5511992223344', cliente: 'Serralheria Bonsucesso', quando: dataHoraAtual(), createdAt: new Date(base - 3 * 86400000).toISOString(), resumo: '18 metalons 50x30 · 6 chapas galv.', subtotal: 2666.4, desconto: 133.32, total: 2533.08, status: 'Enviado', tempoResposta: 3, historico: false, aprovado: true, linhas: [{ descricao: 'Metalon galvanizado 50×30 (6 m)', qtd: 18, unidade: 'barra', unit: 91.5, total: 1647 }, { descricao: 'Chapa galvanizada #22', qtd: 6, unidade: 'un', unit: 169.9, total: 1019.4 }], semPreco: [], avisos: [], texto: '' },
-      { numero: 104497, lojaId: 'faguifer', lojaNome: 'Loja Modelo 2', telefone: '5511991112233', cliente: 'Construtora Vila Galvão', quando: dataHoraAtual(), createdAt: new Date(base - 6 * 86400000).toISOString(), resumo: '20 telas soldadas Q92 · 12 barras 10 mm', subtotal: 3334.8, desconto: 166.74, total: 3168.06, status: 'Fechado', tempoResposta: 2, historico: false, aprovado: true, linhas: [{ descricao: 'Tela soldada Q92 (2,45×6m)', qtd: 20, unidade: 'un', unit: 138, total: 2760 }, { descricao: 'Vergalhão CA-50 10mm (12m)', qtd: 12, unidade: 'barra', unit: 47.9, total: 574.8 }], semPreco: [], avisos: [], texto: '' }
+      { numero: 2001, lojaId: 'loja-modelo-2', lojaNome: 'Ferragens Exemplo 2', telefone: '5511900000002', cliente: 'Cliente Exemplo E', quando: dataHoraAtual(), createdAt: new Date(base - 3600000).toISOString(), resumo: '10 perfis de alumínio (exemplo)', subtotal: 1200, desconto: 0, total: 1200, status: 'Com atendente', tempoResposta: 0, historico: false, aprovado: true, linhas: [{ descricao: 'Perfil de alumínio 6 m (exemplo)', qtd: 10, unidade: 'barra', unit: 120, total: 1200 }], semPreco: [], avisos: [], texto: '' },
+      { numero: 2002, lojaId: 'loja-modelo-2', lojaNome: 'Ferragens Exemplo 2', telefone: '5511900000003', cliente: 'Cliente Exemplo F', quando: dataHoraAtual(), createdAt: new Date(base - 14400000).toISOString(), resumo: '12 colunas 9x14 · 6 sapatas 50x50', subtotal: 1020, desconto: 30.6, total: 989.4, status: 'Aguardando aprovação', tempoResposta: 0, historico: false, aprovado: false, linhas: [{ descricao: 'Coluna 9x14 · 3,00 m (exemplo)', qtd: 12, unidade: 'un', unit: 60, total: 720 }, { descricao: 'Sapata 50x50 (exemplo)', qtd: 6, unidade: 'un', unit: 50, total: 300 }], semPreco: [], avisos: [], texto: '*ORÇAMENTO Nº 2002*\nFerragens Exemplo 2\nTotal à vista: R$ 989,40' },
+      { numero: 2003, lojaId: 'loja-modelo-2', lojaNome: 'Ferragens Exemplo 2', telefone: '5511900000004', cliente: 'Cliente Exemplo G', quando: dataHoraAtual(), createdAt: new Date(base - 3 * 86400000).toISOString(), resumo: '10 metalons 50x30 · 4 chapas', subtotal: 1550, desconto: 46.5, total: 1503.5, status: 'Enviado', tempoResposta: 3, historico: false, aprovado: true, linhas: [{ descricao: 'Metalon 50×30 (6 m)', qtd: 10, unidade: 'barra', unit: 95, total: 950 }, { descricao: 'Chapa galvanizada (exemplo)', qtd: 4, unidade: 'un', unit: 150, total: 600 }], semPreco: [], avisos: [], texto: '' }
     ];
   }
 
   function criarEstadoInicial() {
     const config = {
       ...clone(CONFIG_PADRAO),
-      id: 'ferro-aco-jc',
-      slug: 'ferro-aco-jc',
-      cidade: 'Pimentas · Guarulhos - SP',
+      id: 'loja-modelo-1',
+      slug: 'loja-modelo-1',
+      cidade: 'Demonstração · São Paulo - SP',
       plano: 'piloto',
       limiteOrcamentosMes: 300,
       whatsappProvider: 'evolution',
-      whatsappInstance: 'MetalFlow',
+      whatsappInstance: '',
       donoWhatsapp: ''
     };
     const catalogo = clone(CATALOGO_PADRAO).map((p) => ({ ...p, ativo: true }));
-    const orcsJC = HISTORICO_EXEMPLO.slice().reverse().map((o, i) => normalizarOrcOffline(o, i, 'ferro-aco-jc', 'Loja Modelo 1'));
+    const orcsJC = HISTORICO_EXEMPLO.slice().reverse().map((o, i) => normalizarOrcOffline(o, i, 'loja-modelo-1', 'Ferragens Exemplo 1'));
     return {
       lojas: clone(LOJAS_OFFLINE),
-      lojaAtivaId: 'ferro-aco-jc',
-      contadoresMes: { orcamentosMes: orcsJC.length, limiteMes: 300, sessoesMes: 18, mensagensMes: 64, plano: 'piloto' },
+      lojaAtivaId: 'loja-modelo-1',
+      contadoresMes: { orcamentosMes: orcsJC.length, limiteMes: 300, sessoesMes: 12, mensagensMes: 40, plano: 'piloto' },
       catalogo,
       config,
-      seq: 287306,
+      seq: 1004,
       orcamentos: orcsJC,
       orcamentosFaguiferCache: criarSeedFaguifer(),
       mensagens: [{ id: 'm-init', autor: 'bot', texto: Bot.boasVindas(config), hora: horaAtual() }],
@@ -184,12 +181,7 @@ const AppCore = (() => {
   }
 
   function headersApi() {
-    const h = { 'Content-Type': 'application/json' };
-    try {
-      const pin = sessionStorage.getItem(PIN_STORAGE);
-      if (pin) h['x-painel-pin'] = pin;
-    } catch (_e) { /* ignora */ }
-    return h;
+    return { 'Content-Type': 'application/json' };
   }
 
   async function apiCall(path, { method = 'GET', body } = {}) {
@@ -219,7 +211,6 @@ const AppCore = (() => {
         body: JSON.stringify({ acao: 'logout' })
       });
     } catch (_e) { /* ignora */ }
-    try { sessionStorage.removeItem(PIN_STORAGE); } catch (_e) { /* ignora */ }
     window.location.href = 'login.html';
   }
 
@@ -303,21 +294,21 @@ const AppCore = (() => {
     if (modoRemoto) {
       return sincronizarRemoto(lojaIdOuSlug);
     }
-    // Modo offline: troca entre Loja Modelo 1, Loja Modelo 2 e visão consolidada
-    if (lojaIdOuSlug === 'faguifer') {
-      estado.config = { ...estado.config, id: 'faguifer', slug: 'faguifer', loja: 'Loja Modelo 2', cidade: 'Demonstração · São Paulo - SP', plano: 'pro', limiteOrcamentosMes: 1000 };
+    // Modo offline: troca entre Ferragens Exemplo 1, Ferragens Exemplo 2 e visão consolidada
+    if (lojaIdOuSlug === 'loja-modelo-2' || lojaIdOuSlug === 'faguifer') {
+      estado.config = { ...estado.config, id: 'loja-modelo-2', slug: 'loja-modelo-2', loja: 'Ferragens Exemplo 2', cidade: 'Demonstração · São Paulo - SP', plano: 'pro', limiteOrcamentosMes: 1000 };
       estado.orcamentos = clone(estado.orcamentosFaguiferCache);
-      estado.contadoresMes = { orcamentosMes: 29, limiteMes: 1000, sessoesMes: 24, mensagensMes: 112, plano: 'pro' };
+      estado.contadoresMes = { orcamentosMes: 18, limiteMes: 1000, sessoesMes: 15, mensagensMes: 62, plano: 'pro' };
     } else if (lojaIdOuSlug === 'todas') {
-      const orcsJC = HISTORICO_EXEMPLO.slice().reverse().map((o, i) => normalizarOrcOffline(o, i, 'ferro-aco-jc', 'Loja Modelo 1'));
+      const orcsJC = HISTORICO_EXEMPLO.slice().reverse().map((o, i) => normalizarOrcOffline(o, i, 'loja-modelo-1', 'Ferragens Exemplo 1'));
       estado.config = { ...estado.config, id: 'todas', slug: 'todas', loja: 'Todas as lojas modelo (2)', cidade: 'São Paulo - SP', plano: 'pro', limiteOrcamentosMes: 1300 };
       estado.orcamentos = [...clone(estado.orcamentosFaguiferCache), ...orcsJC];
-      estado.contadoresMes = { orcamentosMes: 33, limiteMes: 1300, sessoesMes: 42, mensagensMes: 176, plano: 'pro' };
+      estado.contadoresMes = { orcamentosMes: 22, limiteMes: 1300, sessoesMes: 27, mensagensMes: 102, plano: 'pro' };
     } else {
-      const orcsJC = HISTORICO_EXEMPLO.slice().reverse().map((o, i) => normalizarOrcOffline(o, i, 'ferro-aco-jc', 'Loja Modelo 1'));
-      estado.config = { ...estado.config, id: 'ferro-aco-jc', slug: 'ferro-aco-jc', loja: 'Loja Modelo 1', cidade: 'Demonstração · São Paulo - SP', plano: 'piloto', limiteOrcamentosMes: 300 };
+      const orcsJC = HISTORICO_EXEMPLO.slice().reverse().map((o, i) => normalizarOrcOffline(o, i, 'loja-modelo-1', 'Ferragens Exemplo 1'));
+      estado.config = { ...estado.config, id: 'loja-modelo-1', slug: 'loja-modelo-1', loja: 'Ferragens Exemplo 1', cidade: 'Demonstração · São Paulo - SP', plano: 'piloto', limiteOrcamentosMes: 300 };
       estado.orcamentos = orcsJC;
-      estado.contadoresMes = { orcamentosMes: orcsJC.length, limiteMes: 300, sessoesMes: 18, mensagensMes: 64, plano: 'piloto' };
+      estado.contadoresMes = { orcamentosMes: orcsJC.length, limiteMes: 300, sessoesMes: 12, mensagensMes: 40, plano: 'piloto' };
     }
     notificar();
     return Promise.resolve(true);

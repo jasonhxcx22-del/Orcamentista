@@ -147,8 +147,57 @@ function mapearDemanda(demandaRows, orcRows) {
   return lista;
 }
 
+const CATS_VALIDAS = new Set(['coluna', 'baldrame', 'sapata', 'barra', 'arame', 'diverso']);
+const STATUS_VALIDOS = new Set(['Aguardando aprovação', 'Com atendente', 'Enviado', 'Fechado', 'Perdido']);
+
+function limparTexto(val, max = 200) {
+  return String(val ?? '').trim().slice(0, max);
+}
+
+function validarProdutoEntrada(raw) {
+  if (!raw || typeof raw !== 'object') return { erro: 'Produto inválido.' };
+  const nome = limparTexto(raw.nome || raw.produto, 160);
+  if (!nome) return { erro: 'Nome do produto é obrigatório.' };
+
+  const precoNum = raw.preco !== undefined && raw.preco !== '' ? Number(raw.preco) : undefined;
+  if (precoNum !== undefined && (!Number.isFinite(precoNum) || precoNum < 0 || precoNum > 1000000)) {
+    return { erro: 'Preço inválido.' };
+  }
+  const cat = String(raw.cat || 'diverso').toLowerCase();
+  return {
+    produto: {
+      id: limparTexto(raw.id || raw.sku, 80) || undefined,
+      nome,
+      categoria: limparTexto(raw.categoria, 120),
+      familia: limparTexto(raw.familia, 120),
+      especificacao: limparTexto(raw.especificacao, 240),
+      marca: limparTexto(raw.marca, 80),
+      cat: CATS_VALIDAS.has(cat) ? cat : 'diverso',
+      unidade: limparTexto(raw.unidade || 'un', 30) || 'un',
+      preco: precoNum ?? 0,
+      ativo: raw.ativo !== false,
+      sinonimos: limparTexto(raw.sinonimos, 400),
+      aplicacao_dica: limparTexto(raw.aplicacao_dica, 400),
+      alternativa_sku: limparTexto(raw.alternativa_sku, 80),
+      politica_falta: ['sugerir_alternativa', 'handoff_balcao', 'informar_indisponivel'].includes(raw.politica_falta)
+        ? raw.politica_falta
+        : 'informar_indisponivel',
+      complementares_skus: limparTexto(raw.complementares_skus, 240),
+      regras_venda: limparTexto(raw.regras_venda, 300),
+      obs: limparTexto(raw.obs, 400)
+    }
+  };
+}
+
 module.exports = async function handler(req, res) {
-  const auth = Auth.exigirAutenticacao(req);
+  if (req.method === 'PATCH' && !Auth.validarCsrf(req)) {
+    return res.status(403).json({ erro: 'Origem da requisição não permitida.' });
+  }
+
+  const auth = await Auth.exigirAutenticacaoAsync(req, res, DB);
+  if (auth.configErro || auth.servicoIndisponivel) {
+    return res.status(503).json({ erro: 'Serviço de autenticação indisponível.' });
+  }
   if (!auth.ok) {
     return res.status(401).json({ erro: 'Sessão expirada ou não autenticada.' });
   }
@@ -161,11 +210,22 @@ module.exports = async function handler(req, res) {
 
     const lojaParamBruto = req.query?.loja_id || req.query?.loja || body.loja_id || null;
     const escopo = Auth.resolverEscopoLoja(usuario, lojaParamBruto);
+    if (escopo.bloqueado) {
+      return res.status(403).json({ erro: 'Usuário sem loja vinculada.' });
+    }
     const lojaParam = escopo.lojaParam;
     const isTodas = req.method === 'GET' && escopo.podeVerTodas && String(lojaParam || '').toLowerCase() === 'todas';
 
-    const todasLojas = await DB.listarLojas().catch(() => []);
-    const lojasVisiveis = Auth.filtrarLojasPermitidas(usuario, todasLojas);
+    // Para role='loja', carrega EXCLUSIVAMENTE a própria loja (nunca lista todas as lojas do sistema)
+    let lojasVisiveis = [];
+    if (usuario.role === 'loja') {
+      const isUuidUser = /^[0-9a-f-]{36}$/i.test(String(usuario.lojaId || ''));
+      const minhaLoja = await DB.obterLoja(isUuidUser ? { id: usuario.lojaId } : { slug: usuario.lojaId });
+      lojasVisiveis = minhaLoja ? [minhaLoja] : [];
+    } else {
+      const todasLojas = await DB.listarLojas().catch(() => []);
+      lojasVisiveis = Auth.filtrarLojasPermitidas(usuario, todasLojas);
+    }
     const idsPermitidos = new Set(lojasVisiveis.map((l) => l.id));
     const mapaLojas = new Map(lojasVisiveis.map((l) => [l.id, l]));
 
@@ -278,55 +338,80 @@ module.exports = async function handler(req, res) {
 
     if (req.method === 'PATCH') {
       if (body.acao === 'preco') {
-        const atualizado = await DB.atualizarPrecoProduto(loja.id, body.id, body.valor);
+        const prodId = limparTexto(body.id, 80);
+        const valor = Number(body.valor);
+        if (!prodId || !Number.isFinite(valor) || valor < 0 || valor > 1000000) {
+          return res.status(400).json({ erro: 'ID ou preço inválido.' });
+        }
+        const atualizado = await DB.atualizarPrecoProduto(loja.id, prodId, valor);
         if (!atualizado) return res.status(404).json({ erro: 'Produto não encontrado.' });
         return res.status(200).json({ ok: true, produto: atualizado });
       }
 
       if (body.acao === 'toggleAtivo') {
-        const atualizado = await DB.alternarAtivoProduto(loja.id, body.id, body.ativo);
+        const prodId = limparTexto(body.id, 80);
+        if (!prodId || typeof body.ativo !== 'boolean') {
+          return res.status(400).json({ erro: 'Parâmetros inválidos.' });
+        }
+        const atualizado = await DB.alternarAtivoProduto(loja.id, prodId, body.ativo);
         if (!atualizado) return res.status(404).json({ erro: 'Produto não encontrado.' });
         return res.status(200).json({ ok: true, produto: atualizado });
       }
 
       if (body.acao === 'novoProduto' || body.acao === 'editarProduto') {
-        const criado = await DB.criarProduto(loja.id, body.produto || {});
+        const val = validarProdutoEntrada(body.produto);
+        if (val.erro) return res.status(400).json({ erro: val.erro });
+        const criado = await DB.criarProduto(loja.id, val.produto);
         return res.status(200).json({ ok: true, produto: criado });
       }
 
       if (body.acao === 'importarCsv') {
-        const lista = Array.isArray(body.produtos) ? body.produtos.slice(0, 500) : [];
+        const lista = Array.isArray(body.produtos) ? body.produtos : [];
         if (!lista.length) return res.status(400).json({ erro: 'Nenhum produto válido encontrado no CSV.' });
+        if (lista.length > 200) return res.status(400).json({ erro: 'Limite máximo de 200 produtos por importação.' });
         let importados = 0;
         const erros = [];
         for (const item of lista) {
+          const val = validarProdutoEntrada(item);
+          if (val.erro) {
+            erros.push({ id: limparTexto(item?.id || item?.nome, 60), erro: val.erro });
+            continue;
+          }
           try {
-            await DB.criarProduto(loja.id, item);
+            await DB.criarProduto(loja.id, val.produto);
             importados++;
-          } catch (e) {
-            erros.push({ id: item.id || item.nome, erro: e.message });
+          } catch (_e) {
+            erros.push({ id: val.produto.id || val.produto.nome, erro: 'Falha ao salvar item.' });
           }
         }
         return res.status(200).json({ ok: true, importados, erros });
       }
 
       if (body.acao === 'config') {
-        const c = body.patch || {};
+        const c = body.patch && typeof body.patch === 'object' ? body.patch : {};
         const patchDb = {};
-        if (c.loja !== undefined) patchDb.nome = String(c.loja).trim();
-        if (c.cidade !== undefined) patchDb.cidade = String(c.cidade).trim();
-        if (c.proximaEntrega !== undefined) patchDb.proxima_entrega = String(c.proximaEntrega).trim();
-        if (c.descontoVista !== undefined) patchDb.desconto_vista = Math.max(0, Math.min(50, Number(c.descontoVista) || 0));
-        if (c.validadeDias !== undefined) patchDb.validade_dias = Math.max(1, Math.min(60, Number(c.validadeDias) || 5));
+        if (c.loja !== undefined) patchDb.nome = limparTexto(c.loja, 120);
+        if (c.cidade !== undefined) patchDb.cidade = limparTexto(c.cidade, 120);
+        if (c.proximaEntrega !== undefined) patchDb.proxima_entrega = limparTexto(c.proximaEntrega, 40);
+        if (c.descontoVista !== undefined) {
+          const d = Number(c.descontoVista);
+          if (!Number.isFinite(d) || d < 0 || d > 50) return res.status(400).json({ erro: 'Desconto inválido (0 a 50%).' });
+          patchDb.desconto_vista = d;
+        }
+        if (c.validadeDias !== undefined) {
+          const v = Number(c.validadeDias);
+          if (!Number.isFinite(v) || v < 1 || v > 60) return res.status(400).json({ erro: 'Validade inválida (1 a 60 dias).' });
+          patchDb.validade_dias = Math.floor(v);
+        }
         if (c.espPadrao !== undefined && [15, 20, 25].includes(Number(c.espPadrao))) patchDb.esp_padrao = Number(c.espPadrao);
-        if (c.parcelamento !== undefined) patchDb.parcelamento = String(c.parcelamento).trim();
-        if (c.horario !== undefined) patchDb.horario = String(c.horario).trim();
+        if (c.parcelamento !== undefined) patchDb.parcelamento = limparTexto(c.parcelamento, 180);
+        if (c.horario !== undefined) patchDb.horario = limparTexto(c.horario, 180);
         if (c.copiloto !== undefined) patchDb.copiloto = Boolean(c.copiloto);
-        if (c.donoWhatsapp !== undefined) patchDb.dono_whatsapp = String(c.donoWhatsapp).replace(/\D/g, '') || null;
+        if (c.donoWhatsapp !== undefined) patchDb.dono_whatsapp = String(c.donoWhatsapp).replace(/\D/g, '').slice(0, 20) || null;
         if (c.whatsappProvider !== undefined && ['evolution', 'meta', 'zapi'].includes(c.whatsappProvider)) {
           patchDb.whatsapp_provider = c.whatsappProvider;
         }
-        if (c.whatsappInstance !== undefined) patchDb.whatsapp_instance = String(c.whatsappInstance).trim() || null;
+        if (c.whatsappInstance !== undefined) patchDb.whatsapp_instance = limparTexto(c.whatsappInstance, 80) || null;
         if (c.plano !== undefined && ['piloto', 'essencial', 'pro'].includes(c.plano)) {
           patchDb.plano = c.plano;
           if (c.limiteOrcamentosMes === undefined) {
@@ -334,7 +419,9 @@ module.exports = async function handler(req, res) {
           }
         }
         if (c.limiteOrcamentosMes !== undefined) {
-          patchDb.limite_orcamentos_mes = Math.max(1, Number(c.limiteOrcamentosMes) || 300);
+          const lim = Number(c.limiteOrcamentosMes);
+          if (!Number.isFinite(lim) || lim < 1 || lim > 50000) return res.status(400).json({ erro: 'Limite mensal inválido.' });
+          patchDb.limite_orcamentos_mes = Math.floor(lim);
         }
 
         const upd = await DB.atualizarLoja(loja.id, patchDb);
@@ -342,11 +429,11 @@ module.exports = async function handler(req, res) {
       }
 
       if (body.acao === 'status') {
-        const permitidos = ['Aguardando aprovação', 'Com atendente', 'Enviado', 'Fechado', 'Perdido'];
-        if (!permitidos.includes(body.status)) {
-          return res.status(400).json({ erro: 'Status inválido.' });
+        const numero = Number(body.numero);
+        if (!Number.isInteger(numero) || numero <= 0 || !STATUS_VALIDOS.has(body.status)) {
+          return res.status(400).json({ erro: 'Status ou número inválido.' });
         }
-        const upd = await DB.atualizarOrcamento(loja.id, Number(body.numero), {
+        const upd = await DB.atualizarOrcamento(loja.id, numero, {
           status: body.status,
           aprovado: body.status === 'Enviado' ? true : undefined
         });
@@ -359,7 +446,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(405).json({ erro: 'Método não permitido.' });
   } catch (err) {
-    console.error('Erro em /api/painel:', err);
-    return res.status(500).json({ erro: err.message });
+    console.error('Erro em /api/painel:', err.message);
+    return res.status(500).json({ erro: 'Erro interno ao processar solicitação.' });
   }
 };

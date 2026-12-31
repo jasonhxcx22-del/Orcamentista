@@ -1,0 +1,102 @@
+[
+  {
+    "slug": "loja-modelo-1",
+    "sigla": "FE",
+    "nome": "Ferragens Exemplo 1",
+    "nomeCurto": "Exemplo 1",
+    "tagline": "Ferro, Aço e Soluções para Construção Civil e Serralheria",
+    "subtitulo": "Dados 100% fictícios para demonstração de layout one-page.",
+    "cidade": "São Paulo - SP",
+    "bairro": "Centro",
+    "endereco": "Av. Exemplo, 1000 - Centro, São Paulo - SP, 00000-000",
+    "mapsUrl": "https://www.google.com/maps",
+    "whatsapp": "5511900000001",
+    "whatsappFormatado": "(11) 90000-0001",
+    "horario": "Seg a Sex 08h00 às 17h30 · Sáb 08h00 às 12h00",
+    "entregaInfo": "Entrega programada na região e retirada rápida no balcão.",
+    "avaliacaoGoogle": "Modelo demonstrativo",
+    "googleAntesDepois": {
+      "badge": "Horário corrigido",
+      "alertaAntes": "Antes: desatualizado",
+      "titulo": "Perfil Otimizado no Google",
+      "descricao": "Horário real, link para o site e botão direto para o WhatsApp."
+    },
+    "cores": {
+      "primaria": "#1D4ED8",
+      "escura": "#0F172A",
+      "destaque": "#2563EB",
+      "suave": "#EFF6FF",
+      "grade": "rgba(148, 163, 184, 0.08)"
+    },
+    "chatExemplo": {
+      "cliente": "Boa tarde! Preciso de 2 colunas armadas e 4 barras de metalon 30x30.",
+      "botTitulo": "Boa tarde! Já anotei seu pedido:",
+      "botTexto": "• 2× Coluna Armada 4F 10mm\n• 4× Metalon 30x30 (6m)\nVocê prefere chapa 18 ou 20?",
+      "tag": "Exemplo"
+    },
+    "categorias": [
+      {
+        "titulo": "Vergalhões e Colunas Armadas",
+        "desc": "Valores meramente ilustrativos.",
+        "msg": "Olá! Gostaria de cotar Vergalhões e Colunas Armadas.",
+        "itens": [
+          { "nome": "Coluna armada 9×14 (exemplo)", "unidade": "m", "precoRef": "R$ 20,00" },
+          { "nome": "Baldrame 10×20 (exemplo)", "unidade": "m", "precoRef": "R$ 19,00" }
+        ]
+      }
+    ],
+    "diferenciais": [
+      { "titulo": "Orçamento no WhatsApp em segundos", "desc": "Mande texto, áudio ou foto da lista." },
+      { "titulo": "Balcão e entrega", "desc": "Retirada ágil ou entrega programada." }
+    ]
+  },
+  {
+    "slug": "loja-modelo-2",
+    "sigla": "E2",
+    "nome": "Ferragens Exemplo 2",
+    "nomeCurto": "Exemplo 2",
+    "tagline": "Telas, Perfis e Materiais para Serralheria",
+    "subtitulo": "Dados 100% fictícios para demonstração de layout one-page.",
+    "cidade": "São Paulo - SP",
+    "bairro": "Bairro Exemplo",
+    "endereco": "Rua Modelo, 200 - São Paulo - SP, 00000-000",
+    "mapsUrl": "https://www.google.com/maps",
+    "whatsapp": "5511900000002",
+    "whatsappFormatado": "(11) 90000-0002",
+    "horario": "Seg a Sex 08h00 às 18h00 · Sáb 08h00 às 12h00",
+    "entregaInfo": "Retirada no balcão ou entrega na região.",
+    "avaliacaoGoogle": "Modelo demonstrativo",
+    "googleAntesDepois": {
+      "badge": "Funil completo",
+      "alertaAntes": "Antes: sem site",
+      "titulo": "Perfil Otimizado no Google",
+      "descricao": "Catálogo online e link direto para atendimento."
+    },
+    "cores": {
+      "primaria": "#16A34A",
+      "escura": "#0F172A",
+      "destaque": "#15803D",
+      "suave": "#F0FDF4",
+      "grade": "rgba(148, 163, 184, 0.08)"
+    },
+    "chatExemplo": {
+      "cliente": "Preciso de tela soldada e arame recozido.",
+      "botTitulo": "Temos sim!",
+      "botTexto": "Qual medida de tela e quantos quilos de arame você precisa?",
+      "tag": "Exemplo"
+    },
+    "categorias": [
+      {
+        "titulo": "Telas e Arames",
+        "desc": "Valores meramente ilustrativos.",
+        "msg": "Olá! Gostaria de cotar Telas e Arames.",
+        "itens": [
+          { "nome": "Arame recozido (exemplo)", "unidade": "kg", "precoRef": "R$ 15,00" }
+        ]
+      }
+    ],
+    "diferenciais": [
+      { "titulo": "Atendimento ágil", "desc": "Resposta rápida no WhatsApp." }
+    ]
+  }
+]
