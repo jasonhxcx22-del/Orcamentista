@@ -32,7 +32,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).send(String(challenge || ''));
     }
     if (!mode) {
-      return res.status(200).json({ ok: true, servico: 'FerroFlow', provedorPadrao: WA.getProvider() });
+      return res.status(200).json({ ok: true, servico: 'OrçaMetal', provedorPadrao: WA.getProvider() });
     }
     return res.status(403).json({ erro: 'Token de verificação inválido.' });
   }

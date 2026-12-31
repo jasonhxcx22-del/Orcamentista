@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FerroFlow — Central Comercial</title>
+  <title>OrçaMetal — Central Comercial</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -46,7 +46,7 @@
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white flex items-center justify-center font-extrabold text-sm shadow-lg shadow-blue-900/40">FF</div>
           <div>
-            <p class="text-[15px] font-extrabold text-white tracking-tight leading-none">FerroFlow</p>
+            <p class="text-[15px] font-extrabold text-white tracking-tight leading-none">OrçaMetal</p>
             <p class="text-[11px] text-slate-400 font-medium mt-1">Central Comercial</p>
           </div>
         </div>
@@ -150,7 +150,7 @@
       <div class="bg-slate-800/70 rounded-xl p-3">
         <div class="flex items-center gap-2">
           <span class="inline-flex rounded-full h-2.5 w-2.5 bg-[#16A34A]"></span>
-          <span class="text-xs font-bold text-white">Agente IA ativo</span>
+          <span class="text-xs font-bold text-white">Agente ativo</span>
         </div>
         <p id="sidebar-sync-label" class="text-[10px] text-slate-400 mt-1">Evolution API · WhatsApp</p>
       </div>
@@ -169,7 +169,7 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
         <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-500">
-          <span class="font-bold text-slate-700">FerroFlow</span>
+          <span class="font-bold text-slate-700">OrçaMetal</span>
           <span>›</span>
           <span id="breadcrumb-label" class="text-slate-900 font-semibold">Visão geral</span>
         </div>
@@ -304,7 +304,7 @@
       <section id="view-conversas" class="view-panel hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Conversas &amp; Teste IA</h1>
+            <h1 class="text-2xl font-extrabold text-slate-900">Conversas &amp; Teste</h1>
             <p class="text-sm text-slate-500 mt-1">Acompanhe o WhatsApp ao vivo ou simule pedidos usando o motor determinístico real.</p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -320,7 +320,7 @@
                 <div class="w-8 h-8 rounded-full bg-[#16A34A] text-xs font-extrabold flex items-center justify-center">WA</div>
                 <div>
                   <p id="chat-header-title" class="text-sm font-bold leading-none">Ferro e Aço JC</p>
-                  <p id="chat-header-status" class="text-[11px] text-emerald-400 mt-1">IA respondendo com typing natural</p>
+                  <p id="chat-header-status" class="text-[11px] text-emerald-400 mt-1">Agente respondendo com typing natural</p>
                 </div>
               </div>
               <span id="chat-modo-pill" class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Simulador</span>
@@ -353,7 +353,7 @@
       <section id="view-orcamentos" class="view-panel hidden space-y-5">
         <div>
           <h1 class="text-2xl font-extrabold text-slate-900">Histórico de Orçamentos</h1>
-          <p class="text-sm text-slate-500 mt-1">Todos os orçamentos gerados pela IA e pelos atendentes.</p>
+          <p class="text-sm text-slate-500 mt-1">Todos os orçamentos gerados pelo sistema e pelos atendentes.</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
@@ -379,7 +379,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 class="text-2xl font-extrabold text-slate-900">Catálogo de Produtos</h1>
-            <p class="text-sm text-slate-500 mt-1">Edite preços em tempo real — a IA usa estes valores imediatamente (nunca inventa preço).</p>
+            <p class="text-sm text-slate-500 mt-1">Edite preços em tempo real — o sistema usa estes valores imediatamente (nunca inventa preço).</p>
           </div>
           <button onclick="openNewProductModal()" class="inline-flex items-center justify-center bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm px-4 py-2.5 rounded-xl transition-colors">
             + Novo produto
@@ -827,7 +827,7 @@
         { label: 'Orçamentos (mês)', value: `${cont.orcamentosMes || m.totalOrcs}`, sub: `Cota: ${limite.toLocaleString('pt-BR')}`, bars: [35, 50, 42, 68, 60, 86], barCls: 'bg-blue-200' },
         { label: 'Valor cotado', value: AppCore.brl(m.volumeCotado), sub: `${m.totalOrcs} registros`, bars: [30, 48, 62, 54, 78, 92], barCls: 'bg-emerald-200' },
         { label: 'Fila ativa', value: `${m.pendentes}`, sub: `${m.aguardando} aprov. · ${m.comAtendente} handoff`, bars: [70, 62, 75, 50, 45, 38], barCls: 'bg-amber-200' },
-        { label: 'Resposta média IA', value: AppCore.formatarTempo(m.tempoMedioBot), sub: `Manual: ~${AppCore.formatarTempo(m.tempoMedioManual)}`, bars: [44, 52, 58, 66, 74, 82], barCls: 'bg-slate-300' }
+        { label: 'Resposta média', value: AppCore.formatarTempo(m.tempoMedioBot), sub: `Manual: ~${AppCore.formatarTempo(m.tempoMedioManual)}`, bars: [44, 52, 58, 66, 74, 82], barCls: 'bg-slate-300' }
       ];
       document.getElementById('kpi-grid').innerHTML = kpis.map((k) => `
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center justify-between gap-3">
@@ -1038,7 +1038,7 @@
       if (!orc) return;
       AppCore.assumirConversa(orc.telefone, orc.numero);
       document.getElementById('drawer-status-select').value = 'Com atendente';
-      showToast(`Handoff ativo: IA pausada para ${orc.cliente}.`);
+      showToast(`Handoff ativo: agente pausado para ${orc.cliente}.`);
       closeDrawer();
       navigate('conversas');
     }
@@ -1052,9 +1052,9 @@
     function renderChat() {
       const est = AppCore.getEstado();
       document.getElementById('chat-header-title').textContent = est.config.loja;
-      document.getElementById('chat-header-status').textContent = est.sessao.comAtendente ? 'Atendente humano assumiu (IA pausada)' : 'IA respondendo com typing natural';
+      document.getElementById('chat-header-status').textContent = est.sessao.comAtendente ? 'Atendente humano assumiu (agente pausado)' : 'Agente respondendo com typing natural';
       document.getElementById('chat-modo-pill').textContent = AppCore.isModoRemoto() ? 'WhatsApp real' : 'Simulador';
-      document.getElementById('btn-assumir-ia').textContent = est.sessao.comAtendente ? 'Devolver para IA' : 'Assumir conversa';
+      document.getElementById('btn-assumir-ia').textContent = est.sessao.comAtendente ? 'Devolver para o agente' : 'Assumir conversa';
 
       const box = document.getElementById('chat-messages');
       box.innerHTML = (est.mensagens || []).map((m) => {
@@ -1116,10 +1116,10 @@
     function toggleAssumirIA() {
       if (AppCore.getEstado().sessao.comAtendente) {
         AppCore.devolverParaAssistente();
-        showToast('Conversa devolvida para a IA.');
+        showToast('Conversa devolvida para o agente.');
       } else {
         AppCore.assumirConversa();
-        showToast('Você assumiu a conversa. IA pausada.');
+        showToast('Você assumiu a conversa. Agente pausado.');
       }
     }
 
@@ -1132,7 +1132,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-2.5">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Qualidade do Catálogo para IA</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Qualidade do Catálogo</span>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${q.classe}">${AppCore.escapeHtml(q.nivel)}</span>
             </div>
             <p class="text-xs text-slate-500">${q.totalItens} item(ns) avaliados · 70% mínimo seguro · 90% vendedor consultivo · 100% especialista com upsell e política de falta.</p>
@@ -1238,7 +1238,7 @@
     function renderPerformance() {
       const m = AppCore.calcularMetricas();
       document.getElementById('perf-cards').innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Tempo médio IA</p><p class="text-2xl font-extrabold text-[#16A34A] mt-1">${AppCore.formatarTempo(m.tempoMedioBot)}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Tempo médio agente</p><p class="text-2xl font-extrabold text-[#16A34A] mt-1">${AppCore.formatarTempo(m.tempoMedioBot)}</p></div>
         <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Tempo médio manual</p><p class="text-2xl font-extrabold text-slate-900 mt-1">${AppCore.formatarTempo(m.tempoMedioManual)}</p></div>
         <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Taxa de fechamento</p><p class="text-2xl font-extrabold text-slate-900 mt-1">${m.conversao}%</p></div>`;
     }

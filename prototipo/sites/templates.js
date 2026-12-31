@@ -66,7 +66,7 @@ const FerroFlowTemplates = (() => {
         </div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-white/10 text-xs text-slate-400 flex flex-col sm:flex-row justify-between gap-2">
           <span>© 2026 ${esc(loja.nome)} · Todos os direitos reservados.</span>
-          <span>Site rápido criado com FerroFlow</span>
+          <span>Site rápido criado com OrçaMetal</span>
         </div>
       </footer>
       <a href="${waLink(loja)}" target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp" class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-sm px-5 py-3.5 rounded-full shadow-2xl transition-colors">

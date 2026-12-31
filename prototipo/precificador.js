@@ -153,9 +153,9 @@ const PrecificadorROI = (() => {
   }
 
   function gerarTextoProposta(p, r) {
-    const planoNome = r.isPro ? 'FerroFlow Pro (até 1.000 orçamentos/mês)' : 'FerroFlow Essencial (até 300 orçamentos/mês)';
+    const planoNome = r.isPro ? 'OrçaMetal Pro (até 1.000 orçamentos/mês)' : 'OrçaMetal Essencial (até 300 orçamentos/mês)';
     return [
-      `*Simulação de Retorno — FerroFlow*`,
+      `*Simulação de Retorno — OrçaMetal*`,
       `Volume analisado: *${Math.round(p.orcamentosMes)} orçamentos/mês*`,
       '',
       `*Impacto Mensal Estimado:* *${brl(r.impactoMensal)}/mês*`,
@@ -236,7 +236,7 @@ const PrecificadorROI = (() => {
             <div class="space-y-4">
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">FerroFlow (Preço Fixo)</h3>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">OrçaMetal (Preço Fixo)</h3>
                   <p class="text-xs text-slate-500 mt-0.5">Sem surpresa na fatura conforme a loja vende mais.</p>
                 </div>
                 <label class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl cursor-pointer select-none">
@@ -312,7 +312,7 @@ const PrecificadorROI = (() => {
 
               <div class="rounded-xl px-3.5 py-2.5 text-xs font-semibold border ${r.economiaAnualFF >= 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-slate-50 border-slate-200 text-slate-700'}">
                 ${r.economiaAnualFF >= 0
-                  ? `Fechando no <strong>FerroFlow</strong>, o cliente economiza <strong class="tabular-nums">${brl(r.economiaAnualFF)}</strong> no 1º ano.`
+                  ? `Fechando no <strong>OrçaMetal</strong>, o cliente economiza <strong class="tabular-nums">${brl(r.economiaAnualFF)}</strong> no 1º ano.`
                   : `Neste cenário, a Fórmula por Valor sai <strong class="tabular-nums">${brl(Math.abs(r.economiaAnualFF))}</strong> abaixo no 1º ano.`
                 }
               </div>

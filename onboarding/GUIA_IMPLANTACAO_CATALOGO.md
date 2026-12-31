@@ -1,9 +1,9 @@
-# Guia de Implantação de Catálogo — FerroFlow (70% / 90% / 100%)
+# Guia de Implantação de Catálogo — OrçaMetal (70% / 90% / 100%)
 
-Use este guia durante a venda e o setup de cada nova loja no **FerroFlow**. Ele mostra exatamente **o que pedir ao cliente**, **por que cada coluna importa** e **como o Score de Qualidade do Catálogo** aparece no painel.
+Use este guia durante a venda e o setup de cada nova loja no **OrçaMetal**. Ele mostra exatamente **o que pedir ao cliente**, **por que cada coluna importa** e **como o Score de Qualidade do Catálogo** aparece no painel.
 
 > **Resumo comercial para o cliente:**
-> Você **não precisa** preencher tudo na mão. Basta nos enviar a tabela básica que já sai do seu ERP/Excel (**Nível 70%**). Durante o setup do FerroFlow, nossa equipe enriquece automaticamente os campos consultivos com IA e você só valida em 10 minutos para estrear no **Nível 90%–100%**.
+> Você **não precisa** preencher tudo na mão. Basta nos enviar a tabela básica que já sai do seu ERP/Excel (**Nível 70%**). Durante o setup do OrçaMetal, nossa equipe enriquece automaticamente os campos consultivos e você só valida em 10 minutos para estrear no **Nível 90%–100%**.
 
 ---
 
@@ -57,7 +57,7 @@ Use este guia durante a venda e o setup de cada nova loja no **FerroFlow**. Ele 
 1. **Coleta (Dia 1):** envie o arquivo `modelo_catalogo_ferroflow.csv` (abre direto em colunas no Excel BR) ou peça a exportação do ERP contendo ao menos o **Bloco A (70%)**.
 2. **Enriquecimento Assistido (Dia 1–2):** usando a base da loja, preencha os **Blocos B e C** (familias, sinônimos, dicas práticas, substitutos e complementares reais).
 3. **Validação Rápida (10 min):** revise com o dono da loja principalmente `preco`, `ativo`, `politica_falta` e `regras_venda`.
-4. **Conferência no Painel:** abra **Catálogo → Qualidade do Catálogo** no painel FerroFlow e confirme o score **≥ 90%** antes de virar a chave para o WhatsApp real.
+4. **Conferência no Painel:** abra **Catálogo → Qualidade do Catálogo** no painel OrçaMetal e confirme o score **≥ 90%** antes de virar a chave para o WhatsApp real.
 5. **Testes Reais (Checklist):**
    - Pergunta aberta por família (*"vocês têm metalon?"*, *"quais cadeados têm?"*)
    - Comparação técnica (*"qual a diferença da chapa 18 para a 20?"*)

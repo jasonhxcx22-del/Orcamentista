@@ -54,7 +54,7 @@ function formatarMensagemResumo(loja, m) {
     `• Volume cotado: *${brl(m.volumeCotado)}*`,
     `• Item mais cotado: *${topItem}*`,
     '',
-    '_Enviado automaticamente toda segunda-feira às 08h pelo FerroFlow._'
+    '_Enviado automaticamente toda segunda-feira às 08h pelo OrçaMetal._'
   ].join('\n');
 }
 

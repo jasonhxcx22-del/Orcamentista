@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Modelos One-Page — FerroFlow</title>
+  <title>Modelos One-Page — OrçaMetal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -73,7 +73,7 @@
       const modeloId = params.get('modelo') || FerroFlowTemplates.MODELOS[0].id;
       const loja = LOJAS.find((l) => l.slug === slugLoja) || LOJAS[0];
 
-      document.title = `${loja.nome} — FerroFlow`;
+      document.title = `${loja.nome} — OrçaMetal`;
       document.getElementById('site-root').innerHTML = FerroFlowTemplates.renderModelo(loja, modeloId);
 
       const selLoja = document.getElementById('sw-loja');
