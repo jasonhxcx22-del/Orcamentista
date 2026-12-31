@@ -2,6 +2,11 @@
   "framework": null,
   "buildCommand": "",
   "outputDirectory": "prototipo",
+  "redirects": [
+    { "source": "/landing.html", "destination": "/", "permanent": false },
+    { "source": "/login", "destination": "/login.html", "permanent": false },
+    { "source": "/painel", "destination": "/painel.html", "permanent": false }
+  ],
   "functions": {
     "api/*.js": {
       "maxDuration": 30

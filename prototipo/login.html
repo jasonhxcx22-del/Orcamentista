@@ -154,7 +154,7 @@
         </form>
 
         <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-          <a href="landing.html" class="font-semibold hover:text-slate-900">← Voltar para o site</a>
+          <a href="/" class="font-semibold hover:text-slate-900">← Voltar para o site</a>
           <span>Acesso protegido</span>
         </div>
       </div>
@@ -199,7 +199,7 @@
         if (!resp.ok || !data.ok) {
           throw new Error(data.erro || 'Não foi possível entrar. Confira suas credenciais.');
         }
-        window.location.href = 'index.html';
+        window.location.href = 'painel.html';
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove('hidden');
@@ -213,7 +213,7 @@
       fetch('/api/auth')
         .then((r) => r.ok ? r.json() : null)
         .then((d) => {
-          if (d && d.autenticado) window.location.href = 'index.html';
+          if (d && d.autenticado) window.location.href = 'painel.html';
         })
         .catch(() => {});
     }

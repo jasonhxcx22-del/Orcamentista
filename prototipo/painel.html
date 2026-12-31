@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrçaMetal — Central Comercial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['IBM Plex Sans', 'system-ui', '-apple-system', 'sans-serif'] },
+          colors: {
+            navy: { DEFAULT: '#0F172A', light: '#1E293B' },
+            wa: { DEFAULT: '#16A34A', dark: '#15803D', soft: '#DCFCE7' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif; background-color: #F8FAFC; color: #0F172A; -webkit-tap-highlight-color: transparent; }
+    .view-panel { animation: fadeSlide 0.18s ease-out; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    #drawer-panel { transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+    #drawer-backdrop { transition: opacity 0.2s ease; }
+  </style>
+</head>
+<body class="min-h-screen flex bg-[#F8FAFC] text-slate-900 overflow-x-hidden">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-950/60 z-40 hidden lg:hidden"></div>
+
+  <!-- ===================================================================== -->
+  <!-- SIDEBAR FIXA ESCURA (#0F172A) + SELETOR MULTI-LOJA + CONTADOR MENSAL  -->
+  <!-- ===================================================================== -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#0F172A] text-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out flex-shrink-0 border-r border-slate-800/80">
+    <div class="flex flex-col min-h-0 flex-1">
+      <!-- Brand Logo -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white flex items-center justify-center font-extrabold text-sm shadow-lg shadow-blue-900/40">OM</div>
+          <div>
+            <p class="text-[15px] font-extrabold text-white tracking-tight leading-none">OrçaMetal</p>
+            <p class="text-[11px] text-slate-400 font-medium mt-1">Central Comercial</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1" aria-label="Fechar menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Seletor Multi-Loja no topo da sidebar (oculto para perfil 'loja') -->
+      <div id="sidebar-store-wrap" class="px-3.5 pt-3.5 pb-2">
+        <label for="sidebar-store-selector" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">Loja ativa</label>
+        <div class="relative">
+          <select id="sidebar-store-selector" onchange="changeStore(this.value)" class="w-full appearance-none bg-slate-800/90 hover:bg-slate-800 border border-slate-700 rounded-xl pl-3 pr-8 py-2 text-xs font-bold text-white outline-none cursor-pointer transition-colors" aria-label="Selecionar loja">
+            <option value="ferro-aco-jc">Ferro e Aço JC</option>
+          </select>
+          <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="p-3 space-y-1 overflow-y-auto flex-1" aria-label="Menu principal">
+        <button onclick="navigate('visao-geral')" data-nav="visao-geral" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            Visão geral
+          </span>
+        </button>
+
+        <button onclick="navigate('conversas')" data-nav="conversas" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            Conversas
+          </span>
+          <span id="nav-badge-pendentes" class="hidden px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-500 text-white">0</span>
+        </button>
+
+        <button onclick="navigate('orcamentos')" data-nav="orcamentos" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Orçamentos
+          </span>
+        </button>
+
+        <button onclick="navigate('catalogo')" data-nav="catalogo" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            Catálogo
+          </span>
+        </button>
+
+        <button onclick="navigate('performance')" data-nav="performance" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            Performance
+          </span>
+        </button>
+
+        <button onclick="navigate('configuracoes')" data-nav="configuracoes" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Configurações
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Contador Mensal de Sessões + Status IA -->
+    <div class="p-3 border-t border-slate-800/80 space-y-2.5">
+      <div class="bg-slate-800/60 rounded-xl p-3">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-slate-400 font-semibold">Sessões no mês</span>
+          <span id="sidebar-quota-label" class="font-bold text-white tabular-nums">0 / 300</span>
+        </div>
+        <div class="h-1.5 bg-slate-700 rounded-full overflow-hidden mt-2">
+          <div id="sidebar-quota-bar" class="h-full bg-blue-500 rounded-full transition-all" style="width:4%"></div>
+        </div>
+        <p id="sidebar-quota-sub" class="text-[10px] text-slate-400 mt-1.5 tabular-nums">0 sessões · 0 msgs</p>
+      </div>
+
+      <div class="bg-slate-800/70 rounded-xl p-3">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex rounded-full h-2.5 w-2.5 bg-[#16A34A]"></span>
+          <span class="text-xs font-bold text-white">Agente ativo</span>
+        </div>
+        <p id="sidebar-sync-label" class="text-[10px] text-slate-400 mt-1">Evolution API · WhatsApp</p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 px-1 pt-1">
+        <div class="min-w-0">
+          <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">Painel Web</p>
+          <p id="sidebar-user-email" class="text-[10px] text-slate-400 truncate">Não autenticado</p>
+        </div>
+        <button type="button" onclick="AppCore.fazerLogout()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition-colors">
+          Sair
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN WRAPPER                                                          -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Abrir menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-xs font-medium text-slate-500">
+          <span class="font-bold text-slate-700">OrçaMetal</span>
+          <span>›</span>
+          <span id="breadcrumb-label" class="text-slate-900 font-semibold">Visão geral</span>
+        </div>
+      </div>
+
+      <div class="flex-1 max-w-md hidden md:block">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" id="global-search" oninput="handleGlobalSearch(this.value)" placeholder="Buscar cliente, produto ou orçamento..." class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100 hover:bg-slate-200/70 focus:bg-white rounded-xl border border-transparent focus:border-slate-300 outline-none transition-all" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="data-source-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border bg-slate-50 text-slate-600 border-slate-200">
+          Modo demo local
+        </span>
+        <button onclick="navigate('conversas')" class="inline-flex items-center gap-1.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors">
+          <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+          <span class="hidden sm:inline">Testar WhatsApp</span>
+          <span class="sm:hidden">Whats</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+
+      <!-- ==================== VIEW 1: VISÃO GERAL ==================== -->
+      <section id="view-visao-geral" class="view-panel space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Central comercial</h1>
+            <p class="text-sm text-slate-500 mt-1">
+              Acompanhe orçamentos, atendimentos e oportunidades · <span id="active-store-label" class="font-semibold text-slate-700">Ferro e Aço JC</span>
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="inline-flex bg-slate-200/70 p-1 rounded-xl gap-0.5" role="group" aria-label="Período da visão geral">
+              <button type="button" onclick="setDashPeriod('hoje')" data-dash="hoje" class="dash-period-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">Hoje</button>
+              <button type="button" onclick="setDashPeriod('7')" data-dash="7" class="dash-period-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">7 dias</button>
+              <button type="button" onclick="setDashPeriod('30')" data-dash="30" class="dash-period-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#0F172A] text-white">30 dias</button>
+            </div>
+            <div class="inline-flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-1.5">
+              <span class="text-xs font-semibold text-slate-500">Entrega:</span>
+              <input id="top-entrega-input" type="text" onchange="salvarEntregaRapida(this.value)" class="w-20 text-xs font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-center outline-none focus:border-blue-500" />
+            </div>
+            <div class="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-900 px-3.5 py-2 rounded-xl">
+              <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>
+              <span class="text-xs font-bold">WhatsApp ativo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Linha 1: 4 KPI Cards com sparkline -->
+        <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+
+        <!-- Linha 2: Gráfico de Barras 7 dias + Canais (8 cols) | Categorias mais orçadas (4 cols) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+          <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Orçamentos por dia (Últimos 7 dias)</h2>
+                <span id="chart-avg-badge" class="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold tabular-nums">Média: 0 / dia</span>
+              </div>
+              <div id="chart-container" class="w-full pt-5 pb-3"></div>
+            </div>
+            <div class="pt-4 mt-2 border-t border-slate-100">
+              <div id="channels-breakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+              <h2 class="text-base font-extrabold text-slate-900 tracking-tight">Categorias mais orçadas</h2>
+              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Por valor</span>
+            </div>
+            <div id="categories-revenue-list" class="space-y-4 pt-5 flex-1"></div>
+          </div>
+        </div>
+
+        <!-- Linha 3: 3 cards equilibrados (Fila de atendimento | Produtos mais cotados | Sem estoque) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+          <!-- Card Escuro Fila de Atendimento -->
+          <div class="bg-[#0F172A] text-white rounded-2xl p-5 shadow-md border border-slate-800 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <h2 class="text-base font-extrabold">Fila de atendimento</h2>
+                <span id="q-total-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold tabular-nums">0</span>
+              </div>
+              <div class="py-4 space-y-3.5 text-sm">
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-2.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Aguardando aprovação</span>
+                  <span id="q-aguardando" class="font-extrabold text-white tabular-nums">0</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-2.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-[#16A34A]"></span>Com atendente</span>
+                  <span id="q-atendente" class="font-extrabold text-white tabular-nums">0</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-2.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Enviados</span>
+                  <span id="q-enviados" class="font-extrabold text-white tabular-nums">0</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-2.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>Fechados</span>
+                  <span id="q-fechados" class="font-extrabold text-white tabular-nums">0</span>
+                </div>
+              </div>
+            </div>
+            <button onclick="navigate('conversas')" class="mt-3 w-full inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm py-3 rounded-xl transition-colors">
+              Abrir conversas
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-extrabold text-slate-900">Produtos mais cotados</h2>
+              <button onclick="navigate('catalogo')" class="text-xs font-bold text-blue-600 hover:text-blue-800 whitespace-nowrap">Ver catálogo →</button>
+            </div>
+            <div id="top-products-list" class="space-y-4 flex-1"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900">Sem estoque / Não achados</h2>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">Radar</span>
+            </div>
+            <p class="text-xs text-slate-500 -mt-1">Itens procurados pelos clientes que a loja não tinha no momento.</p>
+            <div id="unmet-demand-list" class="space-y-2 flex-1"></div>
+          </div>
+        </div>
+
+        <!-- Linha 4: Atendimentos Recentes em largura total -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-base font-extrabold text-slate-900">Atendimentos recentes</h2>
+            <div id="status-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-5 font-bold">Cliente</th>
+                  <th class="py-3 px-3 font-bold">Solicitação</th>
+                  <th class="py-3 px-3 font-bold">Valor estimado</th>
+                  <th class="py-3 px-3 font-bold">Status</th>
+                  <th class="py-3 px-5 font-bold text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="quotes-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: CONVERSAS (ESTILO WHATSAPP WEB) ==================== -->
+      <section id="view-conversas" class="view-panel hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Conversas</h1>
+            <p class="text-sm text-slate-500 mt-1">Selecione qualquer cliente à esquerda para ler o histórico completo ou assumir o atendimento.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="toggleAssumirIA()" id="btn-assumir-ia" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800">Assumir conversa</button>
+            <button onclick="AppCore.reiniciarConversa(); showToast('Nova conversa de teste iniciada.')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Novo orçamento (teste)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch" style="min-height:580px">
+          <!-- Coluna 1: Lista de conversas (WhatsApp Web) -->
+          <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden" style="max-height:76vh">
+            <div class="p-3 border-b border-slate-100">
+              <input id="conv-search" type="text" oninput="renderConversationList()" placeholder="Buscar cliente ou número..." class="w-full px-3 py-2 rounded-xl bg-slate-100 text-xs outline-none focus:bg-white focus:border focus:border-slate-300" />
+            </div>
+            <div id="conversation-list" class="flex-1 overflow-y-auto divide-y divide-slate-100"></div>
+          </div>
+
+          <!-- Coluna 2: Janela de chat do contato selecionado -->
+          <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col" style="min-height:520px;max-height:76vh">
+            <div class="px-5 py-3 bg-[#0F172A] text-white flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div id="chat-header-avatar" class="w-9 h-9 rounded-full bg-[#16A34A] text-xs font-extrabold flex items-center justify-center shrink-0">WA</div>
+                <div class="min-w-0">
+                  <p id="chat-header-title" class="text-sm font-bold leading-none truncate">Selecione uma conversa</p>
+                  <p id="chat-header-status" class="text-[11px] text-emerald-400 mt-1 truncate">Agente atendendo automaticamente</p>
+                </div>
+              </div>
+              <span id="chat-modo-pill" class="shrink-0 text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Simulador</span>
+            </div>
+
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-[#F1F5F9]"></div>
+
+            <div class="px-3.5 pt-2.5 pb-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5" id="chat-quick-scenarios"></div>
+
+            <form onsubmit="enviarChat(event)" class="p-3 bg-white border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+              <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+                <button type="button" onclick="setChatAutor('atendente')" id="autor-atendente" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F172A] text-white">Atendente</button>
+                <button type="button" onclick="setChatAutor('cliente')" id="autor-cliente" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600">Simular cliente</button>
+              </div>
+              <div class="flex-1 flex gap-2">
+                <input id="chat-input" type="text" placeholder="Digite sua mensagem..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-blue-500" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-bold transition-colors">Enviar</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Coluna 3: Resumo do cliente & último orçamento -->
+          <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 overflow-y-auto" style="max-height:76vh">
+            <h2 class="text-base font-extrabold text-slate-900">Resumo do contato</h2>
+            <div id="chat-raiox" class="text-sm text-slate-600 space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: ORÇAMENTOS ==================== -->
+      <section id="view-orcamentos" class="view-panel hidden space-y-5">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Histórico de Orçamentos</h1>
+          <p class="text-sm text-slate-500 mt-1">Todos os orçamentos gerados pelo sistema e pelos atendentes.</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-5 font-bold">Nº</th>
+                  <th class="py-3.5 px-4 font-bold">Cliente</th>
+                  <th class="py-3.5 px-4 font-bold">Itens</th>
+                  <th class="py-3.5 px-4 font-bold">Total</th>
+                  <th class="py-3.5 px-4 font-bold">Status</th>
+                  <th class="py-3.5 px-5 font-bold text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="all-quotes-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: CATÁLOGO ==================== -->
+      <section id="view-catalogo" class="view-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Catálogo de Produtos</h1>
+            <p class="text-sm text-slate-500 mt-1">Edite preços em tempo real — o sistema usa estes valores imediatamente (nunca inventa preço).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="baixarModeloCsv()" class="inline-flex items-center justify-center border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs px-3.5 py-2.5 rounded-xl transition-colors">
+              Baixar modelo CSV
+            </button>
+            <button type="button" onclick="document.getElementById('csv-file-input').click()" class="inline-flex items-center justify-center border border-[#0F172A] bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl transition-colors">
+              Importar CSV
+            </button>
+            <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden" onchange="lerArquivoCsv(event)" />
+            <button type="button" onclick="openNewProductModal()" class="inline-flex items-center justify-center bg-[#16A34A] hover:bg-[#15803D] text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-colors">
+              + Novo produto
+            </button>
+          </div>
+        </div>
+
+        <div id="catalog-quality-card" class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm"></div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row gap-3">
+          <input type="text" id="catalog-search" oninput="renderCatalog()" placeholder="Buscar produto ou código..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-slate-400" />
+          <select id="catalog-filter" onchange="renderCatalog()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none">
+            <option value="TODAS">Todas categorias</option>
+            <option value="coluna">Colunas</option>
+            <option value="baldrame">Baldrames</option>
+            <option value="sapata">Sapatas</option>
+            <option value="barra">Vergalhões</option>
+            <option value="arame">Arame</option>
+            <option value="diverso">Serralheria &amp; Diversos</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-100 text-[11px] uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-5 font-bold">ID</th>
+                  <th class="py-3.5 px-4 font-bold">Produto</th>
+                  <th class="py-3.5 px-4 font-bold">Categoria</th>
+                  <th class="py-3.5 px-4 font-bold">Preço</th>
+                  <th class="py-3.5 px-3 font-bold">Nível</th>
+                  <th class="py-3.5 px-3 font-bold text-right">Estoque</th>
+                  <th class="py-3.5 px-5 font-bold text-right">Ação</th>
+                </tr>
+              </thead>
+              <tbody id="catalog-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: PERFORMANCE & RESUMO SEMANAL ==================== -->
+      <section id="view-performance" class="view-panel hidden space-y-6">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Performance &amp; Resumo Semanal</h1>
+          <p class="text-sm text-slate-500 mt-1">Atendimentos fora do horário, horas economizadas e prévia do relatório enviado toda segunda às 08h.</p>
+        </div>
+        <div id="perf-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h2 class="text-base font-extrabold text-slate-900">Funil comercial do período</h2>
+          <div id="perf-funnel" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Relatório semanal no WhatsApp do dono</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Cron agendado na Vercel: toda segunda-feira, 08h (BRT).</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="carregarPreviewResumo()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800">Atualizar prévia</button>
+              <button onclick="dispararResumoAgora()" class="px-4 py-2 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold">Enviar agora</button>
+            </div>
+          </div>
+          <div id="resumo-preview-box" class="bg-emerald-50 rounded-xl p-4 text-sm text-emerald-950 whitespace-pre-line font-medium">
+            Clique em "Atualizar prévia" para carregar o resumo desta semana.
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 8: CONFIGURAÇÕES ==================== -->
+      <section id="view-configuracoes" class="view-panel hidden space-y-6">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Configurações da Loja &amp; WhatsApp</h1>
+          <p class="text-sm text-slate-500 mt-1">Alterações são salvas direto no Supabase por loja (`loja_id`).</p>
+        </div>
+
+        <form onsubmit="salvarConfigForm(event)" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+            <h2 class="text-base font-extrabold text-slate-900">Regras comerciais do orçamento</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nome da loja</label>
+                <input id="cfg-loja" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Próxima entrega</label>
+                <input id="cfg-entrega" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Desconto à vista / PIX (%)</label>
+                <input id="cfg-desconto" type="number" step="0.5" min="0" max="50" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Estribo padrão (cm)</label>
+                <select id="cfg-esp" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="25">25 cm</option>
+                  <option value="20">20 cm</option>
+                  <option value="15">15 cm</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Validade do orçamento (dias)</label>
+                <input id="cfg-validade" type="number" min="1" max="60" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Parcelamento</label>
+                <input id="cfg-parcelamento" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Horário de atendimento</label>
+                <input id="cfg-horario" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <label class="sm:col-span-2 flex items-center gap-3 p-3 rounded-xl bg-slate-50 cursor-pointer">
+                <input id="cfg-copiloto" type="checkbox" class="w-4 h-4 accent-[#16A34A]" />
+                <span class="text-xs sm:text-sm font-semibold text-slate-800">Modo Copiloto (revisar orçamento antes de enviar ao cliente)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 flex flex-col justify-between">
+            <div class="space-y-4">
+              <h2 class="text-base font-extrabold text-slate-900">Provedor WhatsApp, Plano &amp; Resumo</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Provedor (whatsappService)</label>
+                  <select id="cfg-wa-provider" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                    <option value="evolution">Evolution API (padrão VPS)</option>
+                    <option value="meta">Meta Cloud API (oficial)</option>
+                    <option value="zapi">Z-API</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Instância Evolution / Z-API</label>
+                  <input id="cfg-wa-instance" type="text" placeholder="MetalFlow" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Plano contratado</label>
+                  <select id="cfg-plano" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                    <option value="piloto">Piloto (300 orç./mês)</option>
+                    <option value="essencial">Essencial (300 orç./mês)</option>
+                    <option value="pro">Pro (1.000 orç./mês)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp do dono (Resumo Seg 08h)</label>
+                  <input id="cfg-dono-wa" type="text" placeholder="5511999999999" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 text-xs text-slate-600 leading-relaxed">
+                <strong>Ambiente atual:</strong> rodando testes com Evolution API local via túnel Cloudflare → pronto para migrar para VPS <strong>Hostinger KVM 2 + EasyPanel/Docker</strong> após a 1ª venda trocando apenas <code>EVOLUTION_API_URL</code> e <code>EVOLUTION_API_KEY</code> na Vercel.
+              </div>
+            </div>
+            <div class="flex justify-end pt-2">
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-sm font-bold transition-colors">Salvar configurações</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- GAVETA LATERAL (DRAWER "VER")                                         -->
+  <!-- ===================================================================== -->
+  <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px] z-50 hidden opacity-0"></div>
+  <aside id="drawer-panel" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col transform translate-x-full">
+    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Detalhes do Orçamento</p>
+        <h3 id="drawer-customer" class="text-lg font-extrabold text-slate-900">Cliente</h3>
+      </div>
+      <button onclick="closeDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-slate-900 hover:bg-slate-100" aria-label="Fechar painel">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <p class="text-xs text-slate-500">Telefone WhatsApp</p>
+          <p id="drawer-phone" class="text-sm font-bold text-slate-800">—</p>
+        </div>
+        <select id="drawer-status-select" onchange="mudarStatusDrawer(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-800 outline-none"></select>
+      </div>
+
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Itens do Orçamento</p>
+        <div id="drawer-items" class="bg-slate-50 rounded-xl divide-y divide-slate-200/80"></div>
+        <div class="flex items-center justify-between pt-3 px-1">
+          <span class="text-sm font-bold text-slate-700">Total estimado</span>
+          <span id="drawer-total" class="text-xl font-extrabold text-slate-900 tabular-nums">R$ 0,00</span>
+        </div>
+      </div>
+
+      <div id="drawer-msg-box" class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 hidden">
+        <p class="text-[11px] font-bold uppercase text-emerald-800 mb-1">Resumo / WhatsApp</p>
+        <div id="drawer-last-msg" class="text-xs text-emerald-950 leading-relaxed"></div>
+      </div>
+    </div>
+
+    <div class="p-5 border-t border-slate-200 bg-slate-50 space-y-2">
+      <button id="drawer-approve-btn" onclick="aprovarPeloDrawer()" class="hidden w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm">
+        Aprovar e enviar orçamento
+      </button>
+      <button onclick="assumeInWhatsApp()" class="w-full inline-flex items-center justify-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-extrabold text-sm py-3.5 rounded-xl transition-colors">
+        Assumir no WhatsApp
+      </button>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="abrirConversaDoDrawer()" class="py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-xs font-bold text-white">Abrir conversa completa</button>
+        <button onclick="imprimirPeloDrawer()" class="py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700">Imprimir / PDF</button>
+      </div>
+      <button onclick="closeDrawer()" class="w-full py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/60">Fechar</button>
+    </div>
+  </aside>
+
+  <!-- Modal: Criar / Editar Produto (3 Blocos: 70% / 90% / 100%) -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 space-y-4 my-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="product-modal-title" class="text-lg font-extrabold text-slate-900">Novo Produto</h3>
+        <button onclick="closeNewProductModal()" class="text-slate-400 hover:text-slate-800 text-lg">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Bloco A: Base 70% -->
+        <div class="space-y-3 pb-4 border-b border-slate-100">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Bloco A — Base obrigatória (70%)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">ID / SKU</label>
+              <input type="text" id="np-code" placeholder="ff-081" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nome do produto *</label>
+              <input type="text" id="np-name" placeholder="Ex.: Metalon 60x40 #18" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Categoria comercial</label>
+              <input type="text" id="np-categoria" placeholder="Ex.: Metalon e Tubos" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Especificação técnica</label>
+              <input type="text" id="np-especificacao" placeholder="Ex.: Chapa #18 (1,2mm) · Barra 6m" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo interno</label>
+              <select id="np-cat" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="diverso">Diverso</option>
+                <option value="coluna">Coluna</option>
+                <option value="baldrame">Baldrame</option>
+                <option value="sapata">Sapata</option>
+                <option value="barra">Vergalhão</option>
+                <option value="arame">Arame</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Unidade</label>
+              <select id="np-un" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="un">un</option>
+                <option value="barra">barra</option>
+                <option value="chapa">chapa</option>
+                <option value="m">m</option>
+                <option value="kg">kg</option>
+                <option value="pacote">pacote</option>
+                <option value="rolo">rolo</option>
+                <option value="painel">painel</option>
+                <option value="par">par</option>
+                <option value="conjunto">conjunto</option>
+                <option value="servico">serviço</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Preço (R$)</label>
+              <input type="number" id="np-price" step="0.10" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloco B: Consultivo 90% -->
+        <div class="space-y-3 pb-4 border-b border-slate-100">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Bloco B — Inteligência de balcão (90%)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Família comparável</label>
+              <input type="text" id="np-familia" placeholder="Ex.: Metalon" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Marca</label>
+              <input type="text" id="np-marca" placeholder="Ex.: Stam, Gerdau, Papaiz" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Sinônimos / gírias de obra</label>
+            <input type="text" id="np-sinonimos" placeholder="Ex.: tubo 60x40, arrebite, bico de papagaio" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Dica prática / aplicação</label>
+            <input type="text" id="np-dica" placeholder="Ex.: Mais grossa e firme — ideal para portão e estrutura" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+
+        <!-- Bloco C: Especialista 100% -->
+        <div class="space-y-3">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Bloco C — Conversão &amp; zero erro (100%)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Política em falta de estoque</label>
+              <select id="np-politica" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+                <option value="sugerir_alternativa">Sugerir alternativa</option>
+                <option value="handoff_balcao">Encaminhar ao balcão</option>
+                <option value="informar_indisponivel">Informar indisponível</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">SKU alternativo (em falta)</label>
+              <input type="text" id="np-alternativa" placeholder="Ex.: ff-016" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">SKUs complementares (upsell)</label>
+              <input type="text" id="np-complementares" placeholder="Ex.: ff-018,ff-019" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Regras de venda</label>
+              <input type="text" id="np-regras" placeholder="Ex.: Somente pacote fechado 100 un." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <button onclick="closeNewProductModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+        <button onclick="saveNewProduct()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#16A34A] hover:bg-[#15803D] text-white">Salvar produto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Prévia de Importação CSV -->
+  <div id="csv-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Prévia da Importação CSV</h3>
+          <p id="csv-preview-sub" class="text-xs text-slate-500 mt-0.5">Confira os itens antes de salvar no Supabase.</p>
+        </div>
+        <button onclick="fecharCsvModal()" class="text-slate-400 hover:text-slate-800 text-lg">✕</button>
+      </div>
+      <div class="flex-1 overflow-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+              <th class="p-2.5">SKU</th>
+              <th class="p-2.5">Produto</th>
+              <th class="p-2.5">Categoria</th>
+              <th class="p-2.5">Unidade</th>
+              <th class="p-2.5 text-right">Preço</th>
+            </tr>
+          </thead>
+          <tbody id="csv-preview-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="fecharCsvModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+        <button id="csv-confirm-btn" onclick="confirmarImportacaoCsv()" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#16A34A] hover:bg-[#15803D] text-white">Importar agora</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] hidden bg-[#0F172A] text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-xl shadow-xl border border-slate-700"></div>
+
+  <!-- Scripts do motor real -->
+  <script src="catalogo.js"></script>
+  <script src="motor.js"></script>
+  <script src="bot.js"></script>
+  <script src="app-core.js"></script>
+
+  <script>
+    let currentStatusFilter = 'Todos';
+    let currentDashPeriod = '30';
+    let searchQuery = '';
+    let activeQuoteNum = null;
+    let chatAutor = 'atendente';
+    let editingProductId = null;
+    let csvBuffer = [];
+
+    const STATUS_FILTERS = ['Todos', 'Aguardando aprovação', 'Com atendente', 'Enviado', 'Fechado', 'Perdido'];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function statusBadgeHTML(status) {
+      const styles = {
+        'Aguardando aprovação': 'bg-amber-50 text-amber-800 border-amber-200',
+        'Com atendente': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Enviado': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Fechado': 'bg-slate-100 text-slate-700 border-slate-200',
+        'Perdido': 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${styles[status] || styles['Fechado']} whitespace-nowrap">${AppCore.escapeHtml(status)}</span>`;
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      const isOpen = !sb.classList.contains('-translate-x-full');
+      sb.classList.toggle('-translate-x-full', isOpen);
+      bd.classList.toggle('hidden', isOpen);
+    }
+
+    function navigate(viewId) {
+      const labels = {
+        'visao-geral': 'Visão geral', 'conversas': 'Conversas', 'orcamentos': 'Orçamentos',
+        'catalogo': 'Catálogo', 'performance': 'Performance', 'configuracoes': 'Configurações'
+      };
+      document.querySelectorAll('.view-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`view-${viewId}`)?.classList.remove('hidden');
+      document.getElementById('breadcrumb-label').textContent = labels[viewId] || viewId;
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.className = btn.dataset.nav === viewId
+          ? 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm'
+          : 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all';
+      });
+
+      if (window.innerWidth < 1024 && !document.getElementById('sidebar').classList.contains('-translate-x-full')) {
+        toggleMobileSidebar();
+      }
+      if (viewId === 'configuracoes') preencherConfigForm();
+      if (viewId === 'performance') renderPerformance();
+      if (viewId === 'conversas') renderChat();
+    }
+
+    function setDashPeriod(p) {
+      currentDashPeriod = p;
+      document.querySelectorAll('.dash-period-btn').forEach((b) => {
+        b.className = b.dataset.dash === p
+          ? 'dash-period-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#0F172A] text-white'
+          : 'dash-period-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900';
+      });
+      renderAll();
+    }
+
+    function changeStore(lojaId) {
+      AppCore.selecionarLoja(lojaId);
+      const loja = AppCore.getLojaAtiva();
+      showToast(`Exibindo: ${lojaId === 'todas' ? 'Todas as lojas' : loja.nome}`);
+    }
+
+    function handleGlobalSearch(val) {
+      searchQuery = (val || '').toLowerCase();
+      renderQuotesTable();
+    }
+
+    function salvarEntregaRapida(val) {
+      if (!val.trim()) return;
+      AppCore.atualizarConfig({ proximaEntrega: val.trim() });
+      showToast(`Próxima entrega atualizada: ${val.trim()}`);
+    }
+
+    function renderAll() {
+      const est = AppCore.getEstado();
+      const m = AppCore.calcularMetricas();
+      const cont = AppCore.getContadoresMes();
+
+      // Usuário logado & visibilidade seletor multi-loja
+      const usr = AppCore.getUsuario();
+      const wrapStore = document.getElementById('sidebar-store-wrap');
+      if (usr) {
+        document.getElementById('sidebar-user-name').textContent = usr.nome || usr.email;
+        document.getElementById('sidebar-user-email').textContent = usr.email || '';
+        if (wrapStore) wrapStore.classList.toggle('hidden', usr.role === 'loja');
+      }
+
+      // Seletor multi-loja sidebar
+      const sel = document.getElementById('sidebar-store-selector');
+      if (sel) {
+        const lojas = AppCore.getLojas();
+        const opts = lojas.map((l) => `<option value="${AppCore.escapeHtml(l.id)}">${AppCore.escapeHtml(l.nome)}</option>`).join('')
+          + (usr?.role === 'loja' ? '' : `<option value="todas">Todas as lojas (${lojas.length})</option>`);
+        if (sel.innerHTML !== opts) sel.innerHTML = opts;
+        sel.value = est.lojaAtivaId;
+      }
+
+      // Badge pendentes & contador mensal
+      const badge = document.getElementById('nav-badge-pendentes');
+      badge.textContent = m.pendentes;
+      badge.classList.toggle('hidden', m.pendentes === 0);
+
+      const limite = cont.limiteMes || 300;
+      const pct = Math.min(100, Math.round(((cont.orcamentosMes || 0) / limite) * 100));
+      document.getElementById('sidebar-quota-label').textContent = `${cont.orcamentosMes || 0} / ${limite.toLocaleString('pt-BR')}`;
+      document.getElementById('sidebar-quota-bar').style.width = `${Math.max(2, pct)}%`;
+      document.getElementById('sidebar-quota-sub').textContent = `${cont.sessoesMes || 0} sessões · ${cont.mensagensMes || 0} msgs`;
+
+      const pill = document.getElementById('data-source-pill');
+      if (AppCore.isModoRemoto()) {
+        pill.textContent = 'Supabase ao vivo';
+        pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border bg-emerald-50 text-[#16A34A] border-emerald-200';
+      } else {
+        pill.textContent = 'Modo demo local';
+      }
+
+      document.getElementById('sidebar-sync-label').textContent = `${(est.config.whatsappProvider || 'evolution').toUpperCase()} · ${est.config.whatsappInstance || 'WhatsApp'}`;
+      document.getElementById('active-store-label').textContent = est.config.loja;
+      const topEnt = document.getElementById('top-entrega-input');
+      if (topEnt && document.activeElement !== topEnt) topEnt.value = est.config.proximaEntrega || '';
+
+      // Queue card
+      document.getElementById('q-total-badge').textContent = m.pendentes;
+      document.getElementById('q-aguardando').textContent = m.aguardando;
+      document.getElementById('q-atendente').textContent = m.comAtendente;
+      document.getElementById('q-enviados').textContent = m.enviados;
+      document.getElementById('q-fechados').textContent = m.fechadosQtd;
+
+      // 4 KPIs filtrados por período
+      const mp = AppCore.calcularMetricasPeriodo(currentDashPeriod);
+      const labelPeriodo = currentDashPeriod === 'hoje' ? 'Hoje' : `${currentDashPeriod} dias`;
+      const kpis = [
+        { label: `Orçamentos (${labelPeriodo})`, value: `${mp.total}`, sub: `Mês: ${cont.orcamentosMes || m.totalOrcs} / ${limite.toLocaleString('pt-BR')}`, bars: [35, 50, 42, 68, 60, 86], barCls: 'bg-blue-200' },
+        { label: 'Valor cotado', value: AppCore.brl(mp.valorTotal), sub: `${mp.fechados} fechado(s) · conv. ${mp.conversao}%`, bars: [30, 48, 62, 54, 78, 92], barCls: 'bg-emerald-200' },
+        { label: 'Fila ativa', value: `${m.pendentes}`, sub: `${m.aguardando} aprov. · ${m.comAtendente} handoff`, bars: [70, 62, 75, 50, 45, 38], barCls: 'bg-amber-200' },
+        { label: 'Tempo economizado', value: `${mp.horasEconomizadas}h`, sub: `Resp. média: ${AppCore.formatarTempo(mp.tempoMedio)}`, bars: [44, 52, 58, 66, 74, 82], barCls: 'bg-slate-300' }
+      ];
+      document.getElementById('kpi-grid').innerHTML = kpis.map((k) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-500 truncate">${k.label}</p>
+            <p class="text-2xl font-extrabold text-slate-900 mt-1 tracking-tight tabular-nums">${k.value}</p>
+            <p class="text-[11px] font-medium text-slate-500 mt-1">${k.sub}</p>
+          </div>
+          <div class="flex items-end gap-1 h-11 flex-shrink-0">
+            ${k.bars.map((h) => `<span class="w-1.5 rounded-t ${k.barCls}" style="height:${h}%"></span>`).join('')}
+          </div>
+        </div>`).join('');
+
+      renderStatusChips();
+      renderQuotesTable();
+      renderAllQuotes();
+      renderChart();
+      renderTopProducts();
+      renderChannelsAndCategories();
+      renderUnmetDemand();
+      renderChat();
+      renderCatalog();
+      if (!document.getElementById('view-performance').classList.contains('hidden')) renderPerformance();
+    }
+
+    function renderStatusChips() {
+      document.getElementById('status-chips').innerHTML = STATUS_FILTERS.map((s) => `
+        <button onclick="setStatusFilter('${s}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${s === currentStatusFilter ? 'bg-[#0F172A] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${s}</button>
+      `).join('');
+    }
+
+    function setStatusFilter(s) {
+      currentStatusFilter = s;
+      renderStatusChips();
+      renderQuotesTable();
+    }
+
+    function renderQuotesTable() {
+      const orcs = AppCore.getEstado().orcamentos || [];
+      const filtered = orcs.filter((o) => {
+        const okSt = currentStatusFilter === 'Todos' || o.status === currentStatusFilter;
+        const okTxt = !searchQuery ||
+          String(o.cliente || '').toLowerCase().includes(searchQuery) ||
+          String(o.resumo || '').toLowerCase().includes(searchQuery) ||
+          String(o.numero || '').includes(searchQuery);
+        return okSt && okTxt;
+      }).slice(0, 12);
+
+      const tbody = document.getElementById('quotes-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Nenhum atendimento encontrado.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map((o) => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="py-3.5 px-5">
+            <div class="font-semibold text-slate-900 whitespace-nowrap">${AppCore.escapeHtml(o.cliente)}</div>
+            <div class="text-[11px] text-slate-400">#${o.numero}${o.lojaNome && AppCore.getEstado().lojaAtivaId === 'todas' ? ' · ' + AppCore.escapeHtml(o.lojaNome) : ''}</div>
+          </td>
+          <td class="py-3.5 px-3 text-slate-600 text-xs sm:text-sm">${AppCore.escapeHtml(o.resumo)}</td>
+          <td class="py-3.5 px-3 font-bold text-slate-900 whitespace-nowrap tabular-nums">${AppCore.brl(o.total)}</td>
+          <td class="py-3.5 px-3">${statusBadgeHTML(o.status)}</td>
+          <td class="py-3.5 px-5 text-right">
+            <button onclick="openDrawer(${o.numero})" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-[#0F172A] hover:text-white text-xs font-bold text-slate-700 transition-colors">Ver</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function renderAllQuotes() {
+      const orcs = AppCore.getEstado().orcamentos || [];
+      document.getElementById('all-quotes-tbody').innerHTML = orcs.map((o) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3.5 px-5 font-mono text-xs font-semibold text-slate-500">#${o.numero}</td>
+          <td class="py-3.5 px-4 font-semibold text-slate-900">${AppCore.escapeHtml(o.cliente)}</td>
+          <td class="py-3.5 px-4 text-slate-600">${AppCore.escapeHtml(o.resumo)}</td>
+          <td class="py-3.5 px-4 font-bold text-slate-900 tabular-nums">${AppCore.brl(o.total)}</td>
+          <td class="py-3.5 px-4">${statusBadgeHTML(o.status)}</td>
+          <td class="py-3.5 px-5 text-right">
+            <button onclick="openDrawer(${o.numero})" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-[#0F172A] hover:text-white transition-colors">Ver</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function renderChart() {
+      const container = document.getElementById('chart-container');
+      const avgBadge = document.getElementById('chart-avg-badge');
+      if (!container) return;
+
+      const orcs = (AppCore.getEstado().orcamentos || []).filter((o) => !o.historico);
+      const diasSemana = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
+      const agoraMs = Date.now();
+      const offsetBR = 3 * 3600000;
+
+      const contagemPorDia = new Map();
+      orcs.forEach((o) => {
+        if (!o.createdAt) return;
+        const ms = new Date(o.createdAt).getTime();
+        if (!Number.isFinite(ms)) return;
+        const chave = new Date(ms - offsetBR).toISOString().slice(0, 10);
+        contagemPorDia.set(chave, (contagemPorDia.get(chave) || 0) + 1);
+      });
+
+      const dias = [];
+      for (let i = 6; i >= 0; i--) {
+        const dBR = new Date(agoraMs - i * 86400000 - offsetBR);
+        const chave = dBR.toISOString().slice(0, 10);
+        const dd = String(dBR.getUTCDate()).padStart(2, '0');
+        const mm = String(dBR.getUTCMonth() + 1).padStart(2, '0');
+        dias.push({
+          chave,
+          dow: diasSemana[dBR.getUTCDay()],
+          data: `${dd}/${mm}`,
+          val: contagemPorDia.get(chave) || 0,
+          isHoje: i === 0
+        });
+      }
+
+      const total7 = dias.reduce((s, d) => s + d.val, 0);
+      const media = total7 / 7;
+      if (avgBadge) {
+        const fmt = media % 1 === 0 ? String(media) : media.toFixed(1).replace('.', ',');
+        avgBadge.textContent = `Média: ${fmt} / dia`;
+      }
+
+      const maxVal = Math.max(0, ...dias.map((d) => d.val));
+      const positivosOrdenados = dias
+        .map((d, idx) => ({ idx, val: d.val }))
+        .filter((x) => x.val > 0)
+        .sort((a, b) => (b.val - a.val) || (b.idx - a.idx));
+
+      const peakIdx = positivosOrdenados.length ? positivosOrdenados[0].idx : -1;
+      const hojeIdx = dias.length - 1;
+      let blueIdx = -1;
+      if (peakIdx !== -1) {
+        if (dias[hojeIdx].val > 0 && hojeIdx !== peakIdx) {
+          blueIdx = hojeIdx;
+        } else if (positivosOrdenados.length > 1) {
+          blueIdx = positivosOrdenados[1].idx;
+        }
+      }
+
+      container.innerHTML = `
+        <div class="grid grid-cols-7 gap-2 sm:gap-3 items-end pt-2">
+          ${dias.map((d, idx) => {
+            const isPeak = idx === peakIdx;
+            const isBlue = idx === blueIdx;
+            const heightPct = maxVal > 0
+              ? (d.val > 0 ? Math.max(18, Math.round((d.val / maxVal) * 100)) : 8)
+              : 10;
+            const barCls = isPeak
+              ? 'bg-[#16A34A]'
+              : isBlue
+                ? 'bg-[#2563EB]'
+                : 'bg-[#E2E8F0]';
+            const numCls = isPeak ? 'text-[#16A34A]' : isBlue ? 'text-[#2563EB]' : 'text-slate-600';
+            const lblCls = isPeak ? 'text-[#16A34A]' : isBlue ? 'text-[#2563EB]' : 'text-slate-500';
+            const tooltip = `${d.dow} (${d.data}): ${d.val} orçamento${d.val === 1 ? '' : 's'}${d.isHoje ? ' · hoje' : ''}`;
+            return `
+              <div class="flex flex-col items-center justify-end gap-1.5 min-w-0" title="${AppCore.escapeHtml(tooltip)}">
+                <span class="text-xs sm:text-[13px] font-bold tabular-nums leading-none ${numCls}">${d.val}</span>
+                <div class="w-full h-32 sm:h-40 flex items-end justify-center">
+                  <div class="w-full rounded-t-lg ${barCls} transition-all duration-300" style="height:${heightPct}%"></div>
+                </div>
+                <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider leading-none pt-1 ${lblCls}">${d.dow}</span>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function renderTopProducts() {
+      const top = AppCore.calcularRankingProdutos(5);
+      const el = document.getElementById('top-products-list');
+      if (!top.length) {
+        el.innerHTML = '<p class="text-sm text-slate-400">Sem itens cotados ainda.</p>';
+        return;
+      }
+      el.innerHTML = top.map((p, idx) => `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs sm:text-sm gap-2">
+            <span class="flex items-center gap-2 font-semibold text-slate-800 truncate">
+              <span class="w-5 h-5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-bold flex items-center justify-center flex-shrink-0">${idx + 1}</span>
+              <span class="truncate">${AppCore.escapeHtml(p.nome)}</span>
+            </span>
+            <span class="font-bold text-slate-600 tabular-nums">${p.pct}%</span>
+          </div>
+          <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-blue-600 rounded-full" style="width:${Math.max(8, p.pct)}%"></div>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderChannelsAndCategories() {
+      const ch = AppCore.calcularCanaisEntrada(currentDashPeriod);
+      const boxCh = document.getElementById('channels-breakdown');
+      if (boxCh) {
+        const cards = [
+          {
+            label: 'Foto de lista',
+            pct: ch.pctImage || 0,
+            qtd: ch.image || 0,
+            lblCls: 'text-[#16A34A]',
+            icon: '<svg class="w-4 h-4 text-[#16A34A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>'
+          },
+          {
+            label: 'Áudio WhatsApp',
+            pct: ch.pctAudio || 0,
+            qtd: ch.audio || 0,
+            lblCls: 'text-[#2563EB]',
+            icon: '<svg class="w-4 h-4 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>'
+          },
+          {
+            label: 'Texto direto',
+            pct: ch.pctText || 0,
+            qtd: ch.text || 0,
+            lblCls: 'text-slate-600',
+            icon: '<svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>'
+          }
+        ];
+        boxCh.innerHTML = cards.map((r) => `
+          <div class="bg-slate-50 rounded-xl p-4 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider ${r.lblCls}">${r.label}</span>
+              ${r.icon}
+            </div>
+            <div>
+              <p class="text-2xl font-extrabold text-slate-900 tabular-nums leading-none">${r.pct}%</p>
+              <p class="text-xs text-slate-500 mt-1.5 tabular-nums">${r.qtd} ${r.qtd === 1 ? 'mensagem' : 'mensagens'}</p>
+            </div>
+          </div>`).join('');
+      }
+
+      const cats = AppCore.calcularCategoriasFaturamento(currentDashPeriod, 5);
+      const boxCat = document.getElementById('categories-revenue-list');
+      if (boxCat) {
+        boxCat.innerHTML = cats.length
+          ? cats.map((c, idx) => `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm gap-2">
+                <span class="font-semibold text-slate-800 truncate">${AppCore.escapeHtml(c.categoria)}</span>
+                <span class="font-bold text-slate-900 tabular-nums shrink-0">${AppCore.brl(c.faturamento)}</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${idx === 0 ? 'bg-[#16A34A]' : idx === 1 ? 'bg-[#2563EB]' : idx === 2 ? 'bg-slate-600' : 'bg-slate-400'} rounded-full transition-all duration-300" style="width:${Math.max(6, c.pctBarra)}%"></div>
+              </div>
+            </div>`).join('')
+          : '<p class="text-xs text-slate-400">Sem orçamentos detalhados no período.</p>';
+      }
+    }
+
+    function renderUnmetDemand() {
+      const box = document.getElementById('unmet-demand-list');
+      if (!box) return;
+      const lista = AppCore.calcularDemandaNaoAtendida(6);
+      if (!lista.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400">Nenhum item em falta registrado recentemente.</p>';
+        return;
+      }
+      box.innerHTML = lista.map((d) => {
+        const badge = d.motivo === 'fora_catalogo'
+          ? 'bg-blue-50 text-blue-700'
+          : 'bg-amber-50 text-amber-800';
+        const lbl = d.motivo === 'fora_catalogo' ? 'Fora do catálogo' : 'Sem estoque';
+        return `
+          <div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 last:border-0 text-xs">
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-900 truncate">${AppCore.escapeHtml(d.item)}</p>
+              <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${badge}">${lbl}</span>
+            </div>
+            <span class="shrink-0 font-extrabold text-slate-800 tabular-nums">${d.qtd}×</span>
+          </div>`;
+      }).join('');
+    }
+
+    // Drawer
+    function openDrawer(numero) {
+      const orc = AppCore.getEstado().orcamentos.find((o) => o.numero === Number(numero));
+      if (!orc) return;
+      activeQuoteNum = orc.numero;
+      document.getElementById('drawer-customer').textContent = `${orc.cliente} · #${orc.numero}`;
+      document.getElementById('drawer-phone').textContent = orc.telefone || 'Sem telefone';
+      document.getElementById('drawer-total').textContent = AppCore.brl(orc.total);
+
+      const sel = document.getElementById('drawer-status-select');
+      sel.innerHTML = AppCore.STATUS_OPCOES.map((st) => `<option value="${st}">${st}</option>`).join('');
+      sel.value = orc.status;
+
+      const itemsEl = document.getElementById('drawer-items');
+      if (orc.linhas && orc.linhas.length) {
+        itemsEl.innerHTML = orc.linhas.map((l) => `
+          <div class="p-3.5 flex items-center justify-between gap-2 text-sm">
+            <div>
+              <p class="font-semibold text-slate-900">${AppCore.escapeHtml(String(l.qtd).replace('.', ','))} ${AppCore.escapeHtml(l.unidade)} · ${AppCore.escapeHtml(l.descricao)}</p>
+              <p class="text-xs text-slate-500">${AppCore.brl(l.unit)} / ${AppCore.escapeHtml(l.unidade)}</p>
+            </div>
+            <span class="font-bold text-slate-900 whitespace-nowrap tabular-nums">${AppCore.brl(l.total)}</span>
+          </div>`).join('');
+      } else {
+        itemsEl.innerHTML = `<div class="p-3.5 text-sm text-slate-600">${AppCore.escapeHtml(orc.resumo)}</div>`;
+      }
+
+      const msgBox = document.getElementById('drawer-msg-box');
+      if (orc.texto) {
+        msgBox.classList.remove('hidden');
+        document.getElementById('drawer-last-msg').innerHTML = AppCore.formatarWhatsApp(orc.texto);
+      } else {
+        msgBox.classList.add('hidden');
+      }
+
+      document.getElementById('drawer-approve-btn').classList.toggle('hidden', orc.status !== 'Aguardando aprovação');
+
+      const bd = document.getElementById('drawer-backdrop');
+      const panel = document.getElementById('drawer-panel');
+      bd.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        bd.classList.remove('opacity-0');
+        panel.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeDrawer() {
+      const bd = document.getElementById('drawer-backdrop');
+      const panel = document.getElementById('drawer-panel');
+      bd.classList.add('opacity-0');
+      panel.classList.add('translate-x-full');
+      setTimeout(() => bd.classList.add('hidden'), 220);
+    }
+
+    function mudarStatusDrawer(novo) {
+      if (activeQuoteNum) {
+        AppCore.atualizarStatusOrcamento(activeQuoteNum, novo);
+        showToast(`Status atualizado para "${novo}".`);
+      }
+    }
+
+    function aprovarPeloDrawer() {
+      if (activeQuoteNum) {
+        AppCore.aprovarOrcamentoCopiloto(activeQuoteNum);
+        document.getElementById('drawer-approve-btn').classList.add('hidden');
+        showToast(`Orçamento #${activeQuoteNum} aprovado e enviado!`);
+      }
+    }
+
+    function assumeInWhatsApp() {
+      const orc = AppCore.getEstado().orcamentos.find((o) => o.numero === activeQuoteNum);
+      if (!orc) return;
+      AppCore.assumirConversa(orc.telefone, orc.numero);
+      document.getElementById('drawer-status-select').value = 'Com atendente';
+      showToast(`Handoff ativo: agente pausado para ${orc.cliente}.`);
+      closeDrawer();
+      navigate('conversas');
+    }
+
+    function abrirConversaDoDrawer() {
+      const orc = AppCore.getEstado().orcamentos.find((o) => o.numero === activeQuoteNum);
+      if (orc && orc.telefone) AppCore.selecionarConversa(orc.telefone);
+      closeDrawer();
+      navigate('conversas');
+    }
+
+    function imprimirPeloDrawer() {
+      const orc = AppCore.getEstado().orcamentos.find((o) => o.numero === activeQuoteNum);
+      if (orc) AppCore.abrirImpressaoOrcamento(orc);
+    }
+
+    // Conversas (estilo WhatsApp Web multi-conversa)
+    function renderConversationList() {
+      const box = document.getElementById('conversation-list');
+      if (!box) return;
+      const q = (document.getElementById('conv-search')?.value || '').toLowerCase();
+      const convs = AppCore.getConversas();
+      const telAtivo = AppCore.getTelefoneSelecionado();
+
+      const filtradas = convs.filter((c) => !q || String(c.nomeCliente || '').toLowerCase().includes(q) || String(c.telefone || '').includes(q));
+      if (!filtradas.length) {
+        box.innerHTML = `<div class="p-5 text-center text-xs text-slate-400">${convs.length ? 'Nenhuma conversa encontrada.' : 'Envie uma mensagem no WhatsApp ou use o simulador ao lado.'}</div>`;
+        return;
+      }
+
+      box.innerHTML = filtradas.map((c) => {
+        const ativa = c.telefone === telAtivo;
+        const iniciais = String(c.nomeCliente || 'C').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
+        return `
+          <button type="button" onclick="AppCore.selecionarConversa('${AppCore.escapeHtml(c.telefone)}')" class="w-full text-left px-3.5 py-3 flex items-start gap-3 transition-colors ${ativa ? 'bg-blue-50/90 border-l-4 border-l-blue-600' : 'hover:bg-slate-50'}">
+            <div class="w-9 h-9 rounded-full ${c.comAtendente ? 'bg-amber-500 text-slate-950' : 'bg-[#0F172A] text-white'} text-xs font-extrabold flex items-center justify-center shrink-0">${AppCore.escapeHtml(iniciais)}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-slate-900 truncate">${AppCore.escapeHtml(c.nomeCliente)}</p>
+                <span class="text-[10px] text-slate-400 shrink-0">${AppCore.escapeHtml(c.ultimaHora || '')}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 truncate mt-0.5">${AppCore.escapeHtml(c.ultimaMensagem || '')}</p>
+              <div class="flex items-center gap-1.5 mt-1">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${c.comAtendente ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-[#16A34A]'}">${c.comAtendente ? 'Atendente' : 'Agente'}</span>
+                ${c.ultimoOrcNumero ? `<span class="text-[10px] font-semibold text-slate-400">#${c.ultimoOrcNumero}</span>` : ''}
+              </div>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function renderChat() {
+      const est = AppCore.getEstado();
+      renderConversationList();
+
+      const telAtivo = AppCore.getTelefoneSelecionado();
+      const convAtiva = (AppCore.getConversas() || []).find((c) => c.telefone === telAtivo);
+      const nomeHeader = convAtiva?.nomeCliente || est.config.loja;
+      const comAtendente = convAtiva ? Boolean(convAtiva.comAtendente) : Boolean(est.sessao.comAtendente);
+
+      document.getElementById('chat-header-avatar').textContent = String(nomeHeader).slice(0, 2).toUpperCase();
+      document.getElementById('chat-header-title').textContent = convAtiva ? `${nomeHeader} · ${telAtivo}` : est.config.loja;
+      document.getElementById('chat-header-status').textContent = comAtendente ? 'Atendente humano assumiu (agente pausado)' : 'Agente atendendo automaticamente';
+      document.getElementById('chat-modo-pill').textContent = AppCore.isModoRemoto() ? 'WhatsApp real' : 'Simulador';
+      document.getElementById('btn-assumir-ia').textContent = comAtendente ? 'Devolver para o agente' : 'Assumir conversa';
+
+      // Filtra mensagens SOMENTE da conversa selecionada (quando houver múltiplas)
+      const todasMsgs = est.mensagens || [];
+      const msgs = telAtivo && todasMsgs.some((m) => m.telefone)
+        ? todasMsgs.filter((m) => m.telefone === telAtivo)
+        : todasMsgs;
+
+      const box = document.getElementById('chat-messages');
+      box.innerHTML = msgs.length
+        ? msgs.map((m) => {
+          if (m.autor === 'sistema') {
+            return `<div class="text-center"><span class="inline-block px-3 py-1 rounded-full bg-slate-200 text-slate-600 text-[11px] font-semibold">${AppCore.escapeHtml(m.texto)}</span></div>`;
+          }
+          const isCliente = m.autor === 'cliente';
+          return `
+            <div class="flex ${isCliente ? 'justify-start' : 'justify-end'}">
+              <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${isCliente ? 'bg-white text-slate-900 border border-slate-200 rounded-tl-sm' : 'bg-[#DCFCE7] text-emerald-950 rounded-tr-sm'}">
+                <div>${AppCore.formatarWhatsApp(m.texto)}</div>
+                <div class="text-[10px] opacity-60 text-right mt-1">${AppCore.escapeHtml(m.hora || '')}</div>
+              </div>
+            </div>`;
+        }).join('')
+        : '<div class="py-12 text-center text-xs text-slate-400">Nenhuma mensagem nesta conversa ainda.</div>';
+      box.scrollTop = box.scrollHeight;
+
+      document.getElementById('chat-quick-scenarios').innerHTML = AppCore.CENARIOS_RAPIDOS.map((c) => `
+        <button type="button" onclick="dispararCenario(${AppCore.escapeHtml(JSON.stringify(c.texto))})" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700">${AppCore.escapeHtml(c.label)}</button>
+      `).join('');
+
+      const orcContato = telAtivo
+        ? (est.orcamentos || []).find((o) => o.telefone === telAtivo)
+        : est.orcamentos[0];
+      document.getElementById('chat-raiox').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-slate-50 space-y-1 text-xs">
+          <p><strong>Telefone:</strong> ${AppCore.escapeHtml(telAtivo || 'Simulador')}</p>
+          <p><strong>Status:</strong> ${comAtendente ? 'Com atendente' : 'Agente ativo'}</p>
+          <p><strong>Desconto PIX:</strong> ${est.config.descontoVista}%</p>
+          <p><strong>Próxima entrega:</strong> ${AppCore.escapeHtml(est.config.proximaEntrega)}</p>
+        </div>
+        ${orcContato ? `
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <p class="text-xs font-bold text-slate-500">Último orçamento · #${orcContato.numero}</p>
+            <p class="text-xs text-slate-700">${AppCore.escapeHtml(orcContato.resumo)}</p>
+            <p class="text-lg font-extrabold text-slate-900 tabular-nums">${AppCore.brl(orcContato.total)}</p>
+            <div>${statusBadgeHTML(orcContato.status)}</div>
+            <button onclick="openDrawer(${orcContato.numero})" class="w-full py-2 rounded-lg bg-[#0F172A] text-white text-xs font-bold">Ver detalhes do orçamento</button>
+          </div>` : '<p class="text-xs text-slate-400">Nenhum orçamento gerado para este contato ainda.</p>'}`;
+    }
+
+    function setChatAutor(a) {
+      chatAutor = a;
+      document.getElementById('autor-cliente').className = a === 'cliente' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F172A] text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+      document.getElementById('autor-atendente').className = a === 'atendente' ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0F172A] text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600';
+    }
+
+    function enviarChat(e) {
+      e.preventDefault();
+      const inp = document.getElementById('chat-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      if (chatAutor === 'atendente') AppCore.enviarMensagemAtendente(txt);
+      else AppCore.enviarMensagemCliente(txt);
+    }
+
+    function dispararCenario(txt) {
+      setChatAutor('cliente');
+      AppCore.enviarMensagemCliente(txt);
+    }
+
+    function toggleAssumirIA() {
+      if (AppCore.getEstado().sessao.comAtendente) {
+        AppCore.devolverParaAssistente();
+        showToast('Conversa devolvida para o agente.');
+      } else {
+        AppCore.assumirConversa();
+        showToast('Você assumiu a conversa. Agente pausado.');
+      }
+    }
+
+    // Catálogo + Score de Qualidade (70% / 90% / 100%)
+    function renderCatalogQuality() {
+      const box = document.getElementById('catalog-quality-card');
+      if (!box) return;
+      const q = AppCore.calcularQualidadeCatalogo();
+      box.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Qualidade do Catálogo</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${q.classe}">${AppCore.escapeHtml(q.nivel)}</span>
+            </div>
+            <p class="text-xs text-slate-500">${q.totalItens} item(ns) avaliados · 70% mínimo seguro · 90% vendedor consultivo · 100% especialista com upsell e política de falta.</p>
+          </div>
+          <div class="flex items-center gap-4 shrink-0">
+            <div class="text-right">
+              <span class="text-2xl font-extrabold text-slate-900 tabular-nums">${q.score}%</span>
+              <div class="w-36 h-2 rounded-full bg-slate-100 overflow-hidden mt-1">
+                <div class="h-full ${q.bar} rounded-full transition-all" style="width:${Math.min(100, q.score)}%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100 text-xs">
+          <div><span class="text-slate-500">Base obrigatória (70%)</span><p class="font-extrabold text-slate-900 tabular-nums mt-0.5">${q.pctBase}%</p></div>
+          <div><span class="text-slate-500">Consultivo (90%)</span><p class="font-extrabold text-slate-900 tabular-nums mt-0.5">${q.pctConsultivo}%</p></div>
+          <div><span class="text-slate-500">Especialista (100%)</span><p class="font-extrabold text-slate-900 tabular-nums mt-0.5">${q.pctEspecialista}%</p></div>
+        </div>`;
+    }
+
+    function renderCatalog() {
+      renderCatalogQuality();
+      const q = (document.getElementById('catalog-search')?.value || '').toLowerCase();
+      const cat = document.getElementById('catalog-filter')?.value || 'TODAS';
+      const lista = (AppCore.getEstado().catalogo || []).filter((p) => {
+        const alvo = [
+          AppCore.nomeProduto(p),
+          p.id,
+          p.categoria,
+          p.familia,
+          p.marca,
+          p.especificacao,
+          p.sinonimos
+        ].filter(Boolean).join(' ').toLowerCase();
+        return (cat === 'TODAS' || p.cat === cat) && (!q || alvo.includes(q));
+      });
+      document.getElementById('catalog-tbody').innerHTML = lista.map((p) => {
+        const sc = AppCore.calcularScoreItem(p);
+        const scCls = sc >= 95 ? 'bg-emerald-50 text-[#16A34A]' : sc >= 85 ? 'bg-blue-50 text-blue-700' : sc >= 70 ? 'bg-amber-50 text-amber-800' : 'bg-red-50 text-red-700';
+        return `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3.5 px-5 font-mono text-xs text-slate-500">${AppCore.escapeHtml(p.id)}</td>
+          <td class="py-3.5 px-4">
+            <div class="font-semibold text-slate-900">${AppCore.escapeHtml(AppCore.nomeProduto(p))}</div>
+            ${p.especificacao || p.marca ? `<div class="text-[11px] text-slate-500 mt-0.5">${AppCore.escapeHtml([p.especificacao, p.marca].filter(Boolean).join(' · '))}</div>` : ''}
+          </td>
+          <td class="py-3.5 px-4 text-xs text-slate-600">
+            <div class="font-semibold">${AppCore.escapeHtml(p.categoria || p.cat)}</div>
+            ${p.familia ? `<div class="text-[11px] text-slate-400">${AppCore.escapeHtml(p.familia)}</div>` : ''}
+          </td>
+          <td class="py-3.5 px-4">
+            <div class="inline-flex items-center gap-1.5">
+              <input type="number" step="0.10" min="0" value="${Number(AppCore.precoProduto(p) || 0).toFixed(2)}" onchange="AppCore.atualizarPrecoProduto('${AppCore.escapeHtml(p.id)}', this.value); showToast('Preço salvo!')" class="w-24 px-2.5 py-1 rounded-lg border border-slate-200 font-bold text-slate-900 tabular-nums outline-none focus:border-blue-500" />
+              <span class="text-[11px] text-slate-400">${AppCore.labelUnidadePreco(p)}</span>
+            </div>
+          </td>
+          <td class="py-3.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${scCls}">${sc}%</span></td>
+          <td class="py-3.5 px-3 text-right">
+            <button onclick="AppCore.alternarDisponibilidadeProduto('${AppCore.escapeHtml(p.id)}'); showToast('Disponibilidade atualizada!')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${p.ativo !== false ? 'bg-emerald-50 text-[#16A34A] border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">
+              <span class="w-1.5 h-1.5 rounded-full ${p.ativo !== false ? 'bg-[#16A34A]' : 'bg-slate-400'}"></span>
+              ${p.ativo !== false ? 'Ativo' : 'Pausado'}
+            </button>
+          </td>
+          <td class="py-3.5 px-5 text-right">
+            <button onclick="openEditProductModal('${AppCore.escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-[#0F172A] hover:text-white text-xs font-bold text-slate-700 transition-colors">Editar</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function limparCamposModalProduto() {
+      ['np-code', 'np-name', 'np-categoria', 'np-especificacao', 'np-familia', 'np-marca', 'np-sinonimos', 'np-dica', 'np-alternativa', 'np-complementares', 'np-regras'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('np-cat').value = 'diverso';
+      document.getElementById('np-un').value = 'un';
+      document.getElementById('np-price').value = '0';
+      document.getElementById('np-politica').value = 'sugerir_alternativa';
+      document.getElementById('np-code').disabled = false;
+    }
+
+    function openNewProductModal() {
+      editingProductId = null;
+      limparCamposModalProduto();
+      document.getElementById('product-modal-title').textContent = 'Novo Produto';
+      document.getElementById('product-modal').classList.replace('hidden', 'flex');
+    }
+
+    function openEditProductModal(id) {
+      const p = (AppCore.getEstado().catalogo || []).find((x) => x.id === id);
+      if (!p) return;
+      editingProductId = p.id;
+      document.getElementById('product-modal-title').textContent = `Editar · ${p.id}`;
+      document.getElementById('np-code').value = p.id;
+      document.getElementById('np-code').disabled = true;
+      document.getElementById('np-name').value = AppCore.nomeProduto(p);
+      document.getElementById('np-categoria').value = p.categoria || '';
+      document.getElementById('np-especificacao').value = p.especificacao || '';
+      document.getElementById('np-cat').value = p.cat || 'diverso';
+      document.getElementById('np-un').value = p.unidade || 'un';
+      document.getElementById('np-price').value = Number(AppCore.precoProduto(p) || 0).toFixed(2);
+      document.getElementById('np-familia').value = p.familia || '';
+      document.getElementById('np-marca').value = p.marca || '';
+      document.getElementById('np-sinonimos').value = p.sinonimos || '';
+      document.getElementById('np-dica').value = p.aplicacaoDica || '';
+      document.getElementById('np-politica').value = p.politicaFalta || 'informar_indisponivel';
+      document.getElementById('np-alternativa').value = p.alternativaSku || '';
+      document.getElementById('np-complementares').value = p.complementaresSkus || '';
+      document.getElementById('np-regras').value = p.regrasVenda || '';
+      document.getElementById('product-modal').classList.replace('hidden', 'flex');
+    }
+
+    function closeNewProductModal() { document.getElementById('product-modal').classList.replace('flex', 'hidden'); }
+
+    function saveNewProduct() {
+      const nome = document.getElementById('np-name').value.trim();
+      if (!nome) return showToast('Informe o nome do produto.');
+      const prod = {
+        id: editingProductId || document.getElementById('np-code').value.trim(),
+        nome,
+        categoria: document.getElementById('np-categoria').value.trim(),
+        especificacao: document.getElementById('np-especificacao').value.trim(),
+        cat: document.getElementById('np-cat').value,
+        unidade: document.getElementById('np-un').value,
+        preco: document.getElementById('np-price').value,
+        familia: document.getElementById('np-familia').value.trim(),
+        marca: document.getElementById('np-marca').value.trim(),
+        sinonimos: document.getElementById('np-sinonimos').value.trim(),
+        aplicacao_dica: document.getElementById('np-dica').value.trim(),
+        politica_falta: document.getElementById('np-politica').value,
+        alternativa_sku: document.getElementById('np-alternativa').value.trim(),
+        complementares_skus: document.getElementById('np-complementares').value.trim(),
+        regras_venda: document.getElementById('np-regras').value.trim()
+      };
+      AppCore.salvarProdutoCompleto(prod, Boolean(editingProductId));
+      closeNewProductModal();
+      showToast(editingProductId ? `"${nome}" atualizado!` : `"${nome}" adicionado ao catálogo!`);
+    }
+
+    function baixarModeloCsv() {
+      const cab = 'sku;categoria;familia;nome;especificacao;marca;unidade;preco;ativo;sinonimos;aplicacao_dica;alternativa_sku;politica_falta;complementares_skus;regras_venda;obs';
+      const ex1 = 'FF-081;Metalon e Tubos;Metalon;Metalon Retangular 60x40 #18;Chapa #18 (1,2mm) · Barra 6m;Aço Brasil;barra;138.00;true;metalon 60x40, tubo 60x40;Ideal para estruturas e portões maiores.;FF-041;sugerir_alternativa;FF-018,FF-019;Barra inteira de 6m.;Exemplo';
+      const ex2 = 'FF-082;Cadeados;Cadeado Latão;Cadeado Latão 60mm;Corpo latão maciço · 2 chaves;Papaiz;un;64.00;true;cadeado 60, cadeado grande;Alta segurança para portões externos.;FF-069;sugerir_alternativa;FF-078;Acompanha 2 chaves.;Exemplo';
+      const csv = '\uFEFF' + [cab, ex1, ex2].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'modelo_catalogo_orcametal.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function lerArquivoCsv(e) {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const texto = String(reader.result || '').replace(/^\uFEFF/, '');
+        const linhas = texto.split(/\r?\n/).filter((l) => l.trim());
+        if (linhas.length < 2) return showToast('CSV vazio ou sem linhas de dados.');
+        const sep = linhas[0].includes(';') ? ';' : ',';
+        const headers = linhas[0].split(sep).map((h) => h.trim().toLowerCase());
+        csvBuffer = linhas.slice(1).map((linha) => {
+          const cols = linha.split(sep).map((c) => c.trim().replace(/^"|"$/g, ''));
+          const obj = {};
+          headers.forEach((h, i) => { obj[h] = cols[i] ?? ''; });
+          return {
+            id: obj.sku || obj.id || '',
+            cat: 'diverso',
+            categoria: obj.categoria || '',
+            familia: obj.familia || '',
+            nome: obj.nome || obj.produto || '',
+            especificacao: obj.especificacao || '',
+            marca: obj.marca || '',
+            unidade: obj.unidade || 'un',
+            preco: Number(String(obj.preco || obj.preco_unitario || '0').replace(',', '.')) || 0,
+            ativo: !['false', '0', 'nao', 'não', 'inativo'].includes(String(obj.ativo || obj.estoque_ativo || 'true').toLowerCase()),
+            sinonimos: obj.sinonimos || '',
+            aplicacao_dica: obj.aplicacao_dica || '',
+            alternativa_sku: obj.alternativa_sku || '',
+            politica_falta: obj.politica_falta || 'informar_indisponivel',
+            complementares_skus: obj.complementares_skus || '',
+            regras_venda: obj.regras_venda || '',
+            obs: obj.obs || obj.observacao || ''
+          };
+        }).filter((p) => p.nome);
+
+        if (!csvBuffer.length) return showToast('Nenhum produto válido encontrado no CSV.');
+        document.getElementById('csv-preview-sub').textContent = `${csvBuffer.length} produto(s) prontos para importar (upsert por SKU).`;
+        document.getElementById('csv-preview-tbody').innerHTML = csvBuffer.slice(0, 50).map((p) => `
+          <tr>
+            <td class="p-2.5 font-mono text-slate-500">${AppCore.escapeHtml(p.id || '(auto)')}</td>
+            <td class="p-2.5 font-semibold text-slate-900">${AppCore.escapeHtml(p.nome)}</td>
+            <td class="p-2.5 text-slate-600">${AppCore.escapeHtml(p.categoria || '—')}</td>
+            <td class="p-2.5 text-slate-600">${AppCore.escapeHtml(p.unidade)}</td>
+            <td class="p-2.5 text-right font-bold tabular-nums">${AppCore.brl(p.preco)}</td>
+          </tr>`).join('');
+        document.getElementById('csv-preview-modal').classList.replace('hidden', 'flex');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function fecharCsvModal() {
+      document.getElementById('csv-preview-modal').classList.replace('flex', 'hidden');
+    }
+
+    async function confirmarImportacaoCsv() {
+      if (!csvBuffer.length) return;
+      const btn = document.getElementById('csv-confirm-btn');
+      btn.disabled = true;
+      btn.textContent = 'Importando...';
+      try {
+        const res = await AppCore.importarProdutosCsv(csvBuffer);
+        fecharCsvModal();
+        showToast(`${res.importados} produto(s) importado(s) com sucesso!`);
+      } catch (err) {
+        showToast('Erro na importação: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Importar agora';
+        csvBuffer = [];
+      }
+    }
+
+    // Performance & Resumo Semanal
+    function renderPerformance() {
+      const m = AppCore.calcularMetricas();
+      const adv = AppCore.calcularPerformanceAvancada();
+      document.getElementById('perf-cards').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Tempo médio agente</p><p class="text-2xl font-extrabold text-[#16A34A] mt-1 tabular-nums">${AppCore.formatarTempo(m.tempoMedioBot)}</p><p class="text-[11px] text-slate-400 mt-1">Manual: ~${AppCore.formatarTempo(m.tempoMedioManual)}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Fora do horário (24/7)</p><p class="text-2xl font-extrabold text-blue-600 mt-1 tabular-nums">${adv.pctForaHorario}%</p><p class="text-[11px] text-slate-400 mt-1">${adv.foraHorario} orçamento(s) à noite/fim de semana</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Atendimento automático</p><p class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">${adv.pctAuto}%</p><p class="text-[11px] text-slate-400 mt-1">Sem precisar de humano no início</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5"><p class="text-xs font-semibold text-slate-500">Horas economizadas</p><p class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">${adv.horasMes}h</p><p class="text-[11px] text-slate-400 mt-1">Base: 8 min por orçamento</p></div>`;
+
+      const f = document.getElementById('perf-funnel');
+      if (f) {
+        const pctOrc = adv.conversasTotal ? Math.round((adv.totalOrcs / adv.conversasTotal) * 100) : 0;
+        const pctFec = adv.totalOrcs ? Math.round((adv.fechados / adv.totalOrcs) * 100) : 0;
+        f.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-50"><p class="text-[11px] font-bold uppercase text-slate-500">1. Conversas iniciadas</p><p class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">${adv.conversasTotal}</p></div>
+          <div class="p-4 rounded-xl bg-blue-50"><p class="text-[11px] font-bold uppercase text-blue-700">2. Orçamentos gerados</p><p class="text-2xl font-extrabold text-blue-900 mt-1 tabular-nums">${adv.totalOrcs} <span class="text-xs font-bold text-blue-600">(${pctOrc}%)</span></p></div>
+          <div class="p-4 rounded-xl bg-emerald-50"><p class="text-[11px] font-bold uppercase text-emerald-800">3. Pedidos fechados</p><p class="text-2xl font-extrabold text-[#16A34A] mt-1 tabular-nums">${adv.fechados} <span class="text-xs font-bold text-emerald-700">(${pctFec}%)</span></p></div>`;
+      }
+    }
+    async function carregarPreviewResumo() {
+      try {
+        const res = await AppCore.obterPreviewResumoSemanal();
+        document.getElementById('resumo-preview-box').textContent = res.mensagem || 'Sem dados no período.';
+      } catch (err) {
+        showToast('Erro ao carregar prévia: ' + err.message);
+      }
+    }
+    async function dispararResumoAgora() {
+      try {
+        await AppCore.enviarResumoSemanalManual();
+        showToast('Resumo semanal disparado!');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    // Configurações
+    function preencherConfigForm() {
+      const c = AppCore.getEstado().config;
+      document.getElementById('cfg-loja').value = c.loja || '';
+      document.getElementById('cfg-entrega').value = c.proximaEntrega || '';
+      document.getElementById('cfg-desconto').value = c.descontoVista ?? 3;
+      document.getElementById('cfg-esp').value = String(c.espPadrao || 25);
+      document.getElementById('cfg-validade').value = c.validadeDias || 5;
+      document.getElementById('cfg-parcelamento').value = c.parcelamento || '';
+      document.getElementById('cfg-horario').value = c.horario || '';
+      document.getElementById('cfg-copiloto').checked = Boolean(c.copiloto);
+      document.getElementById('cfg-wa-provider').value = c.whatsappProvider || 'evolution';
+      document.getElementById('cfg-wa-instance').value = c.whatsappInstance || '';
+      document.getElementById('cfg-plano').value = c.plano || 'essencial';
+      document.getElementById('cfg-dono-wa').value = c.donoWhatsapp || '';
+    }
+    function salvarConfigForm(e) {
+      e.preventDefault();
+      const plano = document.getElementById('cfg-plano').value;
+      AppCore.atualizarConfig({
+        loja: document.getElementById('cfg-loja').value.trim(),
+        proximaEntrega: document.getElementById('cfg-entrega').value.trim(),
+        descontoVista: Number(document.getElementById('cfg-desconto').value) || 0,
+        espPadrao: Number(document.getElementById('cfg-esp').value) || 25,
+        validadeDias: Number(document.getElementById('cfg-validade').value) || 5,
+        parcelamento: document.getElementById('cfg-parcelamento').value.trim(),
+        horario: document.getElementById('cfg-horario').value.trim(),
+        copiloto: document.getElementById('cfg-copiloto').checked,
+        whatsappProvider: document.getElementById('cfg-wa-provider').value,
+        whatsappInstance: document.getElementById('cfg-wa-instance').value.trim(),
+        plano,
+        limiteOrcamentosMes: plano === 'pro' ? 1000 : 300,
+        donoWhatsapp: document.getElementById('cfg-dono-wa').value.trim()
+      });
+      showToast('Configurações salvas!');
+    }
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+    AppCore.inscrever(renderAll);
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
