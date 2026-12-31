@@ -33,6 +33,15 @@
 </head>
 <body class="min-h-screen flex bg-[#F8FAFC] text-slate-900 overflow-x-hidden">
 
+  <!-- Auth-gate: esconde o painel até validar sessão autenticada (evita flash de dados demo) -->
+  <div id="auth-gate" class="fixed inset-0 z-[100] bg-[#F8FAFC] flex items-center justify-center p-6">
+    <div class="text-center space-y-2">
+      <div class="w-10 h-10 rounded-xl bg-[#0F172A] text-white font-extrabold text-sm flex items-center justify-center mx-auto">OM</div>
+      <p class="text-sm font-bold text-slate-800">Verificando sessão...</p>
+      <p class="text-xs text-slate-500">Aguarde um instante.</p>
+    </div>
+  </div>
+
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebar-backdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-950/60 z-40 hidden lg:hidden"></div>
 
@@ -1344,7 +1353,7 @@
         const ativa = c.telefone === telAtivo;
         const iniciais = String(c.nomeCliente || 'C').split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase();
         return `
-          <button type="button" onclick="AppCore.selecionarConversa('${AppCore.escapeHtml(c.telefone)}')" class="w-full text-left px-3.5 py-3 flex items-start gap-3 transition-colors ${ativa ? 'bg-blue-50/90 border-l-4 border-l-blue-600' : 'hover:bg-slate-50'}">
+          <button type="button" data-action="select-conv" data-tel="${AppCore.escapeHtml(c.telefone)}" class="w-full text-left px-3.5 py-3 flex items-start gap-3 transition-colors ${ativa ? 'bg-blue-50/90 border-l-4 border-l-blue-600' : 'hover:bg-slate-50'}">
             <div class="w-9 h-9 rounded-full ${c.comAtendente ? 'bg-amber-500 text-slate-950' : 'bg-[#0F172A] text-white'} text-xs font-extrabold flex items-center justify-center shrink-0">${AppCore.escapeHtml(iniciais)}</div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-2">
@@ -1401,7 +1410,7 @@
       box.scrollTop = box.scrollHeight;
 
       document.getElementById('chat-quick-scenarios').innerHTML = AppCore.CENARIOS_RAPIDOS.map((c) => `
-        <button type="button" onclick="dispararCenario(${AppCore.escapeHtml(JSON.stringify(c.texto))})" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700">${AppCore.escapeHtml(c.label)}</button>
+        <button type="button" data-action="quick-scenario" data-texto="${AppCore.escapeHtml(c.texto)}" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700">${AppCore.escapeHtml(c.label)}</button>
       `).join('');
 
       const orcContato = telAtivo
@@ -1517,19 +1526,19 @@
           </td>
           <td class="py-3.5 px-4">
             <div class="inline-flex items-center gap-1.5">
-              <input type="number" step="0.10" min="0" value="${Number(AppCore.precoProduto(p) || 0).toFixed(2)}" onchange="AppCore.atualizarPrecoProduto('${AppCore.escapeHtml(p.id)}', this.value); showToast('Preço salvo!')" class="w-24 px-2.5 py-1 rounded-lg border border-slate-200 font-bold text-slate-900 tabular-nums outline-none focus:border-blue-500" />
-              <span class="text-[11px] text-slate-400">${AppCore.labelUnidadePreco(p)}</span>
+              <input type="number" step="0.10" min="0" value="${Number(AppCore.precoProduto(p) || 0).toFixed(2)}" data-action="prod-price" data-prod-id="${AppCore.escapeHtml(p.id)}" class="w-24 px-2.5 py-1 rounded-lg border border-slate-200 font-bold text-slate-900 tabular-nums outline-none focus:border-blue-500" />
+              <span class="text-[11px] text-slate-400">${AppCore.escapeHtml(AppCore.labelUnidadePreco(p))}</span>
             </div>
           </td>
           <td class="py-3.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${scCls}">${sc}%</span></td>
           <td class="py-3.5 px-3 text-right">
-            <button onclick="AppCore.alternarDisponibilidadeProduto('${AppCore.escapeHtml(p.id)}'); showToast('Disponibilidade atualizada!')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${p.ativo !== false ? 'bg-emerald-50 text-[#16A34A] border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">
+            <button type="button" data-action="prod-toggle" data-prod-id="${AppCore.escapeHtml(p.id)}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${p.ativo !== false ? 'bg-emerald-50 text-[#16A34A] border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}">
               <span class="w-1.5 h-1.5 rounded-full ${p.ativo !== false ? 'bg-[#16A34A]' : 'bg-slate-400'}"></span>
               ${p.ativo !== false ? 'Ativo' : 'Pausado'}
             </button>
           </td>
           <td class="py-3.5 px-5 text-right">
-            <button onclick="openEditProductModal('${AppCore.escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-[#0F172A] hover:text-white text-xs font-bold text-slate-700 transition-colors">Editar</button>
+            <button type="button" data-action="prod-edit" data-prod-id="${AppCore.escapeHtml(p.id)}" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-[#0F172A] hover:text-white text-xs font-bold text-slate-700 transition-colors">Editar</button>
           </td>
         </tr>`;
       }).join('');
@@ -1765,9 +1774,60 @@
       showToast('Configurações salvas!');
     }
 
+    // Event delegation segura (evita XSS por interpolação em atributos inline)
+    document.getElementById('conversation-list')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action="select-conv"]');
+      if (btn && btn.dataset.tel) AppCore.selecionarConversa(btn.dataset.tel);
+    });
+    document.getElementById('chat-quick-scenarios')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action="quick-scenario"]');
+      if (btn && btn.dataset.texto) dispararCenario(btn.dataset.texto);
+    });
+    document.getElementById('catalog-tbody')?.addEventListener('click', (e) => {
+      const btnToggle = e.target.closest('[data-action="prod-toggle"]');
+      if (btnToggle && btnToggle.dataset.prodId) {
+        AppCore.alternarDisponibilidadeProduto(btnToggle.dataset.prodId);
+        showToast('Disponibilidade atualizada!');
+        return;
+      }
+      const btnEdit = e.target.closest('[data-action="prod-edit"]');
+      if (btnEdit && btnEdit.dataset.prodId) openEditProductModal(btnEdit.dataset.prodId);
+    });
+    document.getElementById('catalog-tbody')?.addEventListener('change', (e) => {
+      const inp = e.target.closest('[data-action="prod-price"]');
+      if (inp && inp.dataset.prodId) {
+        AppCore.atualizarPrecoProduto(inp.dataset.prodId, inp.value);
+        showToast('Preço salvo!');
+      }
+    });
+
+    function liberarAuthGate() {
+      const gate = document.getElementById('auth-gate');
+      if (gate) gate.classList.add('hidden');
+    }
+
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
     AppCore.inscrever(renderAll);
-    window.addEventListener('DOMContentLoaded', renderAll);
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!/^https?:/.test(window.location.protocol)) {
+        liberarAuthGate();
+        renderAll();
+        return;
+      }
+      fetch('/api/auth')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!d || !d.autenticado) {
+            window.location.replace('login.html');
+            return;
+          }
+          liberarAuthGate();
+          renderAll();
+        })
+        .catch(() => {
+          window.location.replace('login.html');
+        });
+    });
   </script>
 </body>
 </html>

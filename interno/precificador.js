@@ -1,6 +1,6 @@
 'use strict';
 /*
- * FerroFlow — Precificador / Calculadora de ROI Editável (Reunião Presencial).
+ * OrçaMetal — Precificador / Calculadora de ROI Editável (Reunião Presencial).
  * Reutilizável tanto dentro do painel (aba Precificador ROI) quanto na página standalone precificador.html.
  *
  * Alinhado com os planos oficiais da Landing Page:
@@ -9,7 +9,7 @@
  * - Piloto:    30% OFF padrão na implantação (editável na reunião; desconto na mensalidade também editável)
  */
 const PrecificadorROI = (() => {
-  const STORAGE_KEY = 'ferroflow_precificador_v1';
+  const STORAGE_KEY = 'orcametal_precificador_v2';
 
   const DEFAULTS = {
     // Operação & Equipe
@@ -26,7 +26,7 @@ const PrecificadorROI = (() => {
     conversaoAutoPct: 26,
     margemLucroPct: 30,
 
-    // Planos FerroFlow
+    // Planos OrçaMetal
     planoSelecionado: 'essencial', // 'essencial' | 'pro'
     clientePiloto: true,
     mensalidadeEssencial: 490,
@@ -36,7 +36,7 @@ const PrecificadorROI = (() => {
     descontoPilotoSetupPct: 30,
     descontoPilotoMensalPct: 0,
 
-    // Fórmula por Valor (estilo Luciana)
+    // Fórmula por Valor
     recorrenciaValorPct: 15,
     setupValorMult: 2 // 1 | 2 | 3
   };
@@ -97,7 +97,7 @@ const PrecificadorROI = (() => {
 
     const impactoMensal = economiaTempoMes + receitaExtraMes;
 
-    // FerroFlow
+    // OrçaMetal
     const isPro = p.planoSelecionado === 'pro';
     const acimaEssencial = orcamentosMes > 300 && !isPro;
     const mensalBase = isPro ? Math.max(0, num(p.mensalidadePro, 690)) : Math.max(0, num(p.mensalidadeEssencial, 490));
@@ -115,7 +115,7 @@ const PrecificadorROI = (() => {
     const roiMultiplo = mensalFF > 0 ? impactoMensal / mensalFF : 0;
     const paybackDias = impactoMensal > 0 ? Math.max(1, Math.round(((mensalFF + setupFF) / impactoMensal) * 30)) : 0;
 
-    // Fórmula por Valor (estilo Luciana)
+    // Fórmula por Valor
     const recPct = Math.max(0, Math.min(100, num(p.recorrenciaValorPct, 15)));
     const setupMult = [1, 2, 3].includes(Number(p.setupValorMult)) ? Number(p.setupValorMult) : 2;
     const recorrenciaValor = impactoMensal * (recPct / 100);
@@ -231,7 +231,7 @@ const PrecificadorROI = (() => {
 
         <!-- Comparativo Lado a Lado -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <!-- Card FerroFlow -->
+          <!-- Card OrçaMetal -->
           <div class="bg-white rounded-2xl border-2 border-[#0F172A] p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5">
             <div class="space-y-4">
               <div class="flex flex-wrap items-start justify-between gap-3">
@@ -282,12 +282,12 @@ const PrecificadorROI = (() => {
             </div>
           </div>
 
-          <!-- Card Fórmula por Valor (estilo Luciana) -->
+          <!-- Card Fórmula por Valor -->
           <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between gap-5">
             <div class="space-y-4">
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Fórmula por Valor (estilo Luciana)</h3>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Fórmula por Valor</h3>
                   <p class="text-xs text-slate-500 mt-0.5">Cobrança percentual (${r.recPct}%) sobre o ganho mensal estimado.</p>
                 </div>
                 <div class="inline-flex bg-slate-100 p-1 rounded-xl gap-1" aria-label="Multiplicador de implantação">
@@ -416,7 +416,7 @@ const PrecificadorROI = (() => {
                 <input type="number" min="0" max="100" step="5" data-field="descontoPilotoMensalPct" value="${p.descontoPilotoMensalPct}" class="${inputCls}" />
               </div>
               <div class="col-span-2">
-                <label class="${labelCls}">% Recorrência Fórmula por Valor (estilo Luciana)</label>
+                <label class="${labelCls}">% Recorrência Fórmula por Valor</label>
                 <input type="number" min="1" max="50" step="1" data-field="recorrenciaValorPct" value="${p.recorrenciaValorPct}" class="${inputCls}" />
               </div>
             </div>

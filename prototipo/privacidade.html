@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidade — OrçaMetal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif; background: #F8FAFC; color: #0F172A; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-[#0F172A] text-white border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-5 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 font-extrabold tracking-tight">
+        <span class="w-8 h-8 rounded-lg bg-[#2563EB] text-white text-xs flex items-center justify-center">OM</span>
+        <span>OrçaMetal</span>
+      </a>
+      <a href="/" class="text-xs font-semibold text-slate-300 hover:text-white transition-colors">← Voltar para o site</a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-5 py-10 sm:py-14 space-y-8">
+    <div class="space-y-2 border-b border-slate-200 pb-6">
+      <p class="text-xs font-bold uppercase tracking-wider text-[#2563EB]">LGPD · Lei nº 13.709/2018</p>
+      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Política de Privacidade</h1>
+      <p class="text-sm text-slate-500">Última atualização: dezembro de 2026</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6 text-sm text-slate-700 leading-relaxed">
+      <section class="space-y-2">
+        <h2 class="text-base font-extrabold text-slate-900">1. Papéis no tratamento de dados</h2>
+        <p>No serviço <strong>OrçaMetal</strong>, cada loja contratante atua como <strong>Controladora</strong> dos dados pessoais de seus clientes finais (definindo finalidade, preços, prazos e atendimento). O <strong>OrçaMetal</strong> atua como <strong>Operador</strong>, processando tecnicamente as mensagens recebidas via WhatsApp e exibindo os orçamentos no painel administrativo da própria loja, com isolamento lógico por estabelecimento.</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-extrabold text-slate-900">2. Quais dados são tratados</h2>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>Número de telefone e nome de perfil exibido no WhatsApp.</li>
+          <li>Conteúdo de mensagens enviadas para solicitar orçamento (texto, áudio transcrito ou foto de lista de materiais).</li>
+          <li>Registros de orçamentos gerados, status de atendimento e logs técnicos mínimos (com telefone mascarado em registros operacionais).</li>
+          <li>Para usuários do painel web da loja: e-mail, nome, perfil de acesso e senha armazenada apenas como hash criptográfico (PBKDF2-SHA256).</li>
+        </ul>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-extrabold text-slate-900">3. Finalidade e base legal</h2>
+        <p>Os dados são utilizados exclusivamente para elaborar cotações, responder dúvidas comerciais sobre produtos, entrega e pagamento, transferir o atendimento para a equipe humana da loja e gerar relatórios internos agregados para o gestor do estabelecimento (execução de procedimentos preliminares de contrato e legítimo interesse).</p>
+        <p><strong>Não vendemos nem compartilhamos dados pessoais com terceiros para publicidade.</strong></p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-extrabold text-slate-900">4. Segurança e armazenamento</h2>
+        <p>Adotamos criptografia em trânsito (HTTPS/TLS com HSTS), autenticação por cookies protegidos (<code>HttpOnly</code> e <code>SameSite=Strict</code>), isolamento multi-tenant por loja, proteção contra CSRF, limitação de requisições e políticas de controle de acesso no banco de dados (Row Level Security).</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-extrabold text-slate-900">5. Prazo de retenção e descarte</h2>
+        <p>O histórico de mensagens no WhatsApp é mantido pelo prazo padrão de <strong>180 dias</strong> e eliminado automaticamente por rotina semanal agendada. Registros temporários de limitação de uso são descartados após 24 horas. Registros comerciais de orçamentos podem ser mantidos pelo período necessário para obrigações legais e histórico da loja contratante.</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-extrabold text-slate-900">6. Seus direitos (art. 18 da LGPD)</h2>
+        <p>Você pode solicitar confirmação de tratamento, acesso, correção, anonimização ou eliminação de seus dados pessoais diretamente à loja com a qual interagiu no WhatsApp ou entrando em contato com nosso canal de privacidade:</p>
+        <p class="font-semibold text-slate-900">E-mail do Encarregado (DPO): <a href="mailto:privacidade@orcametal.com.br" class="text-[#2563EB] underline underline-offset-2">privacidade@orcametal.com.br</a></p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bg-[#0B1120] text-slate-400 border-t border-slate-800 py-6 text-xs">
+    <div class="max-w-4xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>© 2026 OrçaMetal · Guarulhos - SP</span>
+      <div class="flex items-center gap-4">
+        <a href="/privacidade" class="text-white font-semibold">Privacidade</a>
+        <a href="/termos" class="hover:text-white transition-colors">Termos de Uso</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

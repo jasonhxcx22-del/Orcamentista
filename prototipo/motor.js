@@ -24,7 +24,7 @@ const Motor = (() => {
       .trim();
   }
 
-  const KW = '(?:colunas?|pilar(?:es)?|baldrames?|vigas?|cintas?|sapatas?|arame|farpado|barras?|vergalh\\w*|metalons?|tubos?|cantoneiras?|roldanas?|fechaduras?|dobradic\\w*|cadeados?|discos?|eletrodos?|alambrados?|hexagonal|ferro\\s*chato|corte|lambri\\w*|trelicas?|perfil|batedor\\w*|entrega|frete|embutir|sobrepor|cimento|areia|tijolos?|blocos?|telhas?|pregos?|chapas?|telas?)';
+  const KW = '(?:colunas?|pilar(?:es)?|baldrames?|vigas?|cintas?|sapatas?|arame|farpado|barras?|vergalh\\w*|metalons?|tubos?|cantoneiras?|roldanas?|fechaduras?|dobradic\\w*|cadeados?|discos?|eletrodos?|alambrados?|hexagonal|ferro\\s*chato|corte|lambri\\w*|trelicas?|perfil|batedor\\w*|embutir|sobrepor|cimento|areia|tijolos?|blocos?|telhas?|pregos?|chapas?|telas?)';
   const RE_KW = new RegExp('\\b' + KW);
 
   // ----------------------------------------------------------------- extratores

@@ -14,12 +14,9 @@ const DB = require('../lib/supabase.js');
 const Auth = require('../lib/auth.js');
 const WA = require('../lib/whatsappService.js');
 const MotorServer = require('../lib/motor-server.js');
+const Logger = require('../lib/logger.js');
 
-function mascararTelefone(tel) {
-  const s = String(tel || '').replace(/\D/g, '');
-  if (s.length <= 4) return '****';
-  return `${s.slice(0, 2)}****${s.slice(-4)}`;
-}
+const mascararTelefone = Logger.mascararTelefone;
 
 async function lerBodyBruto(req) {
   if (typeof req.body === 'string') return req.body;
@@ -269,12 +266,12 @@ module.exports = async function handler(req, res) {
 
     const envios = await WA.enviarMensagensSequenciais(extraido.telefone, resultado.respostas, loja);
     for (const item of envios) {
-      console.log('WhatsApp enviado:', JSON.stringify({
+      Logger.info('webhook_whatsapp_enviado', {
         loja: loja.slug,
         provedor: WA.getProvider(loja),
         para: mascararTelefone(extraido.telefone),
-        ok: true
-      }));
+        duracaoMs: Date.now() - inicio
+      });
       await DB.registrarMensagem(loja.id, {
         telefone: extraido.telefone,
         autor: 'bot',
@@ -288,7 +285,7 @@ module.exports = async function handler(req, res) {
       respostas: envios.length
     });
   } catch (err) {
-    console.error('Erro no webhook WhatsApp:', err.message);
+    Logger.error('webhook_erro_5xx', { status: 500, erro: err.message });
     return res.status(500).json({ erro: 'Erro interno no processamento.' });
   }
 };

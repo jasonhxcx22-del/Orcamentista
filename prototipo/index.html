@@ -114,18 +114,43 @@
         <a href="login.html" class="text-blue-300 hover:text-white transition-colors font-semibold">Abrir Painel</a>
       </nav>
 
-      <!-- Primary CTA -->
-      <div class="flex items-center gap-3">
+      <!-- Primary CTA + Botão menu mobile -->
+      <div class="flex items-center gap-2">
         <a
           href="https://wa.me/5511999999999?text=Ol%C3%A1!%20Quero%20agendar%20uma%20demonstra%C3%A7%C3%A3o%20do%20Or%C3%A7aMetal%20para%20minha%20loja."
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-md shadow-emerald-950/30 transition-all"
+          class="hidden sm:inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-md shadow-emerald-950/30 transition-all"
         >
           <span>Agendar demonstração</span>
         </a>
+        <a href="login.html" class="md:hidden inline-flex items-center px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-blue-200 transition-colors">
+          Painel
+        </a>
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          onclick="toggleMobileNav()"
+          aria-label="Abrir menu de navegação"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          class="md:hidden inline-flex items-center justify-center p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 transition-colors"
+        >
+          <svg id="mobile-menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg id="mobile-menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
       </div>
     </div>
+
+    <!-- Menu Mobile (390px) -->
+    <nav id="mobile-nav" class="hidden md:hidden bg-[#0F172A] border-t border-slate-800 px-4 py-4 space-y-1 text-sm font-semibold text-slate-200" aria-label="Menu mobile">
+      <a href="#como-funciona" onclick="fecharMobileNav()" class="block px-3 py-2.5 rounded-xl hover:bg-slate-800">Como funciona</a>
+      <a href="#segmento" onclick="fecharMobileNav()" class="block px-3 py-2.5 rounded-xl hover:bg-slate-800">Segmento</a>
+      <a href="#painel" onclick="fecharMobileNav()" class="block px-3 py-2.5 rounded-xl hover:bg-slate-800">Painel</a>
+      <a href="#planos" onclick="fecharMobileNav()" class="block px-3 py-2.5 rounded-xl hover:bg-slate-800">Planos</a>
+      <a href="login.html" onclick="fecharMobileNav()" class="block px-3 py-2.5 rounded-xl text-blue-300 hover:bg-slate-800">Abrir Painel</a>
+      <a href="https://wa.me/5511999999999?text=Ol%C3%A1!%20Quero%20agendar%20uma%20demonstra%C3%A7%C3%A3o%20do%20Or%C3%A7aMetal%20para%20minha%20loja." target="_blank" rel="noopener noreferrer" onclick="fecharMobileNav()" class="mt-2 block text-center px-4 py-3 rounded-xl bg-[#16A34A] text-white font-bold">Agendar demonstração</a>
+    </nav>
   </header>
 
   <!-- ===================================================================== -->
@@ -190,28 +215,28 @@
       <!-- Right: Interactive WhatsApp Mockup -->
       <div class="lg:col-span-6">
         <div class="bg-[#1E293B] border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden max-w-xl mx-auto">
-          <!-- Scenario Tabs -->
-          <div class="bg-[#0F172A]/80 p-2 border-b border-slate-700/80 flex gap-1.5 overflow-x-auto" role="tablist" aria-label="Cenários de atendimento">
+          <!-- Scenario Tabs (3 colunas sem corte no mobile 390px) -->
+          <div class="bg-[#0F172A]/80 p-2 border-b border-slate-700/80 grid grid-cols-3 gap-1" role="tablist" aria-label="Cenários de atendimento">
             <button
               onclick="selectScenario('ferro')"
               data-scenario="ferro"
-              class="scenario-tab flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all bg-[#2563EB] text-white shadow-sm"
+              class="scenario-tab px-1.5 sm:px-3 py-2 rounded-lg text-[10px] sm:text-xs font-bold leading-tight text-center transition-all bg-[#2563EB] text-white shadow-sm"
             >
               Ferro e Aço
             </button>
             <button
               onclick="selectScenario('aluminio')"
               data-scenario="aluminio"
-              class="scenario-tab flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800"
+              class="scenario-tab px-1.5 sm:px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold leading-tight text-center transition-all text-slate-300 hover:text-white hover:bg-slate-800"
             >
-              Alumínio &amp; Serralheria
+              Alumínio
             </button>
             <button
               onclick="selectScenario('ferragens')"
               data-scenario="ferragens"
-              class="scenario-tab flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800"
+              class="scenario-tab px-1.5 sm:px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold leading-tight text-center transition-all text-slate-300 hover:text-white hover:bg-slate-800"
             >
-              Ferragens &amp; Balcão
+              Ferragens
             </button>
           </div>
 
@@ -277,7 +302,7 @@
           Ficha desatualizada, horário errado e nenhum site rápido. O cliente da sua região pesquisa no celular, não encontra link direto e vai para o concorrente.
         </p>
         <div class="mt-5 pt-4 border-t border-slate-100 text-xs font-semibold text-[#16A34A] flex items-center gap-1.5">
-          <span>→ Com o OrçaMetal:</span> site rápido + link direto pro atendimento.
+          <span>→ Com o OrçaMetal:</span> site rápido + link direto para o atendimento.
         </div>
       </div>
 
@@ -375,9 +400,12 @@
 
     <!-- Mini Dashboard Preview -->
     <div id="painel" class="scroll-mt-24">
-      <div class="max-w-2xl mb-8">
-        <span class="text-xs font-bold uppercase tracking-wider text-[#2563EB]">Central comercial</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] mt-1 tracking-tight">Um painel limpo para controlar toda a operação</h2>
+      <div class="max-w-2xl mb-8 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#2563EB]">Central comercial</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] mt-1 tracking-tight">Um painel limpo para controlar toda a operação</h2>
+        </div>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-700 text-[11px] font-bold uppercase tracking-wider">Exemplo ilustrativo</span>
       </div>
 
       <div class="rounded-2xl bg-white shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
@@ -497,7 +525,7 @@
             <span id="pilot-knob" class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform translate-x-6"></span>
           </button>
           <span class="text-xs sm:text-sm font-bold text-[#0F172A]">
-            Condição Cliente Piloto <span class="text-[#16A34A]">(30% OFF na implantação)</span>
+            Condição Cliente Piloto <span class="text-[#16A34A]">(30% de desconto na implantação)</span>
           </span>
         </div>
       </div>
@@ -561,7 +589,7 @@
             <ul class="mt-6 space-y-3 text-sm text-slate-200">
               <li class="flex items-start gap-2.5"><svg class="w-4 h-4 mt-0.5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span><strong>Tudo do Plano Essencial</strong> com até <strong>1.000 orçamentos/mês</strong></span></li>
               <li class="flex items-start gap-2.5"><svg class="w-4 h-4 mt-0.5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Relatório semanal automático no WhatsApp do dono (segunda, 08h)</span></li>
-              <li class="flex items-start gap-2.5"><svg class="w-4 h-4 mt-0.5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Site One-Page profissional pronto no ar com botão pro WhatsApp (hospedagem inclusa)</span></li>
+              <li class="flex items-start gap-2.5"><svg class="w-4 h-4 mt-0.5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Site One-Page profissional pronto no ar com botão para o WhatsApp (hospedagem inclusa)</span></li>
               <li class="flex items-start gap-2.5"><svg class="w-4 h-4 mt-0.5 text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>Configuração inicial única do Google Perfil da Empresa (WhatsApp + site + horários)</span></li>
             </ul>
           </div>
@@ -828,13 +856,22 @@
     </div>
   </section>
 
-  <footer class="bg-[#0B1120] text-slate-400 border-t border-slate-800/80 py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-      <div class="flex items-center gap-2">
-        <span class="font-extrabold text-white">OrçaMetal</span>
-        <span>· Orçamentos 24/7 para Ferro, Aço, Alumínio e Ferragens</span>
+  <footer class="bg-[#0B1120] text-slate-400 border-t border-slate-800/80 pt-8 pb-24 sm:pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 text-xs">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-extrabold text-white">OrçaMetal</span>
+            <span>· Tecnologia para Comércio de Ferro, Aço, Alumínio e Ferragens</span>
+          </div>
+          <p class="text-slate-500">Guarulhos - SP · Contato: <a href="mailto:contato@orcametal.com.br" class="hover:text-slate-300 underline underline-offset-2">contato@orcametal.com.br</a></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-5">
+          <a href="/privacidade" class="hover:text-white transition-colors">Política de Privacidade</a>
+          <a href="/termos" class="hover:text-white transition-colors">Termos de Uso</a>
+          <span class="text-slate-500">© 2026 OrçaMetal</span>
+        </div>
       </div>
-      <p>© 2026 OrçaMetal. Todos os direitos reservados.</p>
     </div>
   </footer>
 
@@ -899,9 +936,9 @@
 
       document.querySelectorAll('.scenario-tab').forEach(btn => {
         if (btn.dataset.scenario === key) {
-          btn.className = 'scenario-tab flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all bg-[#2563EB] text-white shadow-sm';
+          btn.className = 'scenario-tab px-1.5 sm:px-3 py-2 rounded-lg text-[10px] sm:text-xs font-bold leading-tight text-center transition-all bg-[#2563EB] text-white shadow-sm';
         } else {
-          btn.className = 'scenario-tab flex-1 whitespace-nowrap px-3 py-2 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-800';
+          btn.className = 'scenario-tab px-1.5 sm:px-3 py-2 rounded-lg text-[10px] sm:text-xs font-semibold leading-tight text-center transition-all text-slate-300 hover:text-white hover:bg-slate-800';
         }
       });
 
@@ -929,7 +966,30 @@
       }).join('');
     }
 
-    // Toggle Condição Cliente Piloto (30% OFF)
+    function toggleMobileNav() {
+      const nav = document.getElementById('mobile-nav');
+      const btn = document.getElementById('mobile-menu-btn');
+      const icOpen = document.getElementById('mobile-menu-icon-open');
+      const icClose = document.getElementById('mobile-menu-icon-close');
+      const abrindo = nav.classList.contains('hidden');
+      nav.classList.toggle('hidden', !abrindo);
+      icOpen.classList.toggle('hidden', abrindo);
+      icClose.classList.toggle('hidden', !abrindo);
+      btn.setAttribute('aria-expanded', String(abrindo));
+    }
+
+    function fecharMobileNav() {
+      const nav = document.getElementById('mobile-nav');
+      const btn = document.getElementById('mobile-menu-btn');
+      const icOpen = document.getElementById('mobile-menu-icon-open');
+      const icClose = document.getElementById('mobile-menu-icon-close');
+      if (nav) nav.classList.add('hidden');
+      if (icOpen) icOpen.classList.remove('hidden');
+      if (icClose) icClose.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    // Toggle Condição Cliente Piloto (30% de desconto)
     let isPilotOn = true;
     function togglePilotPricing() {
       isPilotOn = !isPilotOn;

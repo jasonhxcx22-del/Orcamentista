@@ -5,7 +5,9 @@
   "redirects": [
     { "source": "/landing.html", "destination": "/", "permanent": false },
     { "source": "/login", "destination": "/login.html", "permanent": false },
-    { "source": "/painel", "destination": "/painel.html", "permanent": false }
+    { "source": "/painel", "destination": "/painel.html", "permanent": false },
+    { "source": "/privacidade", "destination": "/privacidade.html", "permanent": false },
+    { "source": "/termos", "destination": "/termos.html", "permanent": false }
   ],
   "headers": [
     {
@@ -29,6 +31,10 @@
     {
       "path": "/api/resumo-semanal",
       "schedule": "0 11 * * 1"
+    },
+    {
+      "path": "/api/retencao-dados",
+      "schedule": "0 6 * * 0"
     }
   ]
 }

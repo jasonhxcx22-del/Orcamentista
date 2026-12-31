@@ -13,9 +13,12 @@ const Bot = (() => {
     fechar: /^(1|fechar|fecha|fechado|quero fechar|pode fechar|confirmo|confirmar|fechar pedido)$|^(quero fechar|pode fechar|fechar pedido)\b/,
     alterar: /^(2|alterar|mudar|trocar|quero alterar|quero mudar)$/,
     atendente: /^3$|atendente|humano|vendedor|pessoa|falar com alguem/,
-    entrega: /entreg|quando chega|prazo|retir/,
+    entrega: /entreg|quando chega|prazo|retir|frete/,
     pagamento: /parcel|cartao|\bpix\b|pagamento|vezes|a vista|boleto|desconto/,
     horario: /\b(horario|que horas|esta aberto|esta aberta|abre que horas|fecha que horas|funciona)\b/,
+    endereco: /\b(enderec\w*|onde fica|localizacao|como chegar)\b/,
+    perguntaValor: /\b(qual\s+(?:o\s+)?valor|quanto\s+(?:fica|custa|sai)|preco|total)\b/,
+    audioIlegivel: /\[audio\s+ilegivel\]|audio\s+ilegivel/,
     saudacao: /^(oi+|ola|bom dia|boa tarde|boa noite|opa|eai|e ai|salve|tudo bem)\b/,
     jaRespondido: /^(ok+|okay|obrigad\w*|obg|valeu|vlw|blz|beleza|show|certo|ta bom|perfeito|fechou|combinado|maravilha|top|tranquilo)\b/
   };
@@ -53,8 +56,15 @@ const Bot = (() => {
     return 'Boa noite';
   }
 
-  function boasVindas(config) {
-    const saud = saudacaoHorarioBR();
+  function extrairSaudacaoExplicita(t) {
+    if (/\bbom dia\b/.test(t)) return 'Bom dia';
+    if (/\bboa tarde\b/.test(t)) return 'Boa tarde';
+    if (/\bboa noite\b/.test(t)) return 'Boa noite';
+    return null;
+  }
+
+  function boasVindas(config, saudacaoExplicita = null) {
+    const saud = saudacaoExplicita || saudacaoHorarioBR();
     return `${saud}! Tudo bem? Aqui é da *${config.loja}*.\nComo posso ajudar você hoje? Pode mandar texto, áudio ou foto da lista que eu já verifico e passo os valores certinhos.`;
   }
 
@@ -131,9 +141,18 @@ const Bot = (() => {
       return { respostas: [], eventos: [{ tipo: 'mensagemParaAtendente', texto: textoOriginal }] };
     }
 
+    if (RE.audioIlegivel.test(t)) {
+      return {
+        respostas: ['Não consegui entender o áudio direitinho por aqui. Pode mandar um áudio mais curto ou escrever os itens em texto que eu já calculo para você?'],
+        eventos: [{ tipo: 'naoEntendido', texto: textoOriginal }]
+      };
+    }
+
     const querEntrega = RE.entrega.test(t);
     const querPagamento = RE.pagamento.test(t);
     const querHorario = RE.horario.test(t);
+    const querEndereco = RE.endereco.test(t);
+    const perguntaValor = RE.perguntaValor.test(t);
 
     if (sessao.ultimo && sessao.ultimo.numero && !sessao.pendentes) {
       if (RE.fechar.test(t)) {
@@ -198,18 +217,27 @@ const Bot = (() => {
       }
     }
 
-    if (querEntrega || querPagamento || querHorario) {
+    if (querEntrega || querPagamento || querHorario || querEndereco) {
       sessao.encerradaEm = null;
       const respostas = [];
+      if (perguntaValor && sessao.ultimo && sessao.ultimo.numero && Array.isArray(sessao.ultimo.itens)) {
+        const calcAtual = M.calcular(sessao.ultimo.itens, catalogo, config);
+        if (calcAtual.linhas.length) {
+          respostas.push(`Seu orçamento *nº ${sessao.ultimo.numero}* está em *${M.brl(calcAtual.subtotal)}* (à vista / PIX: *${M.brl(calcAtual.totalVista)}*).`);
+        }
+      } else if (perguntaValor) {
+        respostas.push('Para eu te passar o valor exato, me diga os itens e quantidades que você precisa (ex.: _2 barras de metalon 30x20_).');
+      }
       if (querEntrega) respostas.push(`Fechando hoje, a próxima data de entrega disponível é *${config.proximaEntrega}* (horário comercial).`);
       if (querPagamento) respostas.push(`${config.parcelamento}\nÀ vista / PIX tem *${String(config.descontoVista).replace('.', ',')}% de desconto*.`);
       if (querHorario) respostas.push(`O balcão físico atende em: ${config.horario}.\nMas pode ficar à vontade: *faço seu orçamento por aqui a qualquer hora!*`);
+      if (querEndereco && config.endereco) respostas.push(`Nosso endereço: ${config.endereco}.`);
       return { respostas, eventos: [] };
     }
 
     if (RE.saudacao.test(t)) {
       sessao.encerradaEm = null;
-      return { respostas: [boasVindas(config)], eventos: [] };
+      return { respostas: [boasVindas(config, extrairSaudacaoExplicita(t))], eventos: [] };
     }
 
     if (RE.jaRespondido.test(t)) {
