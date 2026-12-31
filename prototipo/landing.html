@@ -597,60 +597,78 @@
             Quanto sua loja deixa na mesa por mês?
           </h2>
           <p class="text-sm text-slate-600 mt-2">
-            Escolha o porte da sua loja ou ajuste os valores abaixo para ver vendas recuperadas, horas devolvidas ao balcão, retorno mensal e em quantos dias o sistema se paga.
+            Informe números que você já conhece: orçamentos do mês, ticket médio por venda e tempo por orçamento. Compare sua conversão atual com uma resposta rápida 24/7 — sem chutes de margem líquida.
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Porte rápido:</span>
-          <button type="button" onclick="applyROIPreset(150, 650, 18, 2200, 'essencial')" id="preset-150" class="roi-preset px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:border-slate-400 transition-colors">
+          <button type="button" onclick="applyROIPreset(150, 650, 10, 15, 8, 2200, 'essencial')" id="preset-150" class="roi-preset px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:border-slate-400 transition-colors">
             Pequena (150/mês)
           </button>
-          <button type="button" onclick="applyROIPreset(300, 850, 15, 2400, 'essencial')" id="preset-300" class="roi-preset px-3.5 py-2 rounded-xl text-xs font-bold border border-[#0F172A] bg-[#0F172A] text-white transition-colors">
+          <button type="button" onclick="applyROIPreset(300, 850, 10, 15, 8, 2400, 'essencial')" id="preset-300" class="roi-preset px-3.5 py-2 rounded-xl text-xs font-bold border border-[#0F172A] bg-[#0F172A] text-white transition-colors">
             Média (300/mês)
           </button>
-          <button type="button" onclick="applyROIPreset(600, 1100, 14, 2800, 'pro')" id="preset-600" class="roi-preset px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:border-slate-400 transition-colors">
+          <button type="button" onclick="applyROIPreset(600, 1100, 10, 15, 8, 2800, 'pro')" id="preset-600" class="roi-preset px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:border-slate-400 transition-colors">
             Grande (600/mês)
           </button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <!-- Left: 4 Inputs + Plan Selector -->
-        <div class="lg:col-span-5 space-y-5">
+        <!-- Left: 6 Inputs + Plan Selector -->
+        <div class="lg:col-span-5 space-y-4">
           <div>
-            <div class="flex justify-between items-baseline text-sm mb-2">
+            <div class="flex justify-between items-baseline text-sm mb-1.5">
               <label for="roi-orcs" class="font-semibold text-slate-700">Orçamentos no WhatsApp / mês</label>
               <span id="roi-orcs-label" class="font-extrabold text-[#0F172A] tabular-nums">300</span>
             </div>
-            <input type="range" id="roi-orcs" min="60" max="1000" step="20" value="300" oninput="onROISliderChange()" class="touch-slider" />
+            <input type="range" id="roi-orcs" min="60" max="1000" step="20" value="300" oninput="onROISliderChange('orcs')" class="touch-slider" />
             <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>60</span><span>500</span><span>1.000</span></div>
           </div>
 
           <div>
-            <div class="flex justify-between items-baseline text-sm mb-2">
-              <label for="roi-ticket" class="font-semibold text-slate-700">Ticket médio do pedido</label>
+            <div class="flex justify-between items-baseline text-sm mb-1.5">
+              <label for="roi-ticket" class="font-semibold text-slate-700">Ticket médio por venda</label>
               <span id="roi-ticket-label" class="font-extrabold text-[#0F172A] tabular-nums">R$ 850</span>
             </div>
-            <input type="range" id="roi-ticket" min="250" max="3500" step="50" value="850" oninput="onROISliderChange()" class="touch-slider" />
+            <input type="range" id="roi-ticket" min="250" max="3500" step="50" value="850" oninput="onROISliderChange('ticket')" class="touch-slider" />
             <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>R$ 250</span><span>R$ 1.800</span><span>R$ 3.500</span></div>
           </div>
 
           <div>
-            <div class="flex justify-between items-baseline text-sm mb-2">
-              <label for="roi-loss-pct" class="font-semibold text-slate-700">Orçamentos que demoram / sem resposta</label>
-              <span id="roi-loss-pct-label" class="font-extrabold text-[#0F172A] tabular-nums">15%</span>
+            <div class="flex justify-between items-baseline text-sm mb-1.5">
+              <label for="roi-conv-atual" class="font-semibold text-slate-700">Conversão atual (manual)</label>
+              <span id="roi-conv-atual-label" class="font-extrabold text-[#0F172A] tabular-nums">10% (30 vendas)</span>
             </div>
-            <input type="range" id="roi-loss-pct" min="5" max="40" step="1" value="15" oninput="onROISliderChange()" class="touch-slider" />
-            <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>5%</span><span>20%</span><span>40%</span></div>
+            <input type="range" id="roi-conv-atual" min="5" max="35" step="1" value="10" oninput="onROISliderChange('convAtual')" class="touch-slider" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>5%</span><span>20%</span><span>35%</span></div>
           </div>
 
           <div>
-            <div class="flex justify-between items-baseline text-sm mb-2">
-              <label for="roi-salary" class="font-semibold text-slate-700">Salário bruto do atendente</label>
+            <div class="flex justify-between items-baseline text-sm mb-1.5">
+              <label for="roi-conv-agente" class="font-semibold text-slate-700">Conversão com o agente rápido</label>
+              <span id="roi-conv-agente-label" class="font-extrabold text-[#16A34A] tabular-nums">15% (45 vendas · +5 p.p.)</span>
+            </div>
+            <input type="range" id="roi-conv-agente" min="6" max="45" step="1" value="15" oninput="onROISliderChange('convAgente')" class="touch-slider" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>6%</span><span>25%</span><span>45%</span></div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-baseline text-sm mb-1.5">
+              <label for="roi-min" class="font-semibold text-slate-700">Tempo médio por orçamento</label>
+              <span id="roi-min-label" class="font-extrabold text-[#0F172A] tabular-nums">8 min</span>
+            </div>
+            <input type="range" id="roi-min" min="5" max="15" step="1" value="8" oninput="onROISliderChange('min')" class="touch-slider" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>5 min</span><span>10 min</span><span>15 min</span></div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-baseline text-sm mb-1.5">
+              <label for="roi-salary" class="font-semibold text-slate-700">Salário bruto da atendente</label>
               <span id="roi-salary-label" class="font-extrabold text-[#0F172A] tabular-nums">R$ 2.400</span>
             </div>
-            <input type="range" id="roi-salary" min="1500" max="5000" step="100" value="2400" oninput="onROISliderChange()" class="touch-slider" />
+            <input type="range" id="roi-salary" min="1500" max="5000" step="100" value="2400" oninput="onROISliderChange('salary')" class="touch-slider" />
             <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>R$ 1.500</span><span>R$ 3.200</span><span>R$ 5.000</span></div>
           </div>
 
@@ -667,52 +685,52 @@
                 <span class="text-[11px] text-slate-500 font-medium">R$ 690/mês · até 1.000</span>
               </button>
             </div>
-            <p id="roi-plan-hint" class="hidden text-[11px] font-semibold text-amber-700 bg-amber-50 px-3 py-2 rounded-lg border border-amber-200">
+            <p id="roi-plan-hint" class="hidden text-[11px] font-semibold text-amber-700 bg-amber-50 px-3 py-2 rounded-lg">
               Volume acima de 300/mês: recomendamos o <strong>Plano Pro</strong> (até 1.000 orçamentos/mês).
             </p>
           </div>
         </div>
 
-        <!-- Right: 4 Rich Result Blocks + Dynamic CTA -->
+        <!-- Right: 4 Transparent Result Blocks + Dynamic CTA -->
         <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Card 1: Pedidos salvos -->
+          <!-- Card 1: Vendas extras / mês -->
           <div class="bg-slate-50 rounded-2xl p-5 sm:p-6">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Vendas recuperadas / mês</p>
-            <p id="roi-orders-out" class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] mt-2 tabular-nums">16 pedidos</p>
-            <p id="roi-rev-out" class="text-xs font-semibold text-[#2563EB] mt-1.5 tabular-nums">R$ 13.600 em faturamento extra</p>
-            <p id="roi-margin-out" class="text-[11px] text-slate-500 mt-1 tabular-nums">≈ R$ 4.080/mês de lucro (margem 30%)</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Vendas extras / mês</p>
+            <p id="roi-orders-out" class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] mt-2 tabular-nums">+15 vendas</p>
+            <p id="roi-conv-compare" class="text-xs font-semibold text-[#2563EB] mt-1.5 tabular-nums">De 30 para 45 vendas/mês</p>
+            <p id="roi-conv-delta" class="text-[11px] text-slate-500 mt-1 tabular-nums">Aumento conservador de +5 p.p. na conversão</p>
           </div>
 
-          <!-- Card 2: Tempo economizado -->
+          <!-- Card 2: Tempo devolvido ao balcão -->
           <div class="bg-slate-50 rounded-2xl p-5 sm:p-6">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tempo devolvido ao balcão</p>
-            <p id="roi-hours-out" class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] mt-2 tabular-nums">50 h/mês</p>
-            <p id="roi-days-out" class="text-xs font-semibold text-[#2563EB] mt-1.5 tabular-nums">≈ 6,3 dias úteis salvos por mês</p>
-            <p id="roi-time-money-out" class="text-[11px] text-slate-500 mt-1 tabular-nums">≈ R$ 916/mês em custo de equipe</p>
+            <p id="roi-hours-out" class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] mt-2 tabular-nums">40 h/mês</p>
+            <p id="roi-days-out" class="text-xs font-semibold text-[#2563EB] mt-1.5 tabular-nums">≈ 5,0 dias úteis salvos por mês</p>
+            <p id="roi-time-money-out" class="text-[11px] text-slate-500 mt-1 tabular-nums">≈ R$ 733/mês em custo de equipe</p>
           </div>
 
-          <!-- Card 3: Destaque Ganho Líquido Mensal -->
+          <!-- Card 3: Destaque Faturamento Extra Mensal -->
           <div class="bg-[#0F172A] text-white rounded-2xl p-5 sm:p-6">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ganho líquido / mês</p>
-              <span id="roi-mult-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 tabular-nums">10,2× o plano</span>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Faturamento extra / mês</p>
+              <span id="roi-payback-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 tabular-nums">1 venda já paga o plano</span>
             </div>
-            <p id="roi-net-out" class="text-3xl sm:text-4xl font-extrabold text-emerald-400 mt-2 tabular-nums">R$ 4.506</p>
-            <p id="roi-net-sub" class="text-[11px] text-slate-300 mt-1.5 tabular-nums">Já descontando R$ 490/mês do plano Essencial</p>
+            <p id="roi-rev-month-out" class="text-3xl sm:text-4xl font-extrabold text-emerald-400 mt-2 tabular-nums">+R$ 12.750</p>
+            <p id="roi-rev-month-sub" class="text-[11px] text-slate-300 mt-1.5 tabular-nums">Plano Essencial: R$ 490/mês</p>
           </div>
 
-          <!-- Card 4: Projeção 12 meses + Payback -->
+          <!-- Card 4: Faturamento Extra em 12 meses -->
           <div class="bg-emerald-50 rounded-2xl p-5 sm:p-6">
-            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Projeção líquida em 12 meses</p>
-            <p id="roi-year-out" class="text-3xl sm:text-4xl font-extrabold text-[#16A34A] mt-2 tabular-nums">R$ 52.112</p>
-            <p id="roi-payback-out" class="text-xs font-semibold text-emerald-900 mt-1.5 tabular-nums">Se paga em ≈ 15 dias (incl. implantação piloto)</p>
-            <p class="text-[11px] text-emerald-800/80 mt-1">Considerando 30% OFF na implantação Piloto</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Faturamento extra em 12 meses</p>
+            <p id="roi-year-out" class="text-3xl sm:text-4xl font-extrabold text-[#16A34A] mt-2 tabular-nums">+R$ 153.000</p>
+            <p id="roi-year-orders-out" class="text-xs font-semibold text-emerald-900 mt-1.5 tabular-nums">+180 vendas extras no ano</p>
+            <p id="roi-year-hours-out" class="text-[11px] text-emerald-800/80 mt-1 tabular-nums">≈ 480 h/ano liberadas da equipe</p>
           </div>
 
           <!-- Premissas + CTAs -->
           <div class="sm:col-span-2 pt-2 space-y-4">
             <p class="text-[11px] text-slate-400 leading-relaxed">
-              * Premissas conservadoras: recupera 35% dos orçamentos antes perdidos pela demora, margem líquida de 30% sobre o faturamento recuperado, 10 min salvos por orçamento, encargos trabalhistas de 1,68× e jornada de 220h/mês.
+              * Valores de venda representam <strong>faturamento bruto adicional estimado</strong> (a margem líquida varia conforme impostos, frete e custos de cada loja). O custo de hora da equipe considera encargos trabalhistas de 1,68× sobre o salário bruto e jornada de 220h/mês.
             </p>
             <div class="flex flex-col sm:flex-row sm:items-center gap-3">
               <a
@@ -975,10 +993,12 @@
       }
     }
 
-    function applyROIPreset(orcs, ticket, lossPct, salary, plan) {
+    function applyROIPreset(orcs, ticket, convAtual, convAgente, minOrc, salary, plan) {
       document.getElementById('roi-orcs').value = orcs;
       document.getElementById('roi-ticket').value = ticket;
-      document.getElementById('roi-loss-pct').value = lossPct;
+      document.getElementById('roi-conv-atual').value = convAtual;
+      document.getElementById('roi-conv-agente').value = convAgente;
+      document.getElementById('roi-min').value = minOrc;
       document.getElementById('roi-salary').value = salary;
       roiPlan = plan;
       roiPlanManual = false;
@@ -994,8 +1014,20 @@
       updateROI();
     }
 
-    function onROISliderChange() {
+    function onROISliderChange(origem) {
       const orcs = Number(document.getElementById('roi-orcs').value) || 0;
+      const elAtual = document.getElementById('roi-conv-atual');
+      const elAgente = document.getElementById('roi-conv-agente');
+      let convAtual = Number(elAtual.value) || 0;
+      let convAgente = Number(elAgente.value) || 0;
+
+      // Mantém a conversão com o agente sempre >= conversão atual
+      if (origem === 'convAtual' && convAgente < convAtual) {
+        elAgente.value = Math.min(45, convAtual);
+      } else if (origem === 'convAgente' && convAgente < convAtual) {
+        elAtual.value = Math.max(5, convAgente);
+      }
+
       if (!roiPlanManual) {
         roiPlan = orcs > 300 ? 'pro' : 'essencial';
         updatePlanButtons();
@@ -1007,37 +1039,43 @@
     function updateROI() {
       const orcs = Number(document.getElementById('roi-orcs').value) || 0;
       const ticket = Number(document.getElementById('roi-ticket').value) || 0;
-      const lossPct = Number(document.getElementById('roi-loss-pct').value) || 0;
+      const convAtual = Number(document.getElementById('roi-conv-atual').value) || 0;
+      const convAgente = Math.max(convAtual, Number(document.getElementById('roi-conv-agente').value) || 0);
+      const minOrc = Number(document.getElementById('roi-min').value) || 8;
       const salary = Number(document.getElementById('roi-salary').value) || 0;
 
-      document.getElementById('roi-orcs-label').textContent = orcs.toLocaleString('pt-BR');
-      document.getElementById('roi-ticket-label').textContent = formatBRL(ticket);
-      document.getElementById('roi-loss-pct-label').textContent = `${lossPct}%`;
-      document.getElementById('roi-salary-label').textContent = formatBRL(salary);
+      // Vendas (sem chutes de margem líquida: foco em vendas extras e faturamento bruto adicional)
+      const vendasAtual = Math.round(orcs * (convAtual / 100));
+      const vendasAgente = Math.round(orcs * (convAgente / 100));
+      const vendasExtras = Math.max(0, vendasAgente - vendasAtual);
+      const deltaPP = Math.max(0, convAgente - convAtual);
 
-      // Vendas recuperadas (conservador: 35% de conversão sobre os orçamentos antes perdidos pela demora; margem 30%)
-      const orcsPerdidos = orcs * (lossPct / 100);
-      const pedidosSalvos = Math.round(orcsPerdidos * 0.35);
-      const faturamentoExtra = pedidosSalvos * ticket;
-      const margemExtra = faturamentoExtra * 0.30;
+      const faturamentoExtraMes = vendasExtras * ticket;
+      const faturamentoExtraAno = faturamentoExtraMes * 12;
+      const vendasExtrasAno = vendasExtras * 12;
 
-      // Produtividade (10 min salvos por orçamento, encargos 1,68x, jornada 220h)
-      const horasSalvas = Math.round((orcs * 10) / 60);
-      const diasUteis = (horasSalvas / 8).toFixed(1).replace('.', ',');
+      // Tempo liberado da balconista (tempo médio editável de 5 a 15 min, encargos 1,68x, jornada 220h)
+      const horasMes = Math.round((orcs * minOrc) / 60);
+      const horasAno = horasMes * 12;
+      const diasUteis = (horasMes / 8).toFixed(1).replace('.', ',');
       const custoHora = (salary * 1.68) / 220;
-      const economiaTempo = horasSalvas * custoHora;
+      const economiaTempo = horasMes * custoHora;
 
       // Plano selecionado
       const mensalidade = roiPlan === 'pro' ? 690 : 490;
-      const setupBase = roiPlan === 'pro' ? 4200 : 2800;
-      const setup = isPilotOn ? setupBase * 0.7 : setupBase;
       const nomePlano = roiPlan === 'pro' ? 'Pro' : 'Essencial';
+      const vendasParaPagar = ticket > 0 ? Math.ceil(mensalidade / ticket) : 0;
+      const textoPayback = ticket >= mensalidade
+        ? '1 venda extra já paga o plano'
+        : `${vendasParaPagar} venda${vendasParaPagar === 1 ? '' : 's'} paga${vendasParaPagar === 1 ? '' : 'm'} o plano`;
 
-      const impactoBruto = margemExtra + economiaTempo;
-      const ganhoLiquido = impactoBruto - mensalidade;
-      const projecao12m = (impactoBruto * 12) - (mensalidade * 12) - setup;
-      const multiplo = mensalidade > 0 ? (impactoBruto / mensalidade) : 0;
-      const paybackDias = impactoBruto > 0 ? Math.max(1, Math.round(((mensalidade + setup) / impactoBruto) * 30)) : 0;
+      // Atualiza rótulos dos sliders
+      document.getElementById('roi-orcs-label').textContent = orcs.toLocaleString('pt-BR');
+      document.getElementById('roi-ticket-label').textContent = formatBRL(ticket);
+      document.getElementById('roi-conv-atual-label').textContent = `${convAtual}% (${vendasAtual} vendas)`;
+      document.getElementById('roi-conv-agente-label').textContent = `${convAgente}% (${vendasAgente} vendas · +${deltaPP} p.p.)`;
+      document.getElementById('roi-min-label').textContent = `${minOrc} min`;
+      document.getElementById('roi-salary-label').textContent = formatBRL(salary);
 
       const hint = document.getElementById('roi-plan-hint');
       if (orcs > 300 && roiPlan === 'essencial') {
@@ -1046,29 +1084,34 @@
         hint.classList.add('hidden');
       }
 
-      document.getElementById('roi-orders-out').textContent = `${pedidosSalvos} pedido${pedidosSalvos === 1 ? '' : 's'}`;
-      document.getElementById('roi-rev-out').textContent = `${formatBRL(faturamentoExtra)} em faturamento extra`;
-      document.getElementById('roi-margin-out').textContent = `≈ ${formatBRL(margemExtra)}/mês de lucro (margem 30%)`;
+      // Atualiza cards de resultado
+      document.getElementById('roi-orders-out').textContent = `+${vendasExtras} venda${vendasExtras === 1 ? '' : 's'}`;
+      document.getElementById('roi-conv-compare').textContent = `De ${vendasAtual} para ${vendasAgente} vendas/mês`;
+      document.getElementById('roi-conv-delta').textContent = deltaPP > 0
+        ? `Aumento conservador de +${deltaPP} p.p. na conversão`
+        : 'Ajuste a conversão com o agente para simular o ganho';
 
-      document.getElementById('roi-hours-out').textContent = `${horasSalvas} h/mês`;
+      document.getElementById('roi-hours-out').textContent = `${horasMes} h/mês`;
       document.getElementById('roi-days-out').textContent = `≈ ${diasUteis} dias úteis salvos por mês`;
       document.getElementById('roi-time-money-out').textContent = `≈ ${formatBRL(economiaTempo)}/mês em custo de equipe`;
 
-      document.getElementById('roi-mult-badge').textContent = `${multiplo.toFixed(1).replace('.', ',')}× o plano`;
-      document.getElementById('roi-net-out').textContent = formatBRL(ganhoLiquido);
-      document.getElementById('roi-net-sub').textContent = `Já descontando ${formatBRL(mensalidade)}/mês do plano ${nomePlano}`;
+      document.getElementById('roi-payback-badge').textContent = textoPayback;
+      document.getElementById('roi-rev-month-out').textContent = `+${formatBRL(faturamentoExtraMes)}`;
+      document.getElementById('roi-rev-month-sub').textContent = `Plano ${nomePlano}: ${formatBRL(mensalidade)}/mês (faturamento bruto)`;
 
-      document.getElementById('roi-year-out').textContent = formatBRL(projecao12m);
-      document.getElementById('roi-payback-out').textContent = `Se paga em ≈ ${paybackDias} dias (incl. implantação${isPilotOn ? ' piloto' : ''})`;
+      document.getElementById('roi-year-out').textContent = `+${formatBRL(faturamentoExtraAno)}`;
+      document.getElementById('roi-year-orders-out').textContent = `+${vendasExtrasAno} vendas extras no ano`;
+      document.getElementById('roi-year-hours-out').textContent = `≈ ${horasAno.toLocaleString('pt-BR')} h/ano liberadas da equipe`;
 
-      // Atualiza CTA WhatsApp com o resumo da simulação
+      // Atualiza CTA WhatsApp com o resumo transparente da simulação
       const msg = [
         `Olá! Fiz a simulação no site do OrçaMetal e quero ver na prática:`,
         `• Volume: ${orcs} orçamentos/mês`,
-        `• Ticket médio: ${formatBRL(ticket)}`,
-        `• Plano ${nomePlano} (${formatBRL(mensalidade)}/mês)`,
-        `• Ganho líquido estimado: ${formatBRL(ganhoLiquido)}/mês`,
-        `• Projeção 12 meses: ${formatBRL(projecao12m)}`
+        `• Ticket médio por venda: ${formatBRL(ticket)}`,
+        `• Conversão: ${convAtual}% → ${convAgente}% (+${vendasExtras} vendas/mês)`,
+        `• Faturamento extra estimado: +${formatBRL(faturamentoExtraMes)}/mês (+${formatBRL(faturamentoExtraAno)} em 12 meses)`,
+        `• Tempo devolvido ao balcão: ${horasMes} h/mês (${minOrc} min/orç.)`,
+        `• Plano ${nomePlano} (${formatBRL(mensalidade)}/mês)`
       ].join('\n');
       document.getElementById('roi-wa-cta').href = `https://wa.me/${WHATSAPP_COMERCIAL}?text=${encodeURIComponent(msg)}`;
     }
