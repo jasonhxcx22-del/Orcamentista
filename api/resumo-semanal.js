@@ -21,6 +21,11 @@ async function autorizarRequisicao(req, res) {
     }
   }
 
+  const hasCookie = String(req.headers?.cookie || '').includes(`${Auth.COOKIE_NAME}=`);
+  if (!hasCookie) {
+    return { ok: false, status: 401, erro: 'Não autorizado.' };
+  }
+
   const check = await Auth.exigirAutenticacaoAsync(req, res, DB);
   if (check.configErro || check.servicoIndisponivel) {
     return { ok: false, status: 503, erro: 'Serviço de autenticação indisponível.' };

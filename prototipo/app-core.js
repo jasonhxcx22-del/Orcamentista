@@ -344,7 +344,7 @@ const AppCore = (() => {
           numero: ev.numero,
           lojaId: estado.lojaAtivaId,
           lojaNome: estado.config.loja,
-          telefone: telefoneAtivo || '5511985211209',
+          telefone: telefoneAtivo || '5511900000001',
           cliente: 'Cliente WhatsApp (teste)',
           quando: dataHoraAtual(),
           createdAt: new Date().toISOString(),
