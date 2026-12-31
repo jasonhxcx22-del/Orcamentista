@@ -9,7 +9,7 @@
  * - Fornecer séries de atividade (7d/30d/90d), ranking de produtos e contadores mensais.
  */
 const AppCore = (() => {
-  const STORAGE_KEY = 'ferroflow_state_v2';
+  const STORAGE_KEY = 'orcametal_state_v3';
   const PIN_STORAGE = 'orcamentista_jc_pin';
 
   const CENARIOS_RAPIDOS = [
@@ -33,8 +33,8 @@ const AppCore = (() => {
   ];
 
   const LOJAS_OFFLINE = [
-    { id: 'ferro-aco-jc', slug: 'ferro-aco-jc', nome: 'Ferro e Aço JC', cidade: 'Pimentas · Guarulhos - SP', plano: 'piloto', limiteOrcamentosMes: 300, whatsappProvider: 'evolution', whatsappInstance: 'MetalFlow', donoWhatsapp: '' },
-    { id: 'faguifer', slug: 'faguifer', nome: 'Faguifer Ferros e Telas', cidade: 'Guarulhos - SP', plano: 'pro', limiteOrcamentosMes: 1000, whatsappProvider: 'evolution', whatsappInstance: '', donoWhatsapp: '' }
+    { id: 'ferro-aco-jc', slug: 'ferro-aco-jc', nome: 'Loja Modelo 1', cidade: 'Demonstração · São Paulo - SP', plano: 'piloto', limiteOrcamentosMes: 300, isDemo: true, whatsappProvider: 'evolution', whatsappInstance: 'MetalFlow', donoWhatsapp: '' },
+    { id: 'faguifer', slug: 'faguifer', nome: 'Loja Modelo 2', cidade: 'Demonstração · São Paulo - SP', plano: 'pro', limiteOrcamentosMes: 1000, isDemo: true, whatsappProvider: 'evolution', whatsappInstance: '', donoWhatsapp: '' }
   ];
 
   function horaAtual() {
@@ -105,10 +105,10 @@ const AppCore = (() => {
   function criarSeedFaguifer() {
     const base = Date.now();
     return [
-      { numero: 104500, lojaId: 'faguifer', lojaNome: 'Faguifer Ferros e Telas', telefone: '5511994445566', cliente: 'Esquadrias Cumbica', quando: dataHoraAtual(), createdAt: new Date(base - 3600000).toISOString(), resumo: '10 perfis de alumínio anodizado', subtotal: 1180, desconto: 0, total: 1180, status: 'Com atendente', tempoResposta: 0, historico: false, aprovado: true, linhas: [{ descricao: 'Perfil de alumínio anodizado (6 m)', qtd: 10, unidade: 'barra', unit: 118, total: 1180 }], semPreco: [], avisos: [], texto: '' },
-      { numero: 104499, lojaId: 'faguifer', lojaNome: 'Faguifer Ferros e Telas', telefone: '5511993334455', cliente: 'Obra Pimentas (Ricardo)', quando: dataHoraAtual(), createdAt: new Date(base - 14400000).toISOString(), resumo: '16 colunas 9x14 · 8 sapatas 50x50', subtotal: 1248, desconto: 62.4, total: 1185.6, status: 'Aguardando aprovação', tempoResposta: 0, historico: false, aprovado: false, linhas: [{ descricao: 'Coluna 9x14 · 3,00 m', qtd: 16, unidade: 'un', unit: 54.6, total: 873.6 }, { descricao: 'Sapata 50x50 armada', qtd: 8, unidade: 'un', unit: 46.8, total: 374.4 }], semPreco: [], avisos: [], texto: '*ORÇAMENTO Nº 104499*\nFaguifer Ferros e Telas\nTotal à vista: R$ 1.185,60' },
-      { numero: 104498, lojaId: 'faguifer', lojaNome: 'Faguifer Ferros e Telas', telefone: '5511992223344', cliente: 'Serralheria Bonsucesso', quando: dataHoraAtual(), createdAt: new Date(base - 3 * 86400000).toISOString(), resumo: '18 metalons 50x30 · 6 chapas galv.', subtotal: 2666.4, desconto: 133.32, total: 2533.08, status: 'Enviado', tempoResposta: 3, historico: false, aprovado: true, linhas: [{ descricao: 'Metalon galvanizado 50×30 (6 m)', qtd: 18, unidade: 'barra', unit: 91.5, total: 1647 }, { descricao: 'Chapa galvanizada #22', qtd: 6, unidade: 'un', unit: 169.9, total: 1019.4 }], semPreco: [], avisos: [], texto: '' },
-      { numero: 104497, lojaId: 'faguifer', lojaNome: 'Faguifer Ferros e Telas', telefone: '5511991112233', cliente: 'Construtora Vila Galvão', quando: dataHoraAtual(), createdAt: new Date(base - 6 * 86400000).toISOString(), resumo: '20 telas soldadas Q92 · 12 barras 10 mm', subtotal: 3334.8, desconto: 166.74, total: 3168.06, status: 'Fechado', tempoResposta: 2, historico: false, aprovado: true, linhas: [{ descricao: 'Tela soldada Q92 (2,45×6m)', qtd: 20, unidade: 'un', unit: 138, total: 2760 }, { descricao: 'Vergalhão CA-50 10mm (12m)', qtd: 12, unidade: 'barra', unit: 47.9, total: 574.8 }], semPreco: [], avisos: [], texto: '' }
+      { numero: 104500, lojaId: 'faguifer', lojaNome: 'Loja Modelo 2', telefone: '5511994445566', cliente: 'Esquadrias Cumbica', quando: dataHoraAtual(), createdAt: new Date(base - 3600000).toISOString(), resumo: '10 perfis de alumínio anodizado', subtotal: 1180, desconto: 0, total: 1180, status: 'Com atendente', tempoResposta: 0, historico: false, aprovado: true, linhas: [{ descricao: 'Perfil de alumínio anodizado (6 m)', qtd: 10, unidade: 'barra', unit: 118, total: 1180 }], semPreco: [], avisos: [], texto: '' },
+      { numero: 104499, lojaId: 'faguifer', lojaNome: 'Loja Modelo 2', telefone: '5511993334455', cliente: 'Obra Pimentas (Ricardo)', quando: dataHoraAtual(), createdAt: new Date(base - 14400000).toISOString(), resumo: '16 colunas 9x14 · 8 sapatas 50x50', subtotal: 1248, desconto: 62.4, total: 1185.6, status: 'Aguardando aprovação', tempoResposta: 0, historico: false, aprovado: false, linhas: [{ descricao: 'Coluna 9x14 · 3,00 m', qtd: 16, unidade: 'un', unit: 54.6, total: 873.6 }, { descricao: 'Sapata 50x50 armada', qtd: 8, unidade: 'un', unit: 46.8, total: 374.4 }], semPreco: [], avisos: [], texto: '*ORÇAMENTO Nº 104499*\nLoja Modelo 2\nTotal à vista: R$ 1.185,60' },
+      { numero: 104498, lojaId: 'faguifer', lojaNome: 'Loja Modelo 2', telefone: '5511992223344', cliente: 'Serralheria Bonsucesso', quando: dataHoraAtual(), createdAt: new Date(base - 3 * 86400000).toISOString(), resumo: '18 metalons 50x30 · 6 chapas galv.', subtotal: 2666.4, desconto: 133.32, total: 2533.08, status: 'Enviado', tempoResposta: 3, historico: false, aprovado: true, linhas: [{ descricao: 'Metalon galvanizado 50×30 (6 m)', qtd: 18, unidade: 'barra', unit: 91.5, total: 1647 }, { descricao: 'Chapa galvanizada #22', qtd: 6, unidade: 'un', unit: 169.9, total: 1019.4 }], semPreco: [], avisos: [], texto: '' },
+      { numero: 104497, lojaId: 'faguifer', lojaNome: 'Loja Modelo 2', telefone: '5511991112233', cliente: 'Construtora Vila Galvão', quando: dataHoraAtual(), createdAt: new Date(base - 6 * 86400000).toISOString(), resumo: '20 telas soldadas Q92 · 12 barras 10 mm', subtotal: 3334.8, desconto: 166.74, total: 3168.06, status: 'Fechado', tempoResposta: 2, historico: false, aprovado: true, linhas: [{ descricao: 'Tela soldada Q92 (2,45×6m)', qtd: 20, unidade: 'un', unit: 138, total: 2760 }, { descricao: 'Vergalhão CA-50 10mm (12m)', qtd: 12, unidade: 'barra', unit: 47.9, total: 574.8 }], semPreco: [], avisos: [], texto: '' }
     ];
   }
 
@@ -125,7 +125,7 @@ const AppCore = (() => {
       donoWhatsapp: ''
     };
     const catalogo = clone(CATALOGO_PADRAO).map((p) => ({ ...p, ativo: true }));
-    const orcsJC = HISTORICO_EXEMPLO.slice().reverse().map((o, i) => normalizarOrcOffline(o, i, 'ferro-aco-jc', 'Ferro e Aço JC'));
+    const orcsJC = HISTORICO_EXEMPLO.slice().reverse().map((o, i) => normalizarOrcOffline(o, i, 'ferro-aco-jc', 'Loja Modelo 1'));
     return {
       lojas: clone(LOJAS_OFFLINE),
       lojaAtivaId: 'ferro-aco-jc',
@@ -303,19 +303,19 @@ const AppCore = (() => {
     if (modoRemoto) {
       return sincronizarRemoto(lojaIdOuSlug);
     }
-    // Modo offline: troca entre Ferro e Aço JC, Faguifer e visão consolidada
+    // Modo offline: troca entre Loja Modelo 1, Loja Modelo 2 e visão consolidada
     if (lojaIdOuSlug === 'faguifer') {
-      estado.config = { ...estado.config, id: 'faguifer', slug: 'faguifer', loja: 'Faguifer Ferros e Telas', cidade: 'Guarulhos - SP', plano: 'pro', limiteOrcamentosMes: 1000 };
+      estado.config = { ...estado.config, id: 'faguifer', slug: 'faguifer', loja: 'Loja Modelo 2', cidade: 'Demonstração · São Paulo - SP', plano: 'pro', limiteOrcamentosMes: 1000 };
       estado.orcamentos = clone(estado.orcamentosFaguiferCache);
       estado.contadoresMes = { orcamentosMes: 29, limiteMes: 1000, sessoesMes: 24, mensagensMes: 112, plano: 'pro' };
     } else if (lojaIdOuSlug === 'todas') {
-      const orcsJC = HISTORICO_EXEMPLO.slice().reverse().map((o, i) => normalizarOrcOffline(o, i, 'ferro-aco-jc', 'Ferro e Aço JC'));
-      estado.config = { ...estado.config, id: 'todas', slug: 'todas', loja: 'Todas as lojas (2)', cidade: 'Guarulhos - SP', plano: 'pro', limiteOrcamentosMes: 1300 };
+      const orcsJC = HISTORICO_EXEMPLO.slice().reverse().map((o, i) => normalizarOrcOffline(o, i, 'ferro-aco-jc', 'Loja Modelo 1'));
+      estado.config = { ...estado.config, id: 'todas', slug: 'todas', loja: 'Todas as lojas modelo (2)', cidade: 'São Paulo - SP', plano: 'pro', limiteOrcamentosMes: 1300 };
       estado.orcamentos = [...clone(estado.orcamentosFaguiferCache), ...orcsJC];
       estado.contadoresMes = { orcamentosMes: 33, limiteMes: 1300, sessoesMes: 42, mensagensMes: 176, plano: 'pro' };
     } else {
-      const orcsJC = HISTORICO_EXEMPLO.slice().reverse().map((o, i) => normalizarOrcOffline(o, i, 'ferro-aco-jc', 'Ferro e Aço JC'));
-      estado.config = { ...estado.config, id: 'ferro-aco-jc', slug: 'ferro-aco-jc', loja: 'Ferro e Aço JC', cidade: 'Pimentas · Guarulhos - SP', plano: 'piloto', limiteOrcamentosMes: 300 };
+      const orcsJC = HISTORICO_EXEMPLO.slice().reverse().map((o, i) => normalizarOrcOffline(o, i, 'ferro-aco-jc', 'Loja Modelo 1'));
+      estado.config = { ...estado.config, id: 'ferro-aco-jc', slug: 'ferro-aco-jc', loja: 'Loja Modelo 1', cidade: 'Demonstração · São Paulo - SP', plano: 'piloto', limiteOrcamentosMes: 300 };
       estado.orcamentos = orcsJC;
       estado.contadoresMes = { orcamentosMes: orcsJC.length, limiteMes: 300, sessoesMes: 18, mensagensMes: 64, plano: 'piloto' };
     }

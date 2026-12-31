@@ -41,6 +41,7 @@ function mapearLojaResumo(l) {
     cidade: l.cidade || 'Guarulhos - SP',
     plano: l.plano || 'essencial',
     limiteOrcamentosMes: Number(l.limite_orcamentos_mes || 300),
+    isDemo: Auth.isLojaDemo(l),
     whatsappProvider: l.whatsapp_provider || process.env.WHATSAPP_PROVIDER || 'evolution',
     whatsappInstance: l.whatsapp_instance || process.env.EVOLUTION_INSTANCE || '',
     donoWhatsapp: l.dono_whatsapp || ''
@@ -164,27 +165,43 @@ module.exports = async function handler(req, res) {
     const isTodas = req.method === 'GET' && escopo.podeVerTodas && String(lojaParam || '').toLowerCase() === 'todas';
 
     const todasLojas = await DB.listarLojas().catch(() => []);
-    const lojasVisiveis = usuario.role === 'loja' && usuario.lojaId
-      ? todasLojas.filter((l) => l.id === usuario.lojaId || l.slug === usuario.lojaId)
-      : todasLojas;
-    const mapaLojas = new Map(todasLojas.map((l) => [l.id, l]));
+    const lojasVisiveis = Auth.filtrarLojasPermitidas(usuario, todasLojas);
+    const idsPermitidos = new Set(lojasVisiveis.map((l) => l.id));
+    const mapaLojas = new Map(lojasVisiveis.map((l) => [l.id, l]));
 
     if (isTodas) {
-      const lojaRef = todasLojas[0] || await DB.obterLoja();
-      if (!lojaRef) return res.status(503).json({ erro: 'Banco não inicializado.' });
-      const [orcRows, contadores, produtosRef, demandaRows] = await Promise.all([
+      if (!lojasVisiveis.length) {
+        return res.status(403).json({ erro: 'Nenhuma loja disponível para este perfil.' });
+      }
+      const lojaRef = lojasVisiveis[0];
+      const isDemo = usuario.role === 'demo';
+      const [orcRowsBruto, contadoresBruto, produtosRef, demandaRowsBruto] = await Promise.all([
         DB.listarOrcamentosTodasLojas(250),
-        DB.obterContadoresMensais(null),
+        isDemo
+          ? Promise.all(lojasVisiveis.map((l) => DB.obterContadoresMensais(l.id)))
+          : DB.obterContadoresMensais(null),
         DB.listarProdutos(lojaRef.id, { incluirInativos: true }),
         DB.listarDemandaNaoAtendida(null, 120)
       ]);
-      const limiteSoma = todasLojas.reduce((s, l) => s + Number(l.limite_orcamentos_mes || 300), 0) || 1300;
+      const orcRows = isDemo ? orcRowsBruto.filter((o) => idsPermitidos.has(o.loja_id)) : orcRowsBruto;
+      const demandaRows = isDemo ? demandaRowsBruto.filter((d) => idsPermitidos.has(d.loja_id)) : demandaRowsBruto;
+      const contadores = Array.isArray(contadoresBruto)
+        ? contadoresBruto.reduce((acc, c) => ({
+            orcamentosMes: acc.orcamentosMes + Number(c?.orcamentosMes || 0),
+            sessoesMes: acc.sessoesMes + Number(c?.sessoesMes || 0),
+            mensagensMes: acc.mensagensMes + Number(c?.mensagensMes || 0)
+          }), { orcamentosMes: 0, sessoesMes: 0, mensagensMes: 0 })
+        : contadoresBruto;
+      const limiteSoma = lojasVisiveis.reduce((s, l) => s + Number(l.limite_orcamentos_mes || 300), 0) || 1300;
+      const nomeConsolidado = isDemo
+        ? `Todas as lojas modelo (${lojasVisiveis.length})`
+        : `Todas as lojas (${lojasVisiveis.length})`;
       return res.status(200).json({
         modo: 'supabase',
         usuario,
         visaoTodas: true,
         lojas: lojasVisiveis.map(mapearLojaResumo),
-        lojaAtiva: { id: 'todas', slug: 'todas', nome: `Todas as lojas (${todasLojas.length})`, plano: 'pro', limiteOrcamentosMes: limiteSoma },
+        lojaAtiva: { id: 'todas', slug: 'todas', nome: nomeConsolidado, plano: 'pro', limiteOrcamentosMes: limiteSoma },
         contadoresMes: { ...contadores, limiteMes: limiteSoma, plano: 'pro' },
         config: MotorServer.mapearLojaParaConfig(lojaRef),
         catalogo: MotorServer.mapearProdutosParaMotor(produtosRef),
@@ -199,10 +216,13 @@ module.exports = async function handler(req, res) {
     const isUuid = lojaParam && /^[0-9a-f-]{36}$/i.test(String(lojaParam));
     const loja = lojaParam
       ? await DB.obterLoja(isUuid ? { id: lojaParam } : { slug: lojaParam })
-      : await DB.obterLoja();
+      : (usuario.role === 'demo' && lojasVisiveis.length ? lojasVisiveis[0] : await DB.obterLoja());
 
     if (!loja) {
       return res.status(503).json({ erro: 'Banco não inicializado. Execute os scripts SQL em supabase/.' });
+    }
+    if (!Auth.usuarioPodeAcessarLoja(usuario, loja)) {
+      return res.status(403).json({ erro: 'Acesso não permitido a esta loja.' });
     }
 
     if (req.method === 'GET') {

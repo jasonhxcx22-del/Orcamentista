@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Catálogo de EXEMPLO da Ferro e Aço JC.
+ * Catálogo de EXEMPLO da Loja Modelo 1 (OrçaMetal).
  * Os preços marcados como "print" foram tirados de orçamentos reais enviados pelo WhatsApp.
  * Os marcados como "estimado" são apenas para a demonstração e DEVEM ser trocados
  * pela tabela oficial exportada do Sistema Horus.
@@ -46,7 +46,7 @@ const CATALOGO_PADRAO = [
 ];
 
 const CONFIG_PADRAO = {
-  loja: 'Ferro e Aço JC',
+  loja: 'Loja Modelo 1',
   proximaEntrega: '06/01',
   descontoVista: 3,
   validadeDias: 5,

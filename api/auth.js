@@ -61,22 +61,31 @@ module.exports = async function handler(req, res) {
         id: usuarioDb.id,
         email: usuarioDb.email,
         nome: usuarioDb.nome,
-        role: usuarioDb.role === 'superadmin' ? 'superadmin' : 'loja',
+        role: Auth.normalizarRole(usuarioDb.role),
         lojaId: usuarioDb.loja_id || null
       };
     } else if (tabelaAusente) {
-      // Fallback seguro apenas antes da migration 005 ser executada no Supabase
-      const senhaFallback = (process.env.PAINEL_ADMIN_PASSWORD || 'orcametal2026').trim();
-      if (email === 'admin@orcametal.com.br' && senha === senhaFallback) {
+      // Fallback seguro apenas antes das migrations 005/006 serem executadas no Supabase
+      const senhaDemoFallback = (process.env.PAINEL_ADMIN_PASSWORD || 'orcametal2026').trim();
+      const senhaMasterFallback = (process.env.PAINEL_MASTER_PASSWORD || 'OrcaMaster#2026').trim();
+      if (email === 'admin@orcametal.com.br' && senha === senhaDemoFallback) {
+        usuarioAutenticado = {
+          id: 'demo-fallback',
+          email: 'admin@orcametal.com.br',
+          nome: 'Demonstração OrçaMetal',
+          role: 'demo',
+          lojaId: null
+        };
+      } else if (email === 'master@orcametal.com.br' && senha === senhaMasterFallback) {
         usuarioAutenticado = {
           id: 'superadmin-fallback',
-          email: 'admin@orcametal.com.br',
-          nome: 'Administrador OrçaMetal',
+          email: 'master@orcametal.com.br',
+          nome: 'Admin Geral · OrçaMetal',
           role: 'superadmin',
           lojaId: null
         };
       } else {
-        return res.status(401).json({ erro: 'E-mail ou senha inválidos. (Execute o SQL 005 para ativar contas por loja.)' });
+        return res.status(401).json({ erro: 'E-mail ou senha inválidos. (Execute os SQLs 005 e 006 para ativar contas por perfil.)' });
       }
     } else {
       return res.status(401).json({ erro: 'E-mail ou senha inválidos.' });

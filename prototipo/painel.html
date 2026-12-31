@@ -60,7 +60,7 @@
         <label for="sidebar-store-selector" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">Loja ativa</label>
         <div class="relative">
           <select id="sidebar-store-selector" onchange="changeStore(this.value)" class="w-full appearance-none bg-slate-800/90 hover:bg-slate-800 border border-slate-700 rounded-xl pl-3 pr-8 py-2 text-xs font-bold text-white outline-none cursor-pointer transition-colors" aria-label="Selecionar loja">
-            <option value="ferro-aco-jc">Ferro e Aço JC</option>
+            <option value="ferro-aco-jc">Loja Modelo 1</option>
           </select>
           <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
         </div>
@@ -136,7 +136,10 @@
 
       <div class="flex items-center justify-between gap-2 px-1 pt-1">
         <div class="min-w-0">
-          <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">Painel Web</p>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">Painel Web</p>
+            <span id="sidebar-user-role" class="hidden shrink-0 px-1.5 py-0.5 rounded bg-slate-700/80 text-[9px] font-bold uppercase tracking-wider text-slate-200"></span>
+          </div>
           <p id="sidebar-user-email" class="text-[10px] text-slate-400 truncate">Não autenticado</p>
         </div>
         <button type="button" onclick="AppCore.fazerLogout()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 transition-colors">
@@ -192,7 +195,7 @@
           <div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Central comercial</h1>
             <p class="text-sm text-slate-500 mt-1">
-              Acompanhe orçamentos, atendimentos e oportunidades · <span id="active-store-label" class="font-semibold text-slate-700">Ferro e Aço JC</span>
+              Acompanhe orçamentos, atendimentos e oportunidades · <span id="active-store-label" class="font-semibold text-slate-700">Loja Modelo 1</span>
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -890,9 +893,20 @@
       // Usuário logado & visibilidade seletor multi-loja
       const usr = AppCore.getUsuario();
       const wrapStore = document.getElementById('sidebar-store-wrap');
+      const roleBadge = document.getElementById('sidebar-user-role');
       if (usr) {
         document.getElementById('sidebar-user-name').textContent = usr.nome || usr.email;
         document.getElementById('sidebar-user-email').textContent = usr.email || '';
+        if (roleBadge) {
+          const mapaRole = {
+            superadmin: { txt: 'Admin Geral', cls: 'bg-blue-500/20 text-blue-300' },
+            demo: { txt: 'Demonstração', cls: 'bg-emerald-500/20 text-emerald-300' },
+            loja: { txt: 'Loja', cls: 'bg-slate-700 text-slate-200' }
+          };
+          const info = mapaRole[usr.role] || mapaRole.loja;
+          roleBadge.textContent = info.txt;
+          roleBadge.className = `shrink-0 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${info.cls}`;
+        }
         if (wrapStore) wrapStore.classList.toggle('hidden', usr.role === 'loja');
       }
 
@@ -900,8 +914,11 @@
       const sel = document.getElementById('sidebar-store-selector');
       if (sel) {
         const lojas = AppCore.getLojas();
+        const labelTodas = usr?.role === 'demo'
+          ? `Todas as lojas modelo (${lojas.length})`
+          : `Todas as lojas (${lojas.length})`;
         const opts = lojas.map((l) => `<option value="${AppCore.escapeHtml(l.id)}">${AppCore.escapeHtml(l.nome)}</option>`).join('')
-          + (usr?.role === 'loja' ? '' : `<option value="todas">Todas as lojas (${lojas.length})</option>`);
+          + (usr?.role === 'loja' ? '' : `<option value="todas">${labelTodas}</option>`);
         if (sel.innerHTML !== opts) sel.innerHTML = opts;
         sel.value = est.lojaAtivaId;
       }

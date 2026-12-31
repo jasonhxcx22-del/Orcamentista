@@ -28,6 +28,9 @@ module.exports = async function handler(req, res) {
       ? await DB.obterLoja(isUuid ? { id: lojaId } : { slug: lojaId })
       : await DB.obterLoja();
     if (!loja) return res.status(503).json({ erro: 'Loja não configurada.' });
+    if (!Auth.usuarioPodeAcessarLoja(auth.usuario, loja)) {
+      return res.status(403).json({ erro: 'Acesso não permitido a esta loja.' });
+    }
 
     const orc = await DB.obterOrcamentoPorNumero(loja.id, numero);
     if (!orc) return res.status(404).json({ erro: 'Orçamento não encontrado.' });
